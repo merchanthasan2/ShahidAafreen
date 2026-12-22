@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#E9DAC1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,500&family=Montserrat:wght@400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,500&family=Montserrat:wght@400;500;700&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
 :root{
   --env-bg:#E9DAC1; --page:#F4EDDE; --panel:#F8F5EA; --white:#F6F4EE;
@@ -70,13 +70,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #envelope.zoom .env-card{border-radius:0;box-shadow:none}
 #envelope.zoom .env-light{opacity:0}
 .env-mono{position:absolute;left:50%;top:27%;width:96px;height:96px;margin:-48px 0 0 -48px;z-index:4;transition:opacity .4s ease}
-.env-seal{position:absolute;left:50%;top:51%;width:112px;height:112px;margin:-56px 0 0 -56px;z-index:4;
-  transition:transform .45s ease,opacity .45s ease;animation:pulse 2.4s ease-in-out infinite;filter:drop-shadow(0 4px 6px rgba(90,60,10,.35))}
-.env-seal img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.env-cta{position:absolute;left:0;right:0;bottom:9%;z-index:3;text-align:center;color:var(--gold-text);transition:opacity .4s ease}
-.env-cta .tapline{font-family:var(--script);font-size:30px;line-height:1.2}
-.env-cta .ring{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-top:6px;border:1px solid var(--gold);border-radius:50%;animation:pulse 2.4s ease-in-out infinite}
-.env-cta svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+.env-seal{position:absolute;left:50%;top:51%;width:136px;height:136px;margin:-68px 0 0 -68px;z-index:4;
+  transition:transform .45s ease,opacity .45s ease;animation:pulse 2.4s ease-in-out infinite}
+.env-seal img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(90,60,10,.4))}
+.seal-logo{position:absolute;left:-16.9%;top:-8.3%;width:129%;height:129%;filter:drop-shadow(0 1px 0 rgba(255,240,180,.75)) drop-shadow(0 -.5px 0 rgba(60,32,0,.5))}
+.seal-logo i{--logo:url(assets/monogram.png);display:block;width:100%;height:100%;background:#53300a;-webkit-mask:var(--logo) center/100% 100% no-repeat;mask:var(--logo) center/100% 100% no-repeat}
+.seal-ring{position:absolute;left:50%;top:50%;width:236px;height:236px;margin:-118px 0 0 -118px;overflow:visible}
+.seal-ring text{font-family:var(--sans,'Montserrat',sans-serif);font-weight:700;font-size:13.5px;letter-spacing:.34em;fill:#5E3A0E;stroke:#F6EBD3;stroke-width:3.5px;paint-order:stroke;stroke-linejoin:round}
+.seal-ring circle{fill:#5E3A0E}
 .env-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:6;opacity:0;transition:opacity .3s ease}
 #envelope.video-on .env-video{opacity:1}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
@@ -84,7 +85,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .env-tap:focus-visible{outline-offset:-6px}
 #envelope.pressed .env-seal{animation:none;transform:scale(.9)}
 #envelope.seal-gone .env-seal{animation:none;transform:scale(1.4);opacity:0}
-#envelope.seal-gone .env-mono,#envelope.seal-gone .env-cta{opacity:0}
+#envelope.seal-gone .env-mono{opacity:0}
 #envelope.lit .env-light{opacity:1}
 #envelope.fade{opacity:0}
 #envelope.fade .env-inner{opacity:0}
@@ -222,11 +223,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <div class="env-flap r"><i data-bg="envelope"></i></div>
       <div class="env-flap t"><i data-bg="envelope"></i></div>
       <img class="env-mono" data-asset="monogram" width="96" height="96" alt="" decoding="async">
-      <div class="env-seal" aria-hidden="true"><img data-asset="seal" width="112" height="112" alt="" decoding="async"></div>
-    </div>
-    <div class="env-cta" aria-hidden="true">
-      <div class="tapline">tap to open</div>
-      <span class="ring"><svg viewBox="0 0 24 24"><path d="M9 11V6a2 2 0 1 1 4 0v5"/><path d="M13 11V4.5a2 2 0 1 1 4 0V13"/><path d="M17 12.5a2 2 0 1 1 4 0V15a7 7 0 0 1-7 7h-1a7 7 0 0 1-7-7v-3.5a2 2 0 1 1 4 0"/></svg></span>
+      <div class="env-seal" aria-hidden="true">
+        <svg class="seal-ring" viewBox="0 0 236 236"><defs><path id="arcTop" d="M24,118 A94,94 0 0 1 212,118"/><path id="arcBot" d="M13.5,118 A104.5,104.5 0 0 0 222.5,118"/></defs>
+          <text text-anchor="middle"><textPath href="#arcTop" startOffset="50%">TAP TO OPEN</textPath></text>
+          <text text-anchor="middle"><textPath href="#arcBot" startOffset="50%">TAP TO OPEN</textPath></text>
+          <circle cx="18.5" cy="118" r="2.4"/><circle cx="217.5" cy="118" r="2.4"/></svg>
+        <img data-asset="seal" width="136" height="136" alt="" decoding="async">
+        <span class="seal-logo"><i></i></span>
+      </div>
     </div>
     <video class="env-video" id="envVideo" muted playsinline preload="auto" hidden></video>
   </div>
