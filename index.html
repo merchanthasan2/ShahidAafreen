@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shahid &amp; Aafreen - Wedding Invitation</title>
+<meta name="theme-color" content="#E9DAC1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,500&family=Montserrat:wght@400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+:root{
+  --env-bg:#E9DAC1; --page:#F4EDDE; --panel:#F8F5EA; --white:#F6F4EE;
+  --gold:#C39A3B; --gold-text:#B8892E; --foil:#DDB866; --text:#3b3530; --cream:#F3DFA8;
+  --script:'Pinyon Script','Snell Roundhand','Brush Script MT',cursive;
+  --sans:'Montserrat','Helvetica Neue',Arial,sans-serif;
+  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --arabic:'Amiri','Traditional Arabic',serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+html.locked,html.locked body{overflow:hidden;height:100%}
+body{background:var(--page);color:var(--text);font-family:var(--serif);font-size:17px;line-height:1.45;overflow-x:hidden}
+img{display:block;max-width:100%;height:auto}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.script{font-family:var(--script);color:var(--gold-text);font-weight:400;line-height:1.1}
+.caps{font-family:var(--sans);text-transform:uppercase;letter-spacing:.28em;font-size:10.5px;font-weight:400;line-height:1.9}
+.gold{color:var(--gold-text)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#app{max-width:480px;margin:0 auto;background:var(--page);position:relative;overflow:hidden;box-shadow:0 0 40px rgba(0,0,0,.08)}
+
+/* ---------- Envelope overlay ---------- */
+#envelope{position:fixed;inset:0;z-index:100;height:100vh;height:100svh;background:var(--env-bg);overflow:hidden;
+  transition:background-color .9s ease,opacity .9s ease;perspective:1400px}
+#envelope[hidden]{display:none}
+#envelope .stage{position:absolute;inset:0;max-width:480px;margin:0 auto;perspective:1400px;overflow:hidden}
+.env-art{position:absolute;left:50%;top:50%;width:max(100%,calc(100vh * .5625));width:max(100%,calc(100svh * .5625));aspect-ratio:9/16;transform:translate(-50%,-50%);perspective:1400px}
+.env-inner{position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 52%);background:linear-gradient(180deg,#cdb58a 0%,#e4d2ab 55%,#f3e6c6 100%);transition:opacity .6s ease}
+.env-light{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;z-index:4;pointer-events:none;
+  background:radial-gradient(ellipse 70% 55% at 50% 50%,rgba(255,250,228,1) 0%,rgba(255,236,180,.8) 35%,rgba(255,228,160,0) 75%)}
+.env-half{position:absolute;inset:0;background-size:100% 100%;transition:transform 1.2s cubic-bezier(.6,.05,.3,1),opacity 1s ease;will-change:transform}
+.env-half.l{clip-path:polygon(0 0,50% 52%,50% 100%,0 100%);transform-origin:left center}
+.env-half.r{clip-path:polygon(100% 0,50% 52%,50% 100%,100% 100%);transform-origin:right center}
+.env-flap{position:absolute;inset:0;background-size:100% 100%;clip-path:polygon(0 0,100% 0,50% 52%);
+  transform-origin:top center;transition:transform 1s cubic-bezier(.5,0,.3,1),filter 1s ease,opacity .6s ease;filter:brightness(1);will-change:transform;z-index:2}
+.env-mono{position:absolute;left:50%;top:27%;width:96px;height:96px;margin:-48px 0 0 -48px;z-index:3;transition:opacity .4s ease}
+.env-seal{position:absolute;left:50%;top:51%;width:112px;height:112px;margin:-56px 0 0 -56px;z-index:3;
+  transition:transform .45s ease,opacity .45s ease;animation:pulse 2.4s ease-in-out infinite;filter:drop-shadow(0 4px 6px rgba(90,60,10,.35))}
+.env-seal img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.env-cta{position:absolute;left:0;right:0;bottom:9%;z-index:3;text-align:center;color:var(--gold-text);transition:opacity .4s ease}
+.env-cta .tapline{font-family:var(--script);font-size:30px;line-height:1.2}
+.env-cta .ring{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-top:6px;border:1px solid var(--gold);border-radius:50%;animation:pulse 2.4s ease-in-out infinite}
+.env-cta svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+.env-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:6;opacity:0;transition:opacity .3s ease}
+#envelope.video-on .env-video{opacity:1}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.env-tap{position:absolute;inset:0;z-index:5;width:100%;height:100%}
+.env-tap:focus-visible{outline-offset:-6px}
+#envelope.pressed .env-seal{animation:none;transform:scale(.9)}
+#envelope.seal-gone .env-seal{animation:none;transform:scale(1.4);opacity:0}
+#envelope.seal-gone .env-mono,#envelope.seal-gone .env-cta{opacity:0}
+#envelope.flap-open .env-flap{transform:rotateX(-178deg);filter:brightness(.8)}
+#envelope.lit .env-light{opacity:1}
+#envelope.split{background-color:transparent}
+#envelope.split .env-half.l{transform:translateX(-70%) rotateY(35deg);opacity:0}
+#envelope.split .env-half.r{transform:translateX(70%) rotateY(-35deg);opacity:0}
+#envelope.split .env-flap,#envelope.split .env-inner{opacity:0}
+#envelope.fade{opacity:0}
+#envelope.opening .env-tap{pointer-events:none}
+
+/* ---------- Petal burst ---------- */
+.burst{position:fixed;inset:0;z-index:99;pointer-events:none;overflow:hidden}
+.burst i{position:absolute;left:50%;top:48%;width:12px;height:16px;border-radius:70% 0 70% 0;background:linear-gradient(135deg,#f9b9c8,#ec7fa0);opacity:0}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;color:#fff;text-align:center;
+  background:#e3c69c;transition:transform 1.8s cubic-bezier(.2,.7,.2,1)}
+.hero.pre{transform:scale(1.1)}
+.hero .layer{position:absolute;inset:0;background-size:cover;background-repeat:no-repeat}
+.hero .sky{background-position:center}
+.hero img.comp{width:100%;height:100%;max-width:none;object-fit:cover;object-position:center bottom}
+.hero .scrim{position:absolute;inset:0;background:radial-gradient(ellipse 60% 26% at 50% 27%,rgba(70,35,10,.42),rgba(70,35,10,0) 75%)}
+.petals{position:absolute;inset:0;background-repeat:repeat-y;background-size:100% auto;pointer-events:none}
+.hero-text{position:relative;z-index:3;padding:7.5vh 16px 0;padding:7.5svh 16px 0;text-shadow:0 1px 2px rgba(60,30,10,.7),0 2px 12px rgba(60,30,10,.75)}
+.hero-text .frame{width:min(36%,17svh);margin:0 auto 4px}
+.hero h1{font-family:var(--script);font-weight:400;color:var(--cream);font-size:40px;line-height:1.05;margin:2px 0 0;color:#FFF3D2}
+.hero h1 .amp{font-size:46px}
+.hero .married{font-family:var(--serif);font-style:italic;font-size:18px;line-height:1.2}
+.hero .date{margin-top:4px;letter-spacing:.34em;font-weight:500}
+.hero .date sup{font-size:.65em;vertical-align:.45em;letter-spacing:.1em}
+.hero-text>*{opacity:1;transform:none;transition:opacity .8s ease,transform .8s ease}
+.hero.pre .hero-text>*,.hero.stag .hero-text>*{opacity:0;transform:translateY(14px)}
+.chev{position:absolute;left:50%;bottom:16px;margin-left:-14px;width:28px;height:28px;z-index:4;opacity:0;transition:opacity .6s ease}
+.hero.ready .chev{opacity:1;animation:bounce 1.6s ease-in-out infinite}
+.chev svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:2;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+
+/* ---------- Scratch cards ---------- */
+.section{padding:44px 16px 12px;text-align:center}
+.scratch-label{color:var(--gold-text);margin-bottom:22px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cardbox{position:relative;filter:drop-shadow(0 4px 8px rgba(120,90,30,.22))}
+.cardbox svg{position:absolute;inset:-1.5%;width:103%;height:103%;pointer-events:none;overflow:visible}
+.cardbox svg path{fill:none;stroke:var(--gold);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.card{position:relative;aspect-ratio:3/4.5;clip-path:url(#plaque);background:var(--panel);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.card:focus-visible{outline:none}
+.cardbox:focus-within svg path{stroke-width:2.4}
+.card .under{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  padding:14% 2px;text-align:center;background:radial-gradient(circle at 50% 40%,#fffdf6,#f1e7cf)}
+.card .under .d{font-family:var(--serif);font-size:30px;font-weight:500;line-height:1;color:var(--gold-text)}
+.card .under .m{font-family:var(--sans);font-size:6px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.card .under .n{font-family:var(--script);font-size:19px;line-height:1.15;color:var(--gold-text);margin-top:4px;white-space:nowrap}
+.card .under .t{font-family:var(--sans);font-size:6.5px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.card canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:2;transition:opacity .6s ease}
+.card canvas.gone{opacity:0;pointer-events:none}
+.btn-pill{display:inline-block;margin-top:24px;padding:13px 26px;border:1px solid var(--gold);border-radius:999px;color:var(--gold-text);
+  font-family:var(--sans);text-transform:uppercase;letter-spacing:.28em;font-size:10.5px}
+.btn-pill:active{background:rgba(195,154,59,.12)}
+
+/* ---------- Countdown ---------- */
+.panel{background:var(--panel);border-radius:18px;margin:28px 16px;padding:34px 18px;text-align:center;box-shadow:0 2px 16px rgba(120,90,30,.08)}
+.count-title{font-size:40px}
+.count-sub{font-family:var(--serif);font-size:20px;text-align:right;padding-right:18px;margin-top:-4px}
+.hashtag{font-family:var(--serif);font-weight:700;color:var(--gold-text);font-size:17px;margin:14px 0 18px}
+.clock{display:flex;justify-content:center;align-items:flex-start;gap:6px;font-family:var(--serif);color:var(--gold-text)}
+.clock .u{min-width:58px}
+.clock .num{font-size:44px;font-weight:600;line-height:1}
+.clock .lab{font-family:var(--sans);font-size:8px;letter-spacing:.22em;color:var(--text);margin-top:6px}
+.clock .sep{font-size:36px;line-height:1.1;font-weight:600}
+.divider{display:flex;align-items:center;gap:8px;margin:22px auto;max-width:200px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--gold)}
+.divider i{width:6px;height:6px;border-radius:50%;background:var(--gold)}
+
+/* ---------- Events ---------- */
+.celeb-h{margin:34px 0 4px}
+.event{background:var(--white);border-radius:18px;margin:16px;padding:16px 16px 28px;text-align:center;box-shadow:0 2px 16px rgba(120,90,30,.1);scroll-margin-top:12px}
+.event .pic{width:100%;aspect-ratio:9/16;object-fit:contain;margin-bottom:18px}
+.event .intro{margin:0 8px;color:var(--text)}
+.event .title{font-size:40px;margin:8px 0 6px}
+.event .sub{color:var(--gold-text)}
+.rows{margin:6px 0 0;text-align:left}
+.row{display:flex;align-items:center;gap:14px;padding:13px 6px;border-top:1px solid rgba(195,154,59,.35)}
+.row:last-child{border-bottom:1px solid rgba(195,154,59,.35)}
+.row svg{flex:none;width:22px;height:22px;stroke:var(--gold);fill:none;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+.row span{font-family:var(--sans);text-transform:uppercase;letter-spacing:.2em;font-size:10.5px}
+.attire-h{margin-top:22px;color:var(--gold-text)}
+.dots{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:12px 0}
+.dots i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.1)}
+.attire{font-style:italic;font-size:19px;margin:0 8px}
+.nikah-extra{margin-bottom:22px}
+.arabic{font-family:var(--arabic);color:var(--gold-text);font-size:28px;margin:6px 0 10px;line-height:1.6}
+.quote{font-style:italic;font-size:18px;margin:12px 6px}
+.ref{color:var(--gold-text);margin-bottom:14px}
+.name-s{font-size:44px;margin:0}
+.parents{font-size:9px;letter-spacing:.2em;margin-bottom:6px}
+.fade-in{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}
+.fade-in.in{opacity:1;transform:none}
+
+/* ---------- Venues ---------- */
+.venues-h{margin-bottom:6px}
+.venues-sub{font-style:italic;font-size:21px;margin:0 8px 22px}
+.vcard{background:#fff;border-radius:18px;padding:22px 16px;margin:0 0 14px;box-shadow:0 2px 14px rgba(120,90,30,.1)}
+.vcard .vn{font-family:var(--sans);text-transform:uppercase;letter-spacing:.2em;font-size:12px;font-weight:500;margin:8px 0 6px}
+.vcard .addr{font-size:16px;margin-bottom:10px}
+.vcard a{color:var(--gold-text);text-decoration:none;border-bottom:1px solid var(--gold);padding-bottom:2px}
+
+/* ---------- RSVP ---------- */
+.rsvp{margin:28px 16px;border-radius:18px;overflow:hidden;background-size:cover;background-position:center bottom;padding:26px 18px}
+.rsvp .inner{background:rgba(222,184,135,.88);border:1px solid #f6ecd4;border-radius:12px;padding:34px 18px;text-align:center;color:#fff}
+.rsvp .script{color:#fff;font-size:42px;margin:8px 0}
+.rsvp b{display:block;margin:16px 0;font-weight:500}
+.rsvp .love{font-style:italic;font-size:19px;margin-top:6px}
+.back{display:flex;flex-direction:column;align-items:center;gap:8px;margin:20px auto 56px}
+.back img{width:110px;height:110px;object-fit:contain}
+.back .caps{color:var(--gold-text)}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .fade-in{opacity:1;transform:none}
+}
+@media (max-width:340px){
+  .card .under .d{font-size:13px}.clock .num{font-size:36px}.clock .u{min-width:48px}
+}
+</style>
+</head>
+<body class="">
+<div id="live" class="sr-only" aria-live="polite"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="plaque" clipPathUnits="objectBoundingBox"><path transform="scale(.01)" d="M0,86 L0,14 C0,11.3 1.6,9.9 10,9.4 C16.3,8.9 22.3,8.3 27.2,6.3 C35.2,3 43.2,1.1 50,0 C56.8,1.1 64.8,3 72.8,6.3 C77.7,8.3 83.7,8.9 90,9.4 C98.4,9.9 100,11.3 100,14 L100,86 C100,88.7 98.4,90.1 90,90.6 C83.7,91.1 77.7,91.7 72.8,93.7 C64.8,97 56.8,98.9 50,100 C43.2,98.9 35.2,97 27.2,93.7 C22.3,91.7 16.3,91.1 10,90.6 C1.6,90.1 0,88.7 0,86 Z"/></clipPath></defs></svg>
+
+<div id="envelope" role="dialog" aria-label="Wedding invitation envelope">
+  <div class="stage">
+    <div class="env-art">
+      <div class="env-half l" data-bg="envelope"></div>
+      <div class="env-half r" data-bg="envelope"></div>
+      <div class="env-inner"></div>
+      <div class="env-flap" data-bg="envelope"></div>
+      <img class="env-mono" data-asset="monogram" width="96" height="96" alt="" decoding="async">
+      <div class="env-seal" aria-hidden="true"><img data-asset="seal" width="112" height="112" alt="" decoding="async"></div>
+      <div class="env-light"></div>
+    </div>
+    <div class="env-cta" aria-hidden="true">
+      <div class="tapline">tap to open</div>
+      <span class="ring"><svg viewBox="0 0 24 24"><path d="M9 11V6a2 2 0 1 1 4 0v5"/><path d="M13 11V4.5a2 2 0 1 1 4 0V13"/><path d="M17 12.5a2 2 0 1 1 4 0V15a7 7 0 0 1-7 7h-1a7 7 0 0 1-7-7v-3.5a2 2 0 1 1 4 0"/></svg></span>
+    </div>
+    <video class="env-video" id="envVideo" muted playsinline preload="auto" hidden></video>
+  </div>
+  <button type="button" class="env-tap" id="openBtn" aria-label="Open the invitation"></button>
+</div>
+
+<div id="app">
+<main>
+  <header class="hero pre" id="hero">
+    <img class="layer comp" id="heroImg" data-asset="heroComposite" width="900" height="1600" alt="Shahid and Aafreen walk hand in hand towards a palace, seen through a golden arch" decoding="sync">
+    <div class="scrim"></div>
+    <div class="petals" data-bg="petals"></div>
+    <div class="hero-text">
+      <img class="frame" data-asset="monogramFrame" width="220" height="220" alt="SA monogram">
+      <p class="caps">Together with their families</p>
+      <h1>Shahid <span class="amp">&amp;</span> Aafreen</h1>
+      <p class="married">are getting married</p>
+      <p class="caps date">23<sup>RD</sup> January 2027</p>
+    </div>
+    <div class="chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></div>
+  </header>
+
+  <section class="section" id="cards" aria-labelledby="scratchLabel">
+    <p class="caps scratch-label" id="scratchLabel">Scratch the foil to reveal</p>
+    <div class="cards" id="cardGrid"></div>
+    <button type="button" class="btn-pill" id="revealAll">Reveal all four</button>
+  </section>
+
+  <section class="panel fade-in" id="countdown" aria-label="Countdown">
+    <h2 class="script count-title">Counting Down</h2>
+    <p class="count-sub">Our forever</p>
+    <p class="hashtag">#AAflatoonSHAadi</p>
+    <div class="clock" role="timer" aria-label="Time until the wedding">
+      <div class="u"><div class="num" id="cdD">00</div><div class="lab">DAYS</div></div><div class="sep">:</div>
+      <div class="u"><div class="num" id="cdH">00</div><div class="lab">HOURS</div></div><div class="sep">:</div>
+      <div class="u"><div class="num" id="cdM">00</div><div class="lab">MINS</div></div><div class="sep">:</div>
+      <div class="u"><div class="num" id="cdS">00</div><div class="lab">SECS</div></div>
+    </div>
+    <div class="divider"><i></i></div>
+    <p class="caps gold">Until Shahid &amp; Aafreen say yes!</p>
+  </section>
+
+  <section aria-labelledby="celebH">
+    <h2 class="caps gold celeb-h" id="celebH" style="text-align:center">The Celebrations</h2>
+    <div id="events"></div>
+  </section>
+
+  <section class="section" id="venues" aria-labelledby="venuesH">
+    <h2 class="caps gold venues-h" id="venuesH">Finding Us</h2>
+    <p class="venues-sub">Four venues, four unforgettable moments!</p>
+    <div id="venueList"></div>
+  </section>
+
+  <section class="rsvp" id="rsvp" data-bg="heroComposite" aria-labelledby="rsvpH">
+    <div class="inner">
+      <p class="caps">We would love to have you there</p>
+      <h2 class="script" id="rsvpH">Will you join us?</h2>
+      <p class="caps">Let us know if you'll be joining the celebrations</p>
+      <b class="caps" id="rsvpLine"></b>
+      <p class="love">With love, Shamsha &amp; Mehboob Jeena</p>
+    </div>
+  </section>
+
+  <button type="button" class="back" id="backBtn" aria-label="Back to envelope">
+    <img data-asset="seal" width="110" height="110" alt="" loading="lazy">
+    <span class="caps">Back to envelope</span>
+  </button>
+</main>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Assets ---------- */
+const ASSETS = {
+  base: 'assets/',
+  envelopeVideo: null, // set to a video file name in assets/ to use a video opening later
+  envelope:'envelope.jpg',
+  seal:'seal.png',
+  monogram:'monogram.png',
+  petals:'petals.gif',
+  heroComposite:'hero.jpg',
+  monogramFrame:'monogram-frame.png',
+  haldi:'haldi.jpg',
+  sangeet:'sangeet.jpg',
+  nikah:'nikah.jpg',
+  reception:'reception.jpg'
+};
+const url = k => ASSETS.base + ASSETS[k];
+const RSVP_PHONE = '+91 00000 00000';
+const WEDDING = new Date('2027-01-23T10:30:00+05:30').getTime();
+
+/* ---------- Data ---------- */
+const EVENTS = [
+  {id:'haldi', name:'Haldi', day:'23', cardTime:'10:30 AM',
+   intro:'Please join us for a morning of blessings, turmeric & joy', title:'Pyaar ka Pind',
+   date:'23RD JANUARY 2027', time:'10:30AM ONWARDS', venue:'THE POONA CLUB AMPHITHEATER',
+   dots:['#F26A1B','#F7A14B','#F9B98E','#F58FA8','#EE5A8C','#D81B60','#C2185B'], attire:'A splash of Sunshine',
+   vName:'THE POONA CLUB, AMPHITHEATER', addr:'Colonel Tarapore Rd, Camp, Pune, Maharashtra 411001',
+   map:'https://maps.app.goo.gl/PhAjUUrtWfjujdD97'},
+  {id:'sangeet', name:'Sangeet', day:'23', cardTime:'7:30 PM',
+   intro:'Please join us for a night of music, dance & memories', title:'Bling Soirée',
+   date:'23RD JANUARY 2027', time:'7:30PM ONWARDS', venue:'ISHTA HYATT',
+   dots:['#111111','#B9B9B9','#7A1113','#1F2A5C','#1E3B2B','#3B2352'], attire:'Glamour & Glitz',
+   vName:'ISHTA HYATT PUNE', addr:'88, Pune - Nagar Rd, adjacent to Aga Khan Palace, Kalyani Nagar, Pune, Maharashtra 411006',
+   map:'https://www.google.com/maps/search/?api=1&query=Hyatt+Pune+Kalyani+Nagar'},
+  {id:'nikah', name:'Nikah', day:'24', cardTime:'11:00 AM', nikah:true,
+   intro:'', title:'Qubool hai… the sacred Yes',
+   date:'24TH JANUARY 2027', time:'11:00AM ONWARDS', venue:'THE RESIDENCY CLUB',
+   dots:['#E9D3F0','#F7CFE0','#FBE6B5','#DDE8C4','#BFE3D6','#BFD9EE','#F6C9C9'], attire:'Timeless Elegance',
+   vName:'THE RESIDENCY CLUB', addr:'No 3, Gen AK Vaidya Marg, Camp, Pune, Maharashtra 411001',
+   map:'https://share.google/rfTICyWQJwk0nxNEG'},
+  {id:'reception', name:'Reception', day:'24', cardTime:'8:00 PM',
+   intro:'Please join us for a night of forever', title:'Royal Reception',
+   date:'24TH JANUARY 2027', time:'8:00PM ONWARDS', venue:'MAYFIELD ESTATE',
+   dots:[], attire:'Dress to celebrate in an outfit that makes you feel your best. No set colour palette – let your personal style shine!',
+   vName:'MAYFIELD ESTATE', addr:'Dholepatil Farms Rd, opp MIO Palazzo, Tulaja Bhawani Nagar, Kharadi, Pune, Maharashtra 411014',
+   map:'https://share.google/zMewQGfAlBKROQ9al'}
+];
+
+const $ = (s, r) => (r || document).querySelector(s);
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait = ms => new Promise(r => setTimeout(r, reduced ? Math.min(ms, 60) : ms));
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const live = $('#live');
+
+/* ---------- Apply assets ---------- */
+function applyAssets(root){
+  (root || document).querySelectorAll('[data-asset]').forEach(el => {
+    el.src = url(el.dataset.asset);
+    if (!el.hasAttribute('loading') && !el.closest('#envelope') && !el.closest('.hero')) el.loading = 'lazy';
+  });
+  (root || document).querySelectorAll('[data-bg]').forEach(el => {
+    el.style.backgroundImage = 'url("' + url(el.dataset.bg) + '")';
+  });
+}
+function preload(){
+  ['envelope','seal','monogram','heroComposite'].forEach(k => {
+    const l = document.createElement('link');
+    l.rel = 'preload'; l.as = 'image'; l.href = url(k);
+    document.head.appendChild(l);
+  });
+}
+
+/* ---------- Render events, venues ---------- */
+const ICONS = {
+  cal:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>'
+};
+function eventHTML(e){
+  const extra = e.nikah ? `
+    <div class="nikah-extra">
+      <p class="arabic" dir="rtl" lang="ar">بِسْمِ الرَّحْمَنِ الرَّحِيمِ</p>
+      <p class="caps">In the name of Allah, the most Beneficent, the most Merciful.</p>
+      <p class="quote">“And among His signs is that He created for you spouses from among yourselves that you may find tranquility in them; and He placed between you affection and mercy.”</p>
+      <p class="caps ref">Qur'an 30:21</p>
+      <p class="caps">Together with their families</p>
+      <p class="script name-s">Shahid</p>
+      <p class="caps parents">Son of Shamsha Jeena &amp; Mehboob Jeena</p>
+      <p class="script name-s">&amp;</p>
+      <p class="script name-s">Aafreen</p>
+      <p class="caps parents">Daughter of Salima Merchant &amp; Amin Merchant</p>
+      <p class="caps" style="margin-top:12px">With grateful hearts we request your presence as they begin their sacred journey in marriage at their</p>
+    </div>` : `<p class="caps intro">${esc(e.intro)}</p>`;
+  const dots = e.dots.length ? `<div class="dots" aria-hidden="true">${e.dots.map(c => `<i style="background:${c}"></i>`).join('')}</div>` : '';
+  return `<article class="event fade-in" id="${e.id}" aria-label="${esc(e.name)}">
+    <img class="pic" data-asset="${e.id}" width="900" height="1600" alt="${esc(e.name)} illustration">
+    ${extra}
+    <h3 class="script title">${esc(e.title)}</h3>
+    <p class="caps sub">Shahid &amp; Aafreen's ${esc(e.name)}</p>
+    <div class="divider"><i></i></div>
+    <div class="rows">
+      <div class="row">${ICONS.cal}<span>${esc(e.date)}</span></div>
+      <div class="row">${ICONS.clock}<span>${esc(e.time)}</span></div>
+      <div class="row">${ICONS.pin}<span>${esc(e.venue)}</span></div>
+    </div>
+    <p class="caps attire-h">Attire</p>
+    ${dots}
+    <p class="attire">${esc(e.attire)}</p>
+  </article>`;
+}
+function renderEvents(){
+  $('#events').innerHTML = EVENTS.map(eventHTML).join('');
+  $('#venueList').innerHTML = EVENTS.map(e => `<div class="vcard fade-in">
+    <p class="caps gold">Shahid &amp; Aafreen's ${esc(e.name)}</p>
+    <p class="vn">${esc(e.vName)}</p>
+    <p class="addr">${esc(e.addr)}</p>
+    <a class="caps" href="${esc(e.map)}" target="_blank" rel="noopener">Open in maps</a>
+  </div>`).join('');
+  $('#rsvpLine').innerHTML = 'Please RSVP on <span style="white-space:nowrap">' + esc(RSVP_PHONE) + '</span> by 1st January 2027';
+}
+
+/* ---------- Scroll reveal ---------- */
+function initReveal(){
+  const els = document.querySelectorAll('.fade-in');
+  if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
+  const io = new IntersectionObserver(es => es.forEach(en => {
+    if (en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+  }), {threshold:.12});
+  els.forEach(e => io.observe(e));
+}
+
+/* ---------- Countdown ---------- */
+function initCountdown(){
+  const d = $('#cdD'), h = $('#cdH'), m = $('#cdM'), s = $('#cdS');
+  const p = n => String(n).padStart(2,'0');
+  function tick(){
+    let t = Math.max(0, Math.floor((WEDDING - Date.now()) / 1000));
+    d.textContent = p(Math.floor(t / 86400)); t %= 86400;
+    h.textContent = p(Math.floor(t / 3600)); t %= 3600;
+    m.textContent = p(Math.floor(t / 60));
+    s.textContent = p(t % 60);
+  }
+  tick(); setInterval(tick, 1000);
+}
+
+/* ---------- Scratch cards ---------- */
+const BRUSH = 21;          // CSS px radius (42px wide stroke)
+const CLEAR_AT = 0.34;
+const PLAQUE = 'M0,86 L0,14 C0,11.3 1.6,9.9 10,9.4 C16.3,8.9 22.3,8.3 27.2,6.3 C35.2,3 43.2,1.1 50,0 C56.8,1.1 64.8,3 72.8,6.3 C77.7,8.3 83.7,8.9 90,9.4 C98.4,9.9 100,11.3 100,14 L100,86 C100,88.7 98.4,90.1 90,90.6 C83.7,91.1 77.7,91.7 72.8,93.7 C64.8,97 56.8,98.9 50,100 C43.2,98.9 35.2,97 27.2,93.7 C22.3,91.7 16.3,91.1 10,90.6 C1.6,90.1 0,88.7 0,86 Z';
+const cards = [];
+
+function paintFoil(canvas, ctx, w, h, name){
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.clearRect(0,0,w,h);
+  const g = ctx.createLinearGradient(0,0,w,h);
+  g.addColorStop(0,'#f6e7c2'); g.addColorStop(.28,'#dcb96e'); g.addColorStop(.5,'#f7ecd2');
+  g.addColorStop(.72,'#cfa64f'); g.addColorStop(1,'#eddcb4');
+  ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1;
+  for (let i = -h; i < w; i += 9){ ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i + h, h); ctx.stroke(); }
+  ctx.fillStyle = 'rgba(94,68,18,.82)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const fs = Math.max(7.5, Math.min(11, w / 9.5));
+  ctx.font = '500 ' + fs + 'px Montserrat, Arial, sans-serif';
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '1px';
+  ctx.fillText(name.toUpperCase(), w/2 + .5, h/2 - 5);
+  ctx.fillStyle = 'rgba(94,68,18,.6)';
+  ctx.font = '400 ' + Math.max(5.5, fs * .62) + 'px Montserrat, Arial, sans-serif';
+  ctx.fillText('SCRATCH', w/2 + .5, h/2 + 9);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+}
+
+function makeCard(e){
+  const box = document.createElement('div'); box.className = 'cardbox';
+  const el = document.createElement('div');
+  el.className = 'card'; el.tabIndex = 0; el.setAttribute('role','button');
+  box.appendChild(el);
+  box.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="' + PLAQUE + '"/></svg>');
+  el.setAttribute('aria-label', e.name + ' - scratch to reveal');
+  el.innerHTML = `<div class="under"><span class="d">${esc(e.day)}</span><span class="m">January 2027</span><span class="n">${esc(e.name)}</span><span class="t">${esc(e.cardTime)}</span></div><canvas aria-hidden="true"></canvas>`;
+  const canvas = $('canvas', el), ctx = canvas.getContext('2d', {willReadFrequently:true});
+  const st = {box, el, e, canvas, ctx, revealed:false, scratched:false, w:0, h:0, dpr:1, last:null, checkT:0, busy:false};
+
+  function size(){
+    const w = el.clientWidth, h = el.clientHeight;
+    if (!w || !h || (w === st.w && h === st.h)) return;
+    if (st.scratched || st.revealed) return;
+    st.w = w; st.h = h; st.dpr = Math.min(window.devicePixelRatio || 1, 3);
+    canvas.width = Math.round(w * st.dpr); canvas.height = Math.round(h * st.dpr);
+    ctx.setTransform(st.dpr,0,0,st.dpr,0,0);
+    paintFoil(canvas, ctx, w, h, e.name);
+  }
+  st.size = size;
+
+  function pt(ev){ const r = canvas.getBoundingClientRect(); return {x:ev.clientX - r.left, y:ev.clientY - r.top}; }
+  function stroke(a, b){
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = BRUSH * 2;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  function share(){
+    const W = canvas.width, H = canvas.height;
+    let data; try { data = ctx.getImageData(0,0,W,H).data; } catch(err){ return 0; }
+    const step = Math.max(4, Math.round(6 * st.dpr)); let tot = 0, clr = 0;
+    for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step){
+      tot++; if (data[(y * W + x) * 4 + 3] < 40) clr++;
+    }
+    return tot ? clr / tot : 0;
+  }
+  function check(){ st.checkT = 0; if (!st.revealed && share() >= CLEAR_AT) reveal(st); }
+
+  canvas.addEventListener('pointerdown', ev => {
+    if (st.revealed) return;
+    st.scratched = true; st.last = pt(ev);
+    try { canvas.setPointerCapture(ev.pointerId); } catch(_){}
+    stroke(st.last, {x:st.last.x + .01, y:st.last.y});
+    ev.preventDefault();
+  });
+  canvas.addEventListener('pointermove', ev => {
+    if (!st.last || st.revealed) return;
+    const p = pt(ev); stroke(st.last, p); st.last = p;
+    if (!st.checkT) st.checkT = setTimeout(check, 150);
+  });
+  const end = () => {
+    if (!st.last) return; st.last = null;
+    clearTimeout(st.checkT); st.checkT = 0; check();
+  };
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+
+  el.addEventListener('keydown', ev => {
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    ev.preventDefault();
+    if (st.revealed) goTo(e.id); else reveal(st);
+  });
+  el.addEventListener('click', () => { if (st.revealed) goTo(e.id); });
+  return st;
+}
+
+function reveal(st){
+  if (st.revealed || st.busy) return;
+  st.busy = true;
+  st.canvas.classList.add('gone');
+  setTimeout(() => {
+    st.canvas.remove(); st.revealed = true; st.busy = false;
+    st.el.classList.add('revealed');
+    st.el.setAttribute('aria-label', st.e.name + ' revealed - view details');
+    live.textContent = st.e.name + ' revealed';
+    updateAllBtn();
+  }, reduced ? 20 : 520);
+}
+function goTo(id){ const t = document.getElementById(id); if (t) t.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block:'start'}); }
+
+function updateAllBtn(){
+  const btn = $('#revealAll');
+  if (cards.every(c => c.revealed)) btn.hidden = true;
+}
+function initCards(){
+  const grid = $('#cardGrid');
+  EVENTS.forEach(e => { const c = makeCard(e); cards.push(c); grid.appendChild(c.box); });
+  const sizeAll = () => cards.forEach(c => c.size());
+  sizeAll(); window.addEventListener('resize', sizeAll);
+  if ('ResizeObserver' in window) new ResizeObserver(sizeAll).observe(grid);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => cards.forEach(c => { if (!c.scratched && !c.revealed){ c.w = 0; c.size(); } }));
+  $('#revealAll').addEventListener('click', () => {
+    if (cards.every(c => c.revealed)) { goTo(EVENTS[0].id); return; }
+    cards.filter(c => !c.revealed).forEach((c, i) => setTimeout(() => reveal(c), reduced ? 0 : i * 260));
+  });
+}
+
+/* ---------- Envelope open / close ---------- */
+const env = $('#envelope'), hero = $('#hero'), openBtn = $('#openBtn');
+let state = 'closed';
+
+function lock(on){ document.documentElement.classList.toggle('locked', on); }
+
+function burstPetals(){
+  if (reduced) return;
+  const wrap = document.createElement('div'); wrap.className = 'burst';
+  for (let i = 0; i < 26; i++){
+    const p = document.createElement('i');
+    wrap.appendChild(p);
+  }
+  document.body.appendChild(wrap);
+  wrap.querySelectorAll('i').forEach(p => {
+    const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 260;
+    const dx = Math.cos(a) * d, dy = Math.sin(a) * d - 120, fall = 220 + Math.random() * 220;
+    const rot = (Math.random() - .5) * 720;
+    p.animate([
+      {opacity:0, transform:'translate(0,0) rotate(0deg) scale(.5)'},
+      {opacity:1, transform:`translate(${dx*.6}px,${dy*.6}px) rotate(${rot*.5}deg) scale(1)`, offset:.3},
+      {opacity:0, transform:`translate(${dx}px,${dy+fall}px) rotate(${rot}deg) scale(.9)`}
+    ], {duration:2200 + Math.random()*900, easing:'cubic-bezier(.2,.6,.4,1)', delay:Math.random()*250, fill:'forwards'});
+  });
+  setTimeout(() => wrap.remove(), 3600);
+}
+
+async function openEnvelope(){
+  if (state !== 'closed') return;
+  state = 'opening';
+  env.classList.add('opening');
+  if (ASSETS.envelopeVideo && !reduced && await playVideo()) { await finishOpen(true); return; }
+  env.classList.add('pressed');
+  await wait(220);
+  env.classList.add('seal-gone');
+  await wait(300);
+  env.classList.add('flap-open');
+  await wait(450);
+  env.classList.add('lit');
+  await wait(650);
+  { const hi = $('#heroImg'); if (hi.decode) await Promise.race([hi.decode().catch(() => {}), new Promise(r => setTimeout(r, 1500))]); }
+  env.classList.add('split');                 // halves slide apart, hero rises in behind
+  hero.classList.remove('pre'); hero.classList.add('stag');
+  await wait(700);
+  burstPetals();
+  await wait(450);
+  await finishOpen(false);
+}
+
+/* Optional video opening: resolves true when the video played to its end. */
+function playVideo(){
+  return new Promise(res => {
+    const v = $('#envVideo'); let done = false, guard;
+    const end = ok => { if (done) return; done = true; clearTimeout(guard); res(ok); };
+    v.hidden = false; v.src = url('envelopeVideo');
+    v.addEventListener('ended', () => end(true), {once:true});
+    v.addEventListener('error', () => end(false), {once:true});
+    v.addEventListener('playing', () => { env.classList.add('video-on'); clearTimeout(guard); guard = setTimeout(() => end(true), 7000); }, {once:true});
+    guard = setTimeout(() => end(false), 4000);
+    const p = v.play(); if (p && p.catch) p.catch(() => end(false));
+  });
+}
+
+async function finishOpen(fromVideo){
+  if (fromVideo){ hero.classList.remove('pre'); burstPetals(); }
+  env.classList.add('fade');                  // cross-fade overlay out
+  hero.classList.remove('stag');
+  await wait(900);
+  env.hidden = true; env.inert = true;
+  env.classList.remove('opening','pressed','seal-gone','flap-open','lit','split','fade','video-on');
+  const v = $('#envVideo'); v.hidden = true; v.removeAttribute('src');
+  lock(false);
+  hero.classList.add('ready');
+  state = 'open';
+}
+
+async function closeEnvelope(){
+  if (state !== 'open') return;
+  state = 'closing';
+  window.scrollTo(0, 0);
+  lock(true);
+  hero.classList.remove('ready','stag'); hero.classList.add('pre');
+  env.classList.add('fade');
+  env.hidden = false; env.inert = false;
+  void env.offsetWidth;
+  env.classList.remove('fade');
+  await wait(650);
+  state = 'closed';
+  openBtn.focus({preventScroll:true});
+}
+
+/* ---------- Init ---------- */
+function init(){
+  preload();
+  renderEvents();
+  applyAssets();
+  initCards();
+  initCountdown();
+  initReveal();
+  lock(true);
+  openBtn.addEventListener('click', openEnvelope);
+  $('#backBtn').addEventListener('click', closeEnvelope);
+  openBtn.focus({preventScroll:true});
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+</body>
+</html>
