@@ -8,6 +8,7 @@
 if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
 const DPR = Math.min(window.devicePixelRatio || 1, 2);
+const SKY_DPR = Math.min(window.devicePixelRatio || 1, 1.5);
 const rnd = (a, b) => a + Math.random() * (b - a);
 
 /* ---------- Petals over every section ---------- */
@@ -20,8 +21,8 @@ let W = 0, H = 0, petals = [], skyOn = false, skyRaf = 0, last = 0;
 
 function sizeSky(){
   W = sky.clientWidth; H = sky.clientHeight;
-  sky.width = Math.round(W * DPR); sky.height = Math.round(H * DPR);
-  sctx.setTransform(DPR,0,0,DPR,0,0);
+  sky.width = Math.round(W * SKY_DPR); sky.height = Math.round(H * SKY_DPR);
+  sctx.setTransform(SKY_DPR,0,0,SKY_DPR,0,0);
 }
 function newPetal(top){
   const [a, b] = PETAL_COLOURS[(Math.random() * PETAL_COLOURS.length) | 0];
@@ -56,7 +57,7 @@ function skyFrame(t){
 function startSky(){
   if (skyOn) return; skyOn = true;
   sizeSky();
-  if (!petals.length) petals = Array.from({length: W < 400 ? 20 : 26}, () => newPetal(true));
+  if (!petals.length) petals = Array.from({length: W < 400 ? 10 : 16}, () => newPetal(true));
   sky.classList.add('on'); last = 0;
   skyRaf = requestAnimationFrame(skyFrame);
 }
@@ -69,14 +70,16 @@ function stopSky(){
 /* The opening picture already has its own petals, so the sky starts once the guest scrolls past it,
    and stops while the envelope is showing or the page is in the background. */
 const hero = document.getElementById('hero');
-let heroOut = false;
+let heroOut = false, nikahIn = false;
 function updateSky(){
   const open = hero && hero.classList.contains('ready');
-  if (open && heroOut && !document.hidden) startSky(); else stopSky();
+  if (open && heroOut && !nikahIn && !document.hidden) startSky(); else stopSky();   // Nikah has its own petals
 }
 if (hero && 'IntersectionObserver' in window){
   new IntersectionObserver(es => { heroOut = es[0].intersectionRatio < .35; updateSky(); }, {threshold:[0,.35,1]}).observe(hero);
   new MutationObserver(updateSky).observe(hero, {attributes:true, attributeFilter:['class']});
+  const nk = document.getElementById('nikah');
+  if (nk) new IntersectionObserver(es => { nikahIn = es[0].intersectionRatio > .4; updateSky(); }, {threshold:[0,.4,1]}).observe(nk);
 }
 document.addEventListener('visibilitychange', updateSky);
 window.addEventListener('resize', () => { if (skyOn) sizeSky(); });
@@ -87,61 +90,60 @@ window.addEventListener('resize', () => { if (skyOn) sizeSky(); });
    the whole screen, then everything thins out and clears in about three seconds. */
 const TURMERIC = ['#F6B90F','#F2A900','#FFC93C','#E89A06','#FFD95E','#F4B000'];
 
-function splash(){
-  const c = document.createElement('canvas');
-  c.className = 'haldi-throw'; c.setAttribute('aria-hidden','true');
-  document.body.appendChild(c);
-  const D = Math.min(window.devicePixelRatio || 1, 1.5);
-  const w = window.innerWidth, h = window.innerHeight;
-  c.width = Math.round(w * D); c.height = Math.round(h * D);
-  const x = c.getContext('2d'); x.setTransform(D,0,0,D,0,0);
-  const cx = w / 2, cy = h * .52, far = Math.hypot(w, h) * .62;
-
-  // grains: start as specks at the centre and rush outwards and towards the viewer
-  const grains = Array.from({length: w < 500 ? 650 : 900}, () => {
+function splash(card){
+  const pic = card.querySelector('.pic');
+  const full = !card.dataset.thrown; card.dataset.thrown = '1';
+  const c = document.createElement('canvas'); c.setAttribute('aria-hidden','true');
+  let w, h;
+  if (full || !pic){ c.className = 'haldi-throw'; document.body.appendChild(c); w = window.innerWidth; h = window.innerHeight; }
+  else { c.className = 'splash'; card.appendChild(c); w = pic.clientWidth; h = pic.clientHeight;
+         Object.assign(c.style, {top:pic.offsetTop + 'px', left:pic.offsetLeft + 'px', width:w + 'px', height:h + 'px'}); }
+  c.width = w; c.height = h;                                   // pixel density 1: soft powder needs no more
+  const x = c.getContext('2d');
+  const speed = full ? 1 : .55;                                // later visits: a shorter puff inside the picture
+  // the clouds are drawn on a quarter-size canvas and scaled up (they are soft anyway)
+  const q = document.createElement('canvas'); q.width = Math.ceil(w / 4); q.height = Math.ceil(h / 4);
+  const qx = q.getContext('2d');
+  const cx = w / 2, cy = h * (full ? .52 : .45), far = Math.hypot(w, h) * .62;
+  const grains = Array.from({length: full ? 260 : 140}, () => {
     const ang = rnd(0, 6.2832), reach = Math.pow(Math.random(), .55) * far * rnd(.6, 1.35);
-    return {ang, reach, r0:rnd(.6, 1.4), grow:rnd(4, 12), c:TURMERIC[(Math.random() * TURMERIC.length) | 0],
-            delay:rnd(0, .22), dur:rnd(.9, 1.6), spin:rnd(-.6, .6)};
+    return {ang, reach, r0:rnd(.7, 1.6), grow:rnd(4, 11), c:TURMERIC[(Math.random() * TURMERIC.length) | 0],
+            delay:rnd(0, .22) * speed, dur:rnd(.9, 1.6) * speed, spin:rnd(-.6, .6)};
   });
-  // clouds: soft puffs that bloom from the centre and fill the screen
-  const clouds = Array.from({length: 11}, (_, i) => ({ang:rnd(0, 6.2832), off:rnd(0, far * .45), r1:far * rnd(.55, 1.15),
-    c:TURMERIC[i % 3], delay:.12 + i * .03 + rnd(0, .08), life:rnd(2.2, 2.9), peak:rnd(.28, .42)}));
-  // fine dust that hangs in the air afterwards and drifts down
-  const motes = Array.from({length: 160}, () => ({x:rnd(0, w), y:rnd(0, h), r:rnd(.6, 2), vy:rnd(8, 26), vx:rnd(-6, 6),
-    c:TURMERIC[(Math.random() * TURMERIC.length) | 0], start:rnd(.5, 1.1), life:rnd(1.6, 2.6)}));
+  const clouds = Array.from({length: 9}, (_, i) => ({ang:rnd(0, 6.2832), off:rnd(0, far * .45), r1:far * rnd(.55, 1.15),
+    c:TURMERIC[i % 3], delay:(.12 + i * .03 + rnd(0, .08)) * speed, life:rnd(2.2, 2.9) * speed, peak:rnd(.28, .42)}));
+  const motes = Array.from({length: full ? 90 : 40}, () => ({x:rnd(0, w), y:rnd(0, h), r:rnd(.6, 2), vy:rnd(8, 26), vx:rnd(-6, 6),
+    c:TURMERIC[(Math.random() * TURMERIC.length) | 0], start:rnd(.5, 1.1) * speed, life:rnd(1.6, 2.6) * speed}));
 
   let t = 0, prev = 0;
   const easeOut = k => 1 - Math.pow(1 - k, 3);
   function frame(now){
     const dt = Math.min(.05, (now - (prev || now)) / 1000); prev = now; t += dt;
-    x.clearRect(0, 0, w, h);
+    x.clearRect(0, 0, w, h); qx.clearRect(0, 0, q.width, q.height);
     let alive = false;
-
-    // a warm wash over the whole screen at the moment of impact
-    const wash = t < .35 ? t / .35 : Math.max(0, 1 - (t - .35) / 1.3);
+    const wash = t < .35 * speed ? t / (.35 * speed) : Math.max(0, 1 - (t - .35 * speed) / (1.3 * speed));
     if (wash > 0){ alive = true; x.globalAlpha = .22 * wash; x.fillStyle = '#F7C230'; x.fillRect(0, 0, w, h); }
-
     for (const cl of clouds){
       const k = (t - cl.delay) / cl.life; if (k < 0){ alive = true; continue; } if (k >= 1) continue; alive = true;
       const g = easeOut(Math.min(1, k * 1.6));
-      const px = cx + Math.cos(cl.ang) * cl.off * g, py = cy + Math.sin(cl.ang) * cl.off * g - k * 40, r = 30 + cl.r1 * g;
+      const px = (cx + Math.cos(cl.ang) * cl.off * g) / 4, py = (cy + Math.sin(cl.ang) * cl.off * g - k * 40) / 4, r = (30 + cl.r1 * g) / 4;
       const a = cl.peak * (k < .18 ? k / .18 : Math.pow(1 - (k - .18) / .82, 1.4));
-      const rg = x.createRadialGradient(px, py, 0, px, py, r);
+      const rg = qx.createRadialGradient(px, py, 0, px, py, r);
       rg.addColorStop(0, cl.c); rg.addColorStop(.55, 'rgba(246,185,15,.35)'); rg.addColorStop(1, 'rgba(246,185,15,0)');
-      x.globalAlpha = a; x.fillStyle = rg; x.beginPath(); x.arc(px, py, r, 0, 6.2832); x.fill();
+      qx.globalAlpha = a; qx.fillStyle = rg; qx.beginPath(); qx.arc(px, py, r, 0, 6.2832); qx.fill();
     }
+    x.globalAlpha = 1; x.drawImage(q, 0, 0, w, h);
     for (const p of grains){
       const k = (t - p.delay) / p.dur; if (k < 0){ alive = true; continue; } if (k >= 1) continue; alive = true;
       const g = easeOut(k), d = p.reach * g, ang = p.ang + p.spin * k;
       const px = cx + Math.cos(ang) * d, py = cy + Math.sin(ang) * d + k * k * 60;
-      const r = p.r0 * (1 + p.grow * k * k);                 // closer means bigger
       x.globalAlpha = k < .1 ? k / .1 : Math.pow(1 - k, .7);
-      x.fillStyle = p.c; x.beginPath(); x.arc(px, py, r, 0, 6.2832); x.fill();
+      x.fillStyle = p.c; x.beginPath(); x.arc(px, py, p.r0 * (1 + p.grow * k * k), 0, 6.2832); x.fill();   // closer means bigger
     }
-    for (const m of motes){
-      const k = (t - m.start) / m.life; if (k < 0){ alive = true; continue; } if (k >= 1) continue; alive = true;
-      m.y += m.vy * dt; m.x += m.vx * dt;
-      x.globalAlpha = Math.sin(Math.PI * k) * .8; x.fillStyle = m.c; x.beginPath(); x.arc(m.x, m.y, m.r, 0, 6.2832); x.fill();
+    for (const mo of motes){
+      const k = (t - mo.start) / mo.life; if (k < 0){ alive = true; continue; } if (k >= 1) continue; alive = true;
+      mo.y += mo.vy * dt; mo.x += mo.vx * dt;
+      x.globalAlpha = Math.sin(Math.PI * k) * .8; x.fillStyle = mo.c; x.beginPath(); x.arc(mo.x, mo.y, mo.r, 0, 6.2832); x.fill();
     }
     x.globalAlpha = 1;
     if (alive) requestAnimationFrame(frame); else c.remove();
@@ -168,16 +170,17 @@ function overlay(card){
   return o;
 }
 /* Play each time the card comes into view: it re-arms once the card has left the screen completely. */
-function once(id, fn, threshold){
+function once(id, fn, threshold, sel){
   const card = document.getElementById(id);
   if (!card || !('IntersectionObserver' in window)) return;
+  const target = (sel && card.querySelector(sel)) || card;
   const th = threshold || .45;
   let armed = true;
   new IntersectionObserver(es => {
     const e = es[0];
     if (!e.isIntersecting){ armed = true; return; }            // fully off screen: ready to play again
     if (armed && e.intersectionRatio >= th){ armed = false; setTimeout(() => fn(card), 350); }
-  }, {threshold:[0, th]}).observe(card);
+  }, {threshold:[0, th]}).observe(target);
 }
 /* Run a gentle loop only while the card is on screen and the page is visible. */
 function whileVisible(id, make){
@@ -195,59 +198,34 @@ function whileVisible(id, make){
   window.addEventListener('resize', () => { if (o) o.fit(); });
 }
 
-/* ---------- Sangeet "Bling Soirée": party spotlights and a sequin shower (A-05) ---------- */
-/* Two warm stage spotlights sweep slowly across the picture from the top corners, while
-   metallic sequins drift down, flashing as they turn to catch the light. Runs while on screen. */
-const SEQUIN = [['#FFF1C9','#C9932E'],['#FFE3D6','#C97A6A'],['#FFFFFF','#B9A27A'],['#FBE7A9','#B8862B']];
-function bling(o){
-  let t = 0;
-  const mk = top => { const [hi, lo] = SEQUIN[(Math.random() * SEQUIN.length) | 0];
-    return {x:rnd(0, o.w), y:top ? rnd(-o.h * .2, o.h) : rnd(-30, -8), r:rnd(2.2, 4.6), vy:rnd(22, 46), vx:rnd(-8, 8),
-            sway:rnd(6, 16), ph:rnd(0, 6.3), sp:rnd(.6, 1.2), turn:rnd(0, 6.3), vt:rnd(2.5, 5.5), hi, lo}; };
-  const qs = Array.from({length: 46}, () => mk(true));
-  const glints = Array.from({length: 7}, () => ({px:rnd(.08, .92), py:rnd(.05, .6), t0:rnd(0, 4), per:rnd(3.5, 6)}));
-  function beam(ox, ang, col){
-    const x = o.x, len = Math.hypot(o.w, o.h) * 1.1, half = .16;
-    const g = x.createRadialGradient(ox, -10, 0, ox, -10, len);
-    g.addColorStop(0, col + '.3)'); g.addColorStop(.45, col + '.09)'); g.addColorStop(1, col + '0)');
-    x.fillStyle = g; x.beginPath(); x.moveTo(ox, -10);
-    x.lineTo(ox + Math.sin(ang - half) * len, -10 + Math.cos(ang - half) * len);
-    x.lineTo(ox + Math.sin(ang + half) * len, -10 + Math.cos(ang + half) * len); x.closePath(); x.fill();
-  }
+/* ---------- Sangeet "Bling Soirée": the picture's fairy lights come alive (A-05) ---------- */
+/* Warm star glints sit on the string lights already painted in sangeet.jpg (positions in % of the
+   picture) and twinkle one at a time; the title gets one gold shimmer per visit (design.css). */
+const FAIRY = [[91.7,8.4],[2.8,9.4],[81.4,1.7],[43.3,5.3],[82.1,14.2],[9.0,21.3],[35.0,3.2],[54.1,4.6],[66.6,8.2],
+               [21.7,14.2],[23.4,1.1],[17.0,6.7],[36.9,45.4],[6.8,41.5],[88.7,42.8],[62.6,45.7],[20.9,45.7]];
+function fairyLights(o){
+  const gs = FAIRY.map(([px, py]) => ({px, py, size:rnd(10, 18), next:rnd(0, 3), age:-1}));
   return dt => {
-    t += dt; const x = o.x; x.clearRect(0, 0, o.w, o.h);
+    const x = o.x; x.clearRect(0, 0, o.w, o.h);
     x.globalCompositeOperation = 'lighter';
-    // spotlights sway from each top corner, out of step with each other
-    beam(o.w * .08, -.55 + Math.sin(t * .55) * .45, 'rgba(255,226,160,');
-    beam(o.w * .92,  .55 + Math.sin(t * .55 + 2.2) * .45, 'rgba(255,205,190,');
-    // star glints that flash now and then on the picture
-    for (const gl of glints){
-      const k = ((t - gl.t0) % gl.per) / gl.per; if (t < gl.t0 || k > .16) continue;
-      const a = Math.sin(Math.PI * k / .16), cx = gl.px * o.w, cy = gl.py * o.h, r = 10 + a * 14;
-      x.globalAlpha = a; x.strokeStyle = '#FFF6DA'; x.lineWidth = 1.4;
-      x.beginPath(); x.moveTo(cx - r, cy); x.lineTo(cx + r, cy); x.moveTo(cx, cy - r); x.lineTo(cx, cy + r); x.stroke();
-      const rg = x.createRadialGradient(cx, cy, 0, cx, cy, r * .5); rg.addColorStop(0, 'rgba(255,250,230,.95)'); rg.addColorStop(1, 'rgba(255,240,200,0)');
-      x.fillStyle = rg; x.beginPath(); x.arc(cx, cy, r * .5, 0, 6.2832); x.fill();
+    for (const g of gs){
+      if (g.age < 0){ g.next -= dt; if (g.next <= 0) g.age = 0; continue; }
+      g.age += dt; const k = g.age / .6;
+      if (k >= 1){ g.age = -1; g.next = rnd(2, 5); continue; }
+      const s = Math.sin(Math.PI * k), r = g.size * s, cx = g.px / 100 * o.w, cy = g.py / 100 * o.h;
+      const halo = x.createRadialGradient(cx, cy, 0, cx, cy, r * .7);
+      halo.addColorStop(0, 'rgba(255,240,190,' + (.9 * s) + ')'); halo.addColorStop(1, 'rgba(255,232,163,0)');
+      x.fillStyle = halo; x.beginPath(); x.arc(cx, cy, r * .7, 0, 6.2832); x.fill();
+      x.globalAlpha = s; x.fillStyle = '#FFE8A3'; x.beginPath();               // a four-point star
+      x.moveTo(cx, cy - r); x.quadraticCurveTo(cx, cy, cx + r, cy); x.quadraticCurveTo(cx, cy, cx, cy + r);
+      x.quadraticCurveTo(cx, cy, cx - r, cy); x.quadraticCurveTo(cx, cy, cx, cy - r); x.fill(); x.globalAlpha = 1;
     }
-    x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
-    // falling sequins: a disc that turns, so it narrows and flashes bright as it faces the light
-    for (const q of qs){
-      q.y += q.vy * dt; q.ph += q.sp * dt; q.turn += q.vt * dt;
-      if (q.y > o.h + 10) Object.assign(q, mk(false));
-      const face = Math.cos(q.turn), flash = Math.pow(Math.max(0, face), 6);
-      x.save(); x.translate(q.x + Math.sin(q.ph) * q.sway, q.y); x.rotate(q.ph * .7);
-      x.scale(1, Math.max(.18, Math.abs(face)));
-      x.globalAlpha = .92; x.fillStyle = face > 0 ? q.hi : q.lo;
-      x.beginPath(); x.arc(0, 0, q.r, 0, 6.2832); x.fill();
-      x.restore();
-      if (flash > .3){ x.globalCompositeOperation = 'lighter'; x.globalAlpha = flash * .9;
-        const px = q.x + Math.sin(q.ph) * q.sway, rg = x.createRadialGradient(px, q.y, 0, px, q.y, q.r * 3.2);
-        rg.addColorStop(0, 'rgba(255,250,230,.9)'); rg.addColorStop(1, 'rgba(255,240,200,0)');
-        x.fillStyle = rg; x.beginPath(); x.arc(px, q.y, q.r * 3.2, 0, 6.2832); x.fill();
-        x.globalCompositeOperation = 'source-over'; }
-    }
-    x.globalAlpha = 1;
+    x.globalCompositeOperation = 'source-over';
   };
+}
+function titleShine(card){
+  const t = card.querySelector('.title'); if (!t) return;
+  t.classList.remove('shine'); void t.offsetWidth; t.classList.add('shine');
 }
 
 /* ---------- Nikah: a few slow rose petals over the picture (A-06; the glow is in motion.css) ---------- */
@@ -256,7 +234,7 @@ function nikahPetals(o){
   const mk = top => { const [a, b] = ROSE[(Math.random() * ROSE.length) | 0];
     return {x:rnd(0, o.w), y:top ? rnd(-o.h, o.h * .6) : -16, s:rnd(8, 13), vy:rnd(16, 26), sway:rnd(10, 22), ph:rnd(0, 6.3),
             sp:rnd(.4, .8), rot:rnd(0, 6.3), vr:rnd(-.5, .5), flip:rnd(0, 6.3), vf:rnd(.8, 1.6), a, b, op:rnd(.7, .95)}; };
-  const ps = Array.from({length:18}, () => mk(true));
+  const ps = Array.from({length:10}, () => mk(true));
   return dt => {
     const x = o.x; x.clearRect(0, 0, o.w, o.h);
     for (const p of ps){
@@ -279,27 +257,29 @@ function lanterns(o){
   let t = 0;
   const mk = start => ({x:rnd(0, o.w), y:start ? rnd(o.h * .1, o.h * 1.05) : o.h + rnd(10, 40), r:rnd(6, 20), vy:rnd(10, 22),
     sway:rnd(5, 14), ph:rnd(0, 6.3), sp:rnd(.3, .7), pulse:rnd(0, 6.3), c:Math.random() < .3 ? [255,200,150] : [255,214,130]});
-  const orbs = Array.from({length: 24}, () => mk(true));
+  const orbs = Array.from({length: 14}, () => mk(true));
+  const sprite = c => { const s = document.createElement('canvas'); s.width = s.height = 64; const sx = s.getContext('2d');
+    const rg = sx.createRadialGradient(32, 32, 0, 32, 32, 32); rg.addColorStop(0, `rgba(${c},1)`); rg.addColorStop(.6, `rgba(${c},.55)`); rg.addColorStop(1, `rgba(${c},0)`);
+    sx.fillStyle = rg; sx.fillRect(0, 0, 64, 64); return s; };
+  const ORB = {'255,200,150':sprite('255,200,150'), '255,214,130':sprite('255,214,130')};
   const sparkMk = start => ({x:rnd(0, o.w), y:start ? rnd(0, o.h) : o.h + 6, vy:rnd(18, 40), vx:rnd(-6, 6), life:rnd(2.5, 4.5), age:start ? rnd(0, 3) : 0});
   const sparks = Array.from({length: 30}, () => sparkMk(true));
   return dt => {
     t += dt; const x = o.x; x.clearRect(0, 0, o.w, o.h);
     x.globalCompositeOperation = 'lighter';
     // a slow diagonal sheen every 7 seconds
-    const k = (t % 7) / 7;
+    const k = (t % 10) / 10;
     if (k < .35){ const p = k / .35, cx = -o.w * .4 + p * o.w * 1.8;
       const g = x.createLinearGradient(cx - o.w * .25, 0, cx + o.w * .25, o.h * .3);
-      const a = Math.sin(Math.PI * p) * .22;
+      const a = Math.sin(Math.PI * p) * .15;
       g.addColorStop(0, 'rgba(255,225,160,0)'); g.addColorStop(.5, 'rgba(255,230,170,' + a + ')'); g.addColorStop(1, 'rgba(255,225,160,0)');
       x.fillStyle = g; x.fillRect(0, 0, o.w, o.h); }
     for (const b of orbs){
       b.y -= b.vy * dt; b.ph += b.sp * dt; b.pulse += dt * 1.3;
       if (b.y < -b.r * 2) Object.assign(b, mk(false));
       const fade = Math.min(1, (o.h + 20 - b.y) / 60) * Math.min(1, (b.y + b.r) / (o.h * .25));
-      const a = (.55 + .2 * Math.sin(b.pulse)) * Math.max(0, fade), px = b.x + Math.sin(b.ph) * b.sway, [r, g2, bl] = b.c;
-      const rg = x.createRadialGradient(px, b.y, 0, px, b.y, b.r);
-      rg.addColorStop(0, `rgba(${r},${g2},${bl},${a})`); rg.addColorStop(.6, `rgba(${r},${g2},${bl},${a * .55})`); rg.addColorStop(1, `rgba(${r},${g2},${bl},0)`);
-      x.fillStyle = rg; x.beginPath(); x.arc(px, b.y, b.r, 0, 6.2832); x.fill();
+      const a = (.55 + .2 * Math.sin(b.pulse)) * Math.max(0, fade), px = b.x + Math.sin(b.ph) * b.sway;
+      x.globalAlpha = Math.min(1, a); x.drawImage(ORB[b.c.join(',')], px - b.r, b.y - b.r, b.r * 2, b.r * 2);
     }
     for (const s of sparks){
       s.age += dt; s.y -= s.vy * dt; s.x += s.vx * dt;
@@ -331,14 +311,19 @@ function scrollNudge(){
   new MutationObserver(() => {
     if (hero.classList.contains('ready') && !armed){
       armed = true; done = false;
-      timers = [setTimeout(() => peek(130), 900), setTimeout(() => peek(80), 7500)];
+      timers = [setTimeout(() => peek(90), 900), setTimeout(() => peek(60), 7500)];
     } else if (!hero.classList.contains('ready')) { armed = false; stop(); }
   }).observe(hero, {attributes:true, attributeFilter:['class']});
 }
 
+function inkIn(card){ const a = card.querySelector('.arabic'); if (!a) return; a.classList.remove('ink'); void a.offsetWidth; a.classList.add('ink'); }
+
 function start(){
-  once('haldi', splash, .3);
-  whileVisible('sangeet', bling);
+  document.documentElement.classList.add('motion');
+  once('haldi', splash, .55, '.pic');
+  whileVisible('sangeet', fairyLights);
+  once('sangeet', titleShine, .5, '.title');
+  once('nikah', inkIn, .6, '.arabic');
   whileVisible('nikah', nikahPetals);
   whileVisible('reception', lanterns);
   scrollNudge();

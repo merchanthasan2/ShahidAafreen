@@ -64,3 +64,8 @@ Defect list: `docs/Defect-Tracker-Shahid-Aafreen.xlsx` (50 items: D = Canva desi
 - Envelope: full screen from the start; four leaves open one by one straight onto the first page (no shrink/zoom).
 - Sangeet: party spotlights + falling sequins (replaces glitter). Reception: warm floating lights + sparks + golden sheen (replaces twinkle). Nikah petals: 18 (was 12).
 - Scratch cards: tapping a revealed card now always scrolls to that function (jumps if a phone ignores smooth scrolling).
+
+## Round 4 (23 Dec) – design review fixes (64 of 70 done; see docs/Design-Review-Shahid-Aafreen.xlsx)
+- Root cause of "tap does nothing": the scratch stroke was semi-transparent, so the foil never cleared. Fixed; a single swipe now opens a card, a tap on a started card opens it and goes to the function, and a tap during the opening still goes there.
+- New assets/design.css: readable inks (#8C651F small gold text, #A47624 large gold text, #6B6458 grey), bigger small print, lining numbers, 44px+ tap targets, even spacing, RSVP line dark brown 14px with tappable number.
+- Motion: petals behind the cards and paused over Nikah; Haldi full-screen on first visit then inside the picture; Sangeet fairy lights + title shimmer; Bismillah inks in; Reception lighter; countdown digits roll cleanly.

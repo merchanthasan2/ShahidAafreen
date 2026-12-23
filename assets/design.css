@@ -1,0 +1,111 @@
+/* Readability and polish layer (design review, 23 Dec). Loaded after the main styles.
+   Canva golds stay for lines, icons and borders; text uses deeper inks so it can be read. */
+:root{
+  --gold-ink:#8C651F;    /* gold for any text under 24px: 4.5:1 or better on every page background */
+  --gold-large:#A47624;  /* gold for text 24px and up: 3.1:1 or better on every page background */
+  --grey-ink:#6B6458;    /* replaces #827C6F for text: 5.3:1 on the event card */
+  --brown-ink:#5E3A0E;   /* RSVP key line, 7.7:1 on the RSVP panel */
+}
+/* ---- Opening page ---- */
+.hero-text{padding-top:4svh}
+.hero-text .frame{width:min(34%,17svh,150px);margin-bottom:4px}
+.hero-text>p.caps:first-of-type{font-size:14px;letter-spacing:.2em;text-shadow:0 1px 1px rgba(60,30,10,.55),0 0 8px rgba(60,30,10,.35)}
+.hero h1{font-size:clamp(40px,12vw,46px);-webkit-text-stroke:.6px var(--hero-brown);line-height:1.05}
+.hero .married{font-size:clamp(22px,6.4vw,25px);line-height:1.1;text-shadow:0 1px 1px rgba(60,30,10,.55),0 0 8px rgba(60,30,10,.35)}
+.hero .date{font-size:clamp(15px,4.3vw,16.5px);letter-spacing:.22em;margin-top:8px}
+.scroll-hint{font-size:12px;letter-spacing:.18em}
+@media (min-aspect-ratio:9/16){.hero img.comp{object-position:center top}}
+/* ---- Scratch cards ---- */
+.scratch-label{color:var(--gold-ink);font-size:12px;letter-spacing:.2em;font-weight:600}
+.card .under{gap:2px;padding:12% 3px}
+.card .under .d{font-size:32px;font-weight:600;color:var(--gold-ink);font-variant-numeric:lining-nums}
+.card .under .m{font-size:8px;letter-spacing:.06em;font-weight:600;color:#3b3530}
+.card .under .n{font-size:20px;color:var(--gold-ink)}
+.card .under .t{font-size:9px;letter-spacing:.06em;font-weight:600;color:#3b3530}
+.btn-pill{font-size:12px;letter-spacing:.18em;font-weight:600;color:var(--gold-ink);min-height:48px;padding:15px 28px;border-width:1.5px}
+.btn-pill[hidden]{display:none}
+.cardbox:focus-within{outline:2px solid var(--gold-ink);outline-offset:4px;border-radius:10px}
+/* ---- Countdown ---- */
+.count-title{font-size:44px;color:var(--gold-large)}
+.count-title .cap{font-size:54px}
+.count-sub{color:var(--gold-ink);font-size:21px}
+.hashtag{color:var(--gold-ink);font-size:18px}
+.clock{color:var(--gold-large)}
+.clock .num{font-size:46px;font-variant-numeric:lining-nums tabular-nums}
+.clock .lab{font-size:10px;letter-spacing:.16em;font-weight:500}
+.deco{font-size:16px;color:var(--gold-ink)}
+.celeb-h{font-size:22px;letter-spacing:.04em;margin:48px 0 8px;color:var(--gold-ink);font-variant-ligatures:no-common-ligatures no-discretionary-ligatures}
+/* ---- Event cards ---- */
+.event{margin:32px 16px}
+.event .intro{font-size:12px;letter-spacing:.14em;line-height:1.7;font-weight:500}
+.event .sub{font-size:12px;letter-spacing:.2em;font-weight:500}
+.row span{font-size:13px;letter-spacing:.12em;font-weight:500}
+.attire-h{font-size:12px;letter-spacing:.24em;font-weight:600}
+.dots{gap:10px}.dots i{width:18px;height:18px}
+.attire{font-size:19px;line-height:1.45}
+.title .type-img{filter:brightness(.8)}
+#haldi .title img{width:min(61vw,290px)}
+#sangeet .title img{width:min(68vw,320px)}
+#nikah .title img{width:min(70vw,330px)}
+#reception .title img{width:min(75vw,360px)}
+/* ---- Nikah text ---- */
+#nikah .arabic::before{display:none}
+.arabic{font-size:32px;color:var(--gold-large)}
+#nikah .nikah-extra>p.caps:not(.ref):not(.grey):not(.parents){font-size:12px;letter-spacing:.14em;line-height:1.7;font-weight:500}
+.quote{font-size:19px;line-height:1.5;color:var(--grey-ink)}
+.ref{font-size:12px;letter-spacing:.2em;color:var(--gold-ink)}
+.grey{color:var(--grey-ink)}
+#nikah .caps.grey{font-size:12px;letter-spacing:.18em}
+#nikah .caps.grey.thin{letter-spacing:.12em;line-height:1.7;text-wrap:balance}
+.name-s{font-size:54px;color:var(--gold-large);line-height:1.15}
+.name-s.amp img{width:min(6.4vw,30px);filter:brightness(.8)}
+.parents{font-size:11px;letter-spacing:.12em;color:var(--grey-ink);text-wrap:balance;line-height:1.6}
+/* ---- Venues ---- */
+.venues-h{font-size:13px;letter-spacing:.24em;color:var(--gold-ink)}
+.venues-sub{font-size:22px;color:var(--grey-ink)}
+.vcard>p.caps.gold{font-size:11.5px;letter-spacing:.16em;color:var(--gold-ink)}
+.vcard .vn{font-size:14px;letter-spacing:.12em;font-weight:600}
+.vcard .addr{font-size:15px;line-height:1.5}
+.vcard a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border:1.5px solid var(--gold);border-radius:999px;
+  font-size:12px;letter-spacing:.16em;font-weight:600;color:var(--gold-ink)}
+/* ---- RSVP ---- */
+.rsvp{margin:32px 16px}
+.rsvp .caps{font-size:11px;letter-spacing:.16em;line-height:1.7}
+.rsvp .caps.w{color:#815726;text-shadow:none}
+.rsvp b.caps,.rsvp b{font-size:14px;letter-spacing:.04em;color:var(--brown-ink);text-shadow:none;margin:14px 0 8px;line-height:1.5}
+.rsvp h2 img{width:min(64vw,300px);filter:brightness(.8)}
+.rsvp .love{font-size:18px}
+/* ---- Footer ---- */
+.back .caps{color:var(--gold-ink);font-size:12px;letter-spacing:.2em}
+/* ---- Motion: petals pass behind the cards, not over the words ---- */
+#petalSky{z-index:1}
+#app main>*{position:relative;z-index:2}
+
+/* ---- Added with the review fixes ---- */
+:focus-visible{outline:2px solid var(--gold-ink);outline-offset:3px}
+.card .under .v{display:none;font-family:var(--sans);font-size:9px;font-weight:600;letter-spacing:.08em;color:var(--gold-ink);margin-top:2px}
+.card.revealed .under .v{display:block}
+.card.revealed{transition:transform .15s ease}
+.card.revealed:active{transform:scale(.97)}
+.clock .num{height:1em;line-height:1;overflow:hidden;display:block}
+.clock .dg{display:inline-block;position:relative}
+.fade-in{transition:opacity .7s ease,transform .7s ease;transform:translateY(16px)}
+.fade-in.in{transform:none}
+.rsvp a.tel{display:inline-block;min-height:44px;line-height:44px;color:inherit;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.rsvp .love{color:#7A4A26}
+/* Sangeet title: a one-off gold shimmer that runs across the letters */
+#sangeet .title{position:relative}
+#sangeet .title::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:linear-gradient(100deg,rgba(255,236,170,0) 30%,rgba(255,244,200,.95) 50%,rgba(255,236,170,0) 70%) -150% 0/250% 100% no-repeat;
+  -webkit-mask:url(type/title-sangeet.png) center/min(68vw,320px) auto no-repeat;mask:url(type/title-sangeet.png) center/min(68vw,320px) auto no-repeat}
+#sangeet .title.shine::after{animation:titleShine 1.2s ease-out both}
+@keyframes titleShine{0%{opacity:1;background-position:-150% 0}100%{opacity:1;background-position:150% 0}}
+/* Nikah: the Bismillah inks in once instead of glowing */
+.motion #nikah .arabic{opacity:0}
+.motion #nikah .arabic.ink{opacity:1;animation:inkIn 1.2s ease-out both}
+@keyframes inkIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  #sangeet .title::after{display:none}
+  #nikah .arabic.ink{animation:none}
+  .fade-in{transform:none}
+}

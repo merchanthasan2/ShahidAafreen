@@ -269,6 +269,7 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
 }
 </style>
 <link rel="stylesheet" href="assets/motion.css">
+<link rel="stylesheet" href="assets/design.css">
 </head>
 <body class="">
 <div id="live" class="sr-only" aria-live="polite"></div>
@@ -485,7 +486,7 @@ function renderEvents(){
     <p class="addr">${esc(e.addr)}</p>
     <a class="caps" href="${esc(e.map)}" target="_blank" rel="noopener">Open in maps</a>
   </div>`).join('');
-  $('#rsvpLine').innerHTML = 'Please RSVP on <span style="white-space:nowrap">' + esc(RSVP_PHONE) + '</span> by 1st January 2027';
+  $('#rsvpLine').innerHTML = 'Please RSVP on <a class="tel" href="tel:' + esc(RSVP_PHONE.replace(/[^+\d]/g, '')) + '">' + esc(RSVP_PHONE) + '</a> by 1st January 2027';
 }
 
 /* ---------- Scroll reveal ---------- */
@@ -493,10 +494,10 @@ function initReveal(){
   const els = document.querySelectorAll('.fade-in');
   if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
   // Sections fade and rise in each time they come into view, and reset once fully off screen.
-  const io = new IntersectionObserver(es => es.forEach(en => {
-    if (en.isIntersecting && en.intersectionRatio >= .12) en.target.classList.add('in');
-    else if (!en.isIntersecting) en.target.classList.remove('in');
-  }), {threshold:[0, .12]});
+  const show = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) en.target.classList.add('in'); }),
+    {threshold:0, rootMargin:'0px 0px -8% 0px'});
+  const hide = new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) en.target.classList.remove('in'); }), {threshold:0});
+  const io = {observe: el => { show.observe(el); hide.observe(el); }};
   els.forEach(e => io.observe(e));
 }
 
@@ -510,8 +511,12 @@ function initCountdown(){
     if (kids.length !== str.length){ el.innerHTML = [...str].map(c => '<span class="dg">' + c + '</span>').join(''); return; }
     [...str].forEach((c, i) => {
       const sp = kids[i]; if (sp.textContent === c) return;
-      sp.textContent = c;
-      if (!reduced && sp.animate) sp.animate([{transform:'translateY(-55%)', opacity:0}, {transform:'none', opacity:1}], {duration:450, easing:'cubic-bezier(.22,.61,.36,1)'});
+      if (reduced || !sp.animate){ sp.textContent = c; return; }
+      // the new digit slides down into place while the old one slides out below it
+      const old = sp.cloneNode(true); old.style.cssText = 'position:absolute;left:0;top:0;transform:translateY(100%)';
+      sp.textContent = c; sp.appendChild(old);
+      sp.animate([{transform:'translateY(-100%)'}, {transform:'none'}], {duration:380, easing:'cubic-bezier(.22,.61,.36,1)'});
+      setTimeout(() => old.remove(), 400);
     });
   }
   function tick(){
@@ -526,7 +531,7 @@ function initCountdown(){
 
 /* ---------- Scratch cards ---------- */
 const BRUSH = 21;          // CSS px radius (42px wide stroke)
-const CLEAR_AT = 0.34;
+const CLEAR_AT = 0.25;
 const PLAQUE = 'M0,86 L0,14 C0,11.3 1.6,9.9 10,9.4 C16.3,8.9 22.3,8.3 27.2,6.3 C35.2,3 43.2,1.1 50,0 C56.8,1.1 64.8,3 72.8,6.3 C77.7,8.3 83.7,8.9 90,9.4 C98.4,9.9 100,11.3 100,14 L100,86 C100,88.7 98.4,90.1 90,90.6 C83.7,91.1 77.7,91.7 72.8,93.7 C64.8,97 56.8,98.9 50,100 C43.2,98.9 35.2,97 27.2,93.7 C22.3,91.7 16.3,91.1 10,90.6 C1.6,90.1 0,88.7 0,86 Z';
 const cards = [];
 
@@ -540,12 +545,12 @@ function paintFoil(canvas, ctx, w, h, name){
   ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1;
   for (let i = -h; i < w; i += 9){ ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i + h, h); ctx.stroke(); }
   ctx.fillStyle = 'rgba(94,68,18,.82)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const fs = Math.max(7.5, Math.min(11, w / 9.5));
-  ctx.font = '500 ' + fs + 'px Montserrat, Arial, sans-serif';
+  const fs = Math.max(9, Math.min(12, w / 7.5));
+  ctx.font = '600 ' + fs + 'px Montserrat, Arial, sans-serif';
   if ('letterSpacing' in ctx) ctx.letterSpacing = '1px';
   ctx.fillText(name.toUpperCase(), w/2 + .5, h/2 - 5);
-  ctx.fillStyle = 'rgba(94,68,18,.6)';
-  ctx.font = '400 ' + Math.max(5.5, fs * .62) + 'px Montserrat, Arial, sans-serif';
+  ctx.fillStyle = 'rgba(94,68,18,.75)';
+  ctx.font = '600 ' + Math.max(7.5, fs * .7) + 'px Montserrat, Arial, sans-serif';
   ctx.fillText('SCRATCH', w/2 + .5, h/2 + 9);
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
 }
@@ -557,7 +562,7 @@ function makeCard(e){
   box.appendChild(el);
   box.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="' + PLAQUE + '"/></svg>');
   el.setAttribute('aria-label', e.name + ' - scratch to reveal');
-  el.innerHTML = `<div class="under"><span class="d">${esc(e.day)}</span><span class="m">January 2027</span><span class="n">${esc(e.name)}</span><span class="t">${esc(e.cardTime)}</span></div><canvas aria-hidden="true"></canvas>`;
+  el.innerHTML = `<div class="under"><span class="d">${esc(e.day)}</span><span class="m">January 2027</span><span class="n">${esc(e.name)}</span><span class="t">${esc(e.cardTime)}</span><span class="v" aria-hidden="true">View ›</span></div><canvas aria-hidden="true"></canvas>`;
   const canvas = $('canvas', el), ctx = canvas.getContext('2d', {willReadFrequently:true});
   const st = {box, el, e, canvas, ctx, revealed:false, scratched:false, w:0, h:0, dpr:1, last:null, checkT:0, busy:false};
 
@@ -575,6 +580,7 @@ function makeCard(e){
   function pt(ev){ const r = canvas.getBoundingClientRect(); return {x:ev.clientX - r.left, y:ev.clientY - r.top}; }
   function stroke(a, b){
     ctx.globalCompositeOperation = 'destination-out';
+    ctx.strokeStyle = '#000';            // fully opaque, so each pass clears the foil completely
     ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = BRUSH * 2;
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
   }
@@ -591,7 +597,7 @@ function makeCard(e){
 
   canvas.addEventListener('pointerdown', ev => {
     if (st.revealed) return;
-    st.scratched = true; st.last = pt(ev);
+    st.scratched = true; st.last = pt(ev); st.down = {x:st.last.x, y:st.last.y, t:performance.now()};
     try { canvas.setPointerCapture(ev.pointerId); } catch(_){}
     stroke(st.last, {x:st.last.x + .01, y:st.last.y});
     ev.preventDefault();
@@ -601,9 +607,15 @@ function makeCard(e){
     const p = pt(ev); stroke(st.last, p); st.last = p;
     if (!st.checkT) st.checkT = setTimeout(check, 150);
   });
-  const end = () => {
-    if (!st.last) return; st.last = null;
-    clearTimeout(st.checkT); st.checkT = 0; check();
+  const end = ev => {
+    if (!st.last) return;
+    const last = st.last; st.last = null;
+    clearTimeout(st.checkT); st.checkT = 0;
+    if (st.revealed) return;
+    const cleared = share();
+    const d = st.down, tap = d && Math.hypot(last.x - d.x, last.y - d.y) < 8 && performance.now() - d.t < 300;
+    if (tap && cleared >= .05){ st.goAfter = true; reveal(st); }   // a tap on a started card opens it and goes there
+    else if (cleared >= .12) reveal(st);                                           // a decent swipe is enough to open it
   };
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);
@@ -613,7 +625,7 @@ function makeCard(e){
     ev.preventDefault();
     if (st.revealed) goTo(e.id); else reveal(st);
   });
-  el.addEventListener('click', () => { if (st.revealed) goTo(e.id); });
+  el.addEventListener('click', () => { if (st.revealed) goTo(e.id); else if (st.busy) st.goAfter = true; });   // tapped while it is still opening: go once it has
   return st;
 }
 
@@ -627,6 +639,7 @@ function reveal(st){
     st.el.setAttribute('aria-label', st.e.name + ' revealed - view details');
     live.textContent = st.e.name + ' revealed';
     updateAllBtn();
+    if (st.goAfter){ st.goAfter = false; goTo(st.e.id); }
   }, reduced ? 20 : 520);
 }
 function goTo(id){
@@ -640,7 +653,7 @@ function goTo(id){
 
 function updateAllBtn(){
   const btn = $('#revealAll');
-  if (cards.every(c => c.revealed)) btn.hidden = true;
+  if (cards.every(c => c.revealed)) btn.textContent = 'See the celebrations';
 }
 function initCards(){
   const grid = $('#cardGrid');
