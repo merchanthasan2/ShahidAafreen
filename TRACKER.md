@@ -82,3 +82,8 @@ Defect list: `docs/Defect-Tracker-Shahid-Aafreen.xlsx` (50 items: D = Canva desi
 - Locations: each function card has its own venue + address + "Get directions" (Apple Maps on iPhone/iPad/Mac, Google Maps elsewhere); the separate "Finding Us" venue cards are removed. Back-to-envelope seal now carries the SA logo. Architect-confirmed.
 - RSVP backend (Firebase, number match): personal links ?i=CODE show only the invited functions; guests confirm their mobile number, answer Yes/No + guest count per function (capped at max), edit until 1 Jan 2027. Private admin page admin/ for the families (guest list, add/bulk paste, WhatsApp share, dashboard, Excel). Rules in docs/firestore.rules (admin emails still to fill in). Architect-reviewed; fixes applied.
 - Polish: logo glow is now a fading light layer (smooth on older phones); one-line picture descriptions for screen readers; music hint pulses 3 times then stops. Admin: owner-managed Family accounts (up to 4) with email confirmation. Architect-confirmed.
+
+## 23 Dec 2026 — Family accounts by invitation only
+- Removed "Create my account" from /admin. Accounts are made only from the Family tab: the new person gets an email link to choose their password.
+- Owner can tick "They can also add family members" (for Shahid). Such a person can add or remove ordinary family members but can't give that power to anyone.
+- Rules updated (docs/firestore.rules) — must be published again in Firebase.

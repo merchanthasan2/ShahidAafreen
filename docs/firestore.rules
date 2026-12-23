@@ -3,6 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // The owner (one email, typed here once) adds or removes up to 3 more family accounts from the admin page.
+    // Nobody can give themselves access: a new account sees nothing until the owner (or someone they allow) adds it.
     // Everyone must have confirmed their email address, so nobody can use an address that isn't theirs.
     function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
     function isOwner() { return signedIn() && request.auth.token.email == 'happy143@gmail.com'; }
@@ -10,10 +11,22 @@ service cloud.firestore {
       return isOwner() || (signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.token.email)));
     }
 
-    // The family accounts list: the owner manages it; each family member can check their own entry.
+    // A family member the owner has allowed to add other family members (for example Shahid).
+    function canAddFamily() {
+      return isOwner() || (signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email))
+        && get(/databases/$(database)/documents/admins/$(request.auth.token.email)).data.get('canAdd', false) == true);
+    }
+
+    // The family accounts list. The owner manages everything. Someone allowed to add family can add or
+    // remove ordinary family members, but can't give anyone that power or remove another person who has it.
     match /admins/{email} {
-      allow get: if isOwner() || (signedIn() && request.auth.token.email == email);
-      allow list, create, update, delete: if isOwner();
+      allow get: if canAddFamily() || (signedIn() && request.auth.token.email == email);
+      allow list: if canAddFamily();
+      allow create: if isOwner() || (canAddFamily() && request.resource.data.get('canAdd', false) == false);
+      allow update: if isOwner();
+      allow delete: if isOwner() || (canAddFamily() && resource.data.get('canAdd', false) == false
+                                     && request.auth.token.email != email);
     }
 
     // What a guest's personal link can read: name, invited functions, max guests. Never the phone number.
