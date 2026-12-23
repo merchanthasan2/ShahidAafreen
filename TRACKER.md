@@ -93,3 +93,10 @@ Defect list: `docs/Defect-Tracker-Shahid-Aafreen.xlsx` (50 items: D = Canva desi
 - Guest form: "How many guests?" starts at 1, guests can go up to 50 (a safety limit only).
 - Dashboard: guests coming per function, plus invitations said yes / waiting / said no.
 - Rules updated (fnOk no longer uses maxPax) — must be published again.
+
+## 24 Dec 2026 — Wording, hashtags, Nikah title font (architect-confirmed)
+- Countdown: "Counting Down" / "To Our Forever" / timer / "Until Shahid & Aafreen Say Qubool Hai" (kerning off so QUBOOL reads plainly). Hashtag removed from countdown.
+- Hashtags at the foot of cards: #AAFlatoonSHAadi (Haldi, Sangeet), #AAFIciallySHAHID’s (Nikah, Reception).
+- Nikah sentence: "Request the honour of your presence as they embark on their sacred journey of marriage." 12px, #6B6458.
+- RSVP: two new lines (600 weight, .12em).
+- Nikah title in Imperial Script (names font), clamp(48px,14.5vw,56px); the Q alone in Cormorant Garamond italic so it reads as a Q.

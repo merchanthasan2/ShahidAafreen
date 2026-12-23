@@ -325,8 +325,7 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
 
   <section class="panel fade-in" id="countdown" aria-label="Countdown">
     <h2 class="script count-title"><span class="cap">C</span>ounting Down</h2>
-    <p class="count-sub">Our forever</p>
-    <!-- hashtag removed for now: <p class="hashtag">#AAflatoonSHAadi</p> -->
+    <p class="count-sub">To Our Forever</p>
     <div class="clock" role="timer" aria-label="Time until the wedding">
       <div class="u"><div class="num" id="cdD">00</div><div class="lab">DAYS</div></div><div class="sep">:</div>
       <div class="u"><div class="num" id="cdH">00</div><div class="lab">HOURS</div></div><div class="sep">:</div>
@@ -334,7 +333,7 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
       <div class="u"><div class="num" id="cdS">00</div><div class="lab">SECS</div></div>
     </div>
     <div class="divider"><i></i></div>
-    <p class="deco gold">Until Shahid &amp; Aafreen say YES!</p>
+    <p class="deco gold">Until Shahid &amp; Aafreen Say Qubool Hai</p>
   </section>
 
   <section aria-labelledby="celebH">
@@ -346,7 +345,8 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
     <div class="inner">
       <p class="caps w">We would love to have you there</p>
       <h2 id="rsvpH"><img class="type-img" src="assets/type/rsvp-title.png" width="699" height="163" alt="Will you join us?"></h2>
-      <p class="caps">Let us know if you'll be joining the celebrations</p>
+      <p class="caps">Request the pleasure of your company as we celebrate their marriage.</p>
+      <p class="caps">Kindly confirm your presence as we come together to celebrate this joyous occasion.</p>
       <b class="caps" id="rsvpLine"></b>
       <p class="love">With love, Shamsha &amp; Mehboob Jeena</p>
     </div>
@@ -385,25 +385,25 @@ let TARGET = WEDDING;               // a personal invite counts down to that gue
 
 /* ---------- Data ---------- */
 const EVENTS = [
-  {id:'haldi', name:'Haldi', day:'23', cardTime:'10:30 AM', at:'2027-01-23T10:30:00+05:30', alt:'Watercolour of the Haldi: two couples in pink, orange and yellow outfits under a canopy of pink and orange drapes, marigold garlands and lanterns',
+  {id:'haldi', tag:'#AAFlatoonSHAadi', name:'Haldi', day:'23', cardTime:'10:30 AM', at:'2027-01-23T10:30:00+05:30', alt:'Watercolour of the Haldi: two couples in pink, orange and yellow outfits under a canopy of pink and orange drapes, marigold garlands and lanterns',
    intro:'Please join us for a morning of blessings, turmeric & joy', title:'Pyaar ka Pind', t1:'Pyaar ka Pind', t2:'',
    date:'23RD JANUARY 2027', time:'10:30AM ONWARDS', venue:'THE POONA CLUB AMPHITHEATER',
    dots:['#F66C0F','#F9B861','#F58A56','#FB5C3F','#FE95AB','#F55A78','#CF1561','#E61F68'], attire:'A splash of Sunshine',
    vName:'THE POONA CLUB, AMPHITHEATER', addr:'Colonel Tarapore Rd, Camp, Pune, Maharashtra 411001',
    map:'https://maps.app.goo.gl/PhAjUUrtWfjujdD97'},
-  {id:'sangeet', name:'Sangeet', day:'23', cardTime:'7:30 PM', at:'2027-01-23T19:30:00+05:30', alt:'Illustration of the Sangeet night: two couples in black, bronze and burgundy outfits on a lantern-lit lawn under string lights',
+  {id:'sangeet', tag:'#AAFlatoonSHAadi', name:'Sangeet', day:'23', cardTime:'7:30 PM', at:'2027-01-23T19:30:00+05:30', alt:'Illustration of the Sangeet night: two couples in black, bronze and burgundy outfits on a lantern-lit lawn under string lights',
    intro:'Please join us for a night of music, dance & memories', title:'Bling Soirée', t1:'Bling Soirée', t2:'',
    date:'23RD JANUARY 2027', time:'7:30PM ONWARDS', venue:'ISHTA HYATT',
    dots:['#111111','#B9B9B9','#7A1113','#1F2A5C','#1E3B2B','#3B2352'], attire:'Glamour & Glitz',
    vName:'ISHTA HYATT PUNE', addr:'88, pune - nagar rd, adjacent to Agra khan palace, kalyani Nagar, Pune, Maharashtra 411006',
    map:'https://www.google.com/maps/search/?api=1&query=Hyatt+Pune+Kalyani+Nagar'},
-  {id:'nikah', name:'Nikah', day:'24', cardTime:'11:00 AM', at:'2027-01-24T11:00:00+05:30', nikah:true, alt:'Watercolour of the Nikah: two couples in soft pastel outfits in front of a white floral stage and a fountain',
+  {id:'nikah', tag:'#AAFIciallySHAHID’s', name:'Nikah', day:'24', cardTime:'11:00 AM', at:'2027-01-24T11:00:00+05:30', nikah:true, alt:'Watercolour of the Nikah: two couples in soft pastel outfits in front of a white floral stage and a fountain',
    intro:'', title:'Qubool hai… the sacred Yes', t1:'Qubool hai…', t2:'the sacred Yes',
    date:'24TH JANUARY 2027', time:'11:00AM ONWARDS', venue:'THE RESIDENCY CLUB',
    dots:['#E9D3F0','#F7CFE0','#FBE6B5','#DDE8C4','#BFE3D6','#BFD9EE','#F6C9C9'], attire:'Timeless Elegance',
    vName:'THE RESIDENCY CLUB', addr:'No 3, Gen AK Vaidya Marg, Camp, Pune, Maharashtra 411001',
    map:'https://share.google/rfTICyWQJwk0nxNEG'},
-  {id:'reception', name:'Reception', day:'24', cardTime:'8:00 PM', at:'2027-01-24T20:00:00+05:30', alt:'Illustration of the Reception: a grand white estate at night, with a glowing flower-lined walkway leading to a floral arch',
+  {id:'reception', tag:'#AAFIciallySHAHID’s', name:'Reception', day:'24', cardTime:'8:00 PM', at:'2027-01-24T20:00:00+05:30', alt:'Illustration of the Reception: a grand white estate at night, with a glowing flower-lined walkway leading to a floral arch',
    intro:'Please join us for a night of forever', title:'Royal Reception', t1:'Royal Reception', t2:'',
    date:'24TH JANUARY 2027', time:'8:00PM ONWARDS', venue:'MAYFIELD ESTATE',
    dots:[], attire:'Dress to celebrate in an outfit that makes you feel your best. No set colour palette – let your personal style shine!',
@@ -462,14 +462,14 @@ function eventHTML(e){
       <p class="name-s amp"><img class="type-img" src="assets/type/nikah-amp.png" width="73" height="111" alt="&amp;"></p>
       <p class="script name-s">Aafreen</p>
       <p class="caps parents">Daughter of Salima Merchant &amp; Amin Merchant</p>
-      <p class="caps grey thin" style="margin-top:12px">With grateful hearts we request your presence as they begin their sacred journey in marriage at their</p>
+      <p class="caps grey thin" style="margin-top:12px">Request the honour of your presence as they embark on their sacred journey of marriage.</p>
     </div>` : `<p class="caps intro">${esc(e.intro)}</p>`;
   const dots = e.dots.length ? `<div class="dots" aria-hidden="true">${e.dots.map(c => `<i style="background:${c}"></i>`).join('')}</div>` : '';
   return `<article class="event fade-in" id="${e.id}" aria-label="${esc(e.name)}">
     <img class="pic" data-asset="${e.id}" width="900" height="1600" alt="${esc(e.alt || e.name + ' illustration')}">
     ${extra}
     <p class="t-label" aria-hidden="true"><i></i>${esc(e.name.toUpperCase())}<i></i></p>
-    <h3 class="title">${esc(e.t1)}${e.t2 ? `<small>${esc(e.t2)}</small>` : ''}</h3>
+    <h3 class="title">${e.nikah ? `<span class="q">${esc(e.t1[0])}</span>${esc(e.t1.slice(1))}` : esc(e.t1)}${e.t2 ? `<small>${esc(e.t2)}</small>` : ''}</h3>
     <p class="caps sub">Shahid &amp; Aafreen's ${esc(e.name)}</p>
     <div class="divider"><i></i></div>
     <div class="rows">
@@ -480,6 +480,7 @@ function eventHTML(e){
     <p class="caps attire-h">Attire</p>
     ${dots}
     <p class="attire">${esc(e.attire)}</p>
+    ${e.tag ? `<p class="hashtag">${esc(e.tag)}</p>` : ''}
   </article>`;
 }
 function renderEvents(){

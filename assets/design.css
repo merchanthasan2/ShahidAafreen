@@ -28,7 +28,7 @@
 /* ---- Countdown ---- */
 .count-title{font-size:44px;color:var(--gold-large)}
 .count-title .cap{font-size:54px}
-.count-sub{color:var(--gold-ink);font-size:21px;margin-bottom:22px}   /* space the hashtag used to give, while it is hidden */
+.count-sub{color:var(--gold-ink);font-size:21px;margin-bottom:22px}
 .hashtag{color:var(--gold-ink);font-size:18px}
 .clock{color:var(--gold-large)}
 .clock .num{font-size:46px;font-variant-numeric:lining-nums tabular-nums}
@@ -208,3 +208,15 @@
 /* music button label */
 #musicBtn .tip{font-size:11px;color:#8C651F}
 @media (prefers-reduced-motion:reduce){ .hero.ready .frame-glow{animation:none} }
+/* function hashtags, at the foot of each card */
+.event .hashtag{margin:18px 0 4px;text-align:center;letter-spacing:.02em}
+.rsvp .caps + .caps{margin-top:8px}
+.rsvp .inner > p.caps:not(.w){font-weight:600;letter-spacing:.12em}
+#nikah .caps.grey.thin{font-size:12px;letter-spacing:.1em;line-height:1.7;color:#6B6458;text-wrap:balance}
+/* Nikah title in the bride & groom font (owner, 24 Dec). Its own script "Q" reads like a "2",
+   so the Q alone comes from Cormorant Garamond italic, which has the same slant. */
+#nikah .title{font-family:'Imperial Script','Pinyon Script',cursive;font-size:clamp(48px,14.5vw,56px);line-height:1.2}
+#nikah .title small{font-size:.7em;line-height:1.15}
+#nikah .title .q{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600;font-size:.9em;margin-right:-.04em}
+/* "QUBOOL" in the countdown: switch off the decorative OO joined letter so it reads plainly */
+#countdown .deco{font-kerning:none;font-variant-ligatures:none;font-feature-settings:"kern" 0,"liga" 0,"dlig" 0,"clig" 0,"calt" 0}

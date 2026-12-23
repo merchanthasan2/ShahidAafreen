@@ -365,7 +365,7 @@ function scrollNudge(){
 function nikahSequence(){
   const card = document.getElementById('nikah'); if (!card || !('IntersectionObserver' in window)) return;
   const bism = card.querySelector('.arabic');
-  const parts = [...card.querySelectorAll('.nikah-extra > :not(.arabic), :scope > .t-label, :scope > .title, :scope > .sub, :scope > .divider, :scope > .rows .row, :scope > .attire-h, :scope > .dots, :scope > .attire')];
+  const parts = [...card.querySelectorAll('.nikah-extra > :not(.arabic), :scope > .t-label, :scope > .title, :scope > .sub, :scope > .divider, :scope > .rows .row, :scope > .attire-h, :scope > .dots, :scope > .attire, :scope > .hashtag')];
   parts.forEach(p => p.classList.add('seq'));
   const seen = new Set();                                  // parts currently on screen
   const vis = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)),
