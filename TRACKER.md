@@ -38,3 +38,11 @@ Finding for REQ-003: on the inspiration site the envelope opening is a 4.8 secon
 - Done 2026-12-22: the 10 pictures are in `assets/` (made smaller for phones, 3.6 MB total). The page no longer loads anything from the Canva site.
 - A phone link: waiting for the owner's Netlify project.
 - An envelope opening video made from Shahid & Aafreen's envelope picture (the inspiration site uses a video for this).
+
+## 23 December 2026 — Round 1 fixes (owner: "commence the fix", up to 1 Haiku agent)
+Defect list: `docs/Defect-Tracker-Shahid-Aafreen.xlsx` (50 items: D = Canva design gaps, A = animations, M = music).
+- Done (40): colours, weights and wording (Haiku agent, checked by Manager); all font rows (free lookalikes of the Canva fonts, listed in the tracker's Font key and in the `--names`, `--amp`... CSS variables); RSVP card redesign; smoother envelope opening with the seal lifting away; petals over every section and the Haldi turmeric splash (`assets/motion.css`, `assets/motion.js`).
+- Checked at 375 x 812: opening sequence, full page, splash, RSVP; no page errors. Not checked: a real phone.
+- Waiting for owner: D-06 heading wording, D-07 plaque content, D-31 Sangeet address spelling, D-39/M-01 how the song plays (YouTube or own file), A-05 to A-08 suggested extra animations.
+- Not started: D-12 countdown look (low).
+- Owner's dev preview: private Claude artifact (not Netlify), updated after this round.

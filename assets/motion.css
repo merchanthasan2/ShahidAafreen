@@ -1,0 +1,19 @@
+/* Motion layer: falling petals on every section, Haldi turmeric splash, smoother scroll reveal.
+   Loaded after the main styles in index.html. Everything here switches off when the phone asks for less motion. */
+
+/* Smoother, slower fade-and-rise as each section scrolls into view (A-09) */
+.fade-in{transform:translateY(28px);transition:opacity 1.1s cubic-bezier(.22,.61,.36,1),transform 1.1s cubic-bezier(.22,.61,.36,1)}
+.fade-in.in{transform:none}
+
+/* Falling petals over the whole invitation (A-03) */
+#petalSky{position:fixed;top:0;left:50%;width:min(100vw,480px);height:100vh;height:100lvh;transform:translateX(-50%);
+  z-index:60;pointer-events:none;opacity:0;transition:opacity 1.6s ease}
+#petalSky.on{opacity:1}
+
+/* Turmeric splash over the Haldi picture (A-04) */
+.event{position:relative}
+.splash{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:2}
+
+@media (prefers-reduced-motion:reduce){
+  #petalSky,.splash{display:none}
+}
