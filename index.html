@@ -14,7 +14,7 @@
 @font-face{font-family:'Now';src:url(assets/fonts/now-bold.woff2) format('woff2');font-weight:700;font-display:swap}
 :root{
   --env-bg:#E9DAC1; --page:#F4EDDE; --panel:#F8F5EA; --white:#F6F4EE;
-  --gold:#C39A3B; --gold-text:#C28C2B; --foil:#DDB866; --text:#3b3530; --cream:#F3DFA8;
+  --gold:#C39A3B; --gold-text:#C28C2B; --gold-script:#C59439; --hero-brown:#95552D; --hero-date:#95562D; --tap:#C7A054; --foil:#DDB866; --text:#3b3530; --cream:#F3DFA8;
   --script:'Pinyon Script','Snell Roundhand','Brush Script MT',cursive;
   --sans:'Montserrat','Helvetica Neue',Arial,sans-serif;
   --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
@@ -124,14 +124,18 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hero img.comp{width:100%;height:100%;max-width:none;object-fit:cover;object-position:center bottom}
 .hero .scrim{position:absolute;inset:0;background:radial-gradient(ellipse 60% 26% at 50% 27%,rgba(70,35,10,.14),rgba(70,35,10,0) 75%)}
 .petals{position:absolute;inset:0;background-repeat:repeat-y;background-size:100% auto;pointer-events:none}
-.hero-text{position:relative;z-index:3;padding:7.5vh 16px 0;padding:7.5svh 16px 0;text-shadow:0 1px 2px rgba(60,30,10,.7),0 2px 12px rgba(60,30,10,.75)}
-.hero-text .frame{width:min(36%,17svh);margin:0 auto 4px}
-.hero h1{font-family:var(--names);font-weight:400;color:var(--cream);font-size:38px;line-height:1.05;margin:2px 0 0;color:#95552D;-webkit-text-stroke:.5px #95552D}
+.hero-text{position:relative;z-index:3;padding:5vh 16px 0;padding:5svh 16px 0;text-shadow:0 1px 2px rgba(90,50,20,.3)}
+.hero-text .frame{width:min(38%,20svh,175px);height:auto;margin:0 auto 6px;
+  filter:drop-shadow(0 0 1px rgba(80,40,10,.55)) drop-shadow(0 1px 3px rgba(80,40,10,.45)) drop-shadow(0 0 14px rgba(255,236,190,.55))}
+.hero.ready .frame{animation:frameGlow 5s ease-in-out 1.2s infinite}
+@keyframes frameGlow{0%,100%{filter:drop-shadow(0 0 1px rgba(80,40,10,.55)) drop-shadow(0 1px 3px rgba(80,40,10,.45)) drop-shadow(0 0 14px rgba(255,236,190,.55))}50%{filter:drop-shadow(0 0 1px rgba(80,40,10,.55)) drop-shadow(0 1px 3px rgba(80,40,10,.45)) drop-shadow(0 0 22px rgba(255,226,160,.95))}}
+.hero h1{font-family:var(--names);font-weight:400;color:var(--cream);font-size:clamp(38px,12vw,52px);line-height:1.05;margin:4px 0 0;color:var(--hero-brown);-webkit-text-stroke:.5px var(--hero-brown)}
 .hero-text>p.caps:first-of-type{font-weight:700}
-.hero .married{font-family:var(--display);font-style:italic;font-weight:700;font-size:17px;line-height:1.2}
-.hero .date{margin-top:4px;letter-spacing:.34em;font-weight:700;color:#95552D}
-.hero h1,.hero .date{text-shadow:0 0 1px #fff6dc,0 0 4px #fff3d2,0 0 9px #ffefc6,0 0 18px rgba(255,236,190,.95),0 0 30px rgba(255,232,180,.8)}
-.hero .date sup{font-size:.65em;vertical-align:.45em;letter-spacing:.1em}
+.hero .married{font-family:var(--display);font-style:italic;font-weight:700;font-size:clamp(21px,6vw,27px);line-height:1.2;margin-top:2px}
+.hero-text>p.caps:first-of-type{font-size:clamp(12.5px,3.5vw,15px);letter-spacing:.26em}
+.hero .date{margin-top:8px;font-size:clamp(14px,4vw,18px);letter-spacing:.3em;font-weight:700;color:var(--hero-date)}
+.hero h1,.hero .date{text-shadow:none}   /* Canva: plain brown, no glow */
+.hero .date sup{font-size:.65em;vertical-align:.45em;letter-spacing:.1em;margin-right:.35em}
 .hero-text>*{opacity:1;transform:none;transition:opacity .8s ease,transform .8s ease}
 .hero.pre .hero-text>*,.hero.stag .hero-text>*{opacity:0;transform:translateY(14px)}
 .chev{position:absolute;left:50%;bottom:16px;margin-left:-14px;width:28px;height:28px;z-index:4;opacity:0;transition:opacity .6s ease}
@@ -199,18 +203,17 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
 .dots i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.1)}
 .attire{font-family:var(--display);font-style:italic;font-size:17px;color:#000;margin:0 8px}
 .nikah-extra{margin-bottom:22px}
-.arabic{font-family:var(--arabic);color:var(--gold-text);font-size:28px;margin:6px 0 10px;line-height:1.6}
+.arabic{font-family:var(--arabic);color:var(--gold-script);font-size:28px;margin:6px 0 10px;line-height:1.6}
 .quote{font-family:var(--cardo);font-style:italic;font-size:18px;margin:12px 6px;color:#827C6F}
-.ref{font-family:var(--round);font-weight:500;color:var(--gold-text);margin-bottom:14px}
-.name-s{font-family:var(--names);font-size:48px;margin:0}
+.ref{font-family:var(--round);font-weight:500;color:var(--gold-script);margin-bottom:14px}
+.name-s{font-family:var(--names);font-size:48px;margin:0;color:var(--gold-script)}
 .parents{font-family:var(--plain);font-size:9px;letter-spacing:.2em;margin-bottom:6px;color:#827C6F}
 .grey{color:#827C6F;font-family:var(--round);font-weight:500}
 .grey.thin{font-weight:400}
 
 /* Words in Canva's paid fonts, as pictures exported from the owner's Canva (assets/type/) */
 .type-img{display:block;margin:0 auto;height:auto;max-width:100%}
-.hero h1 .amp{display:inline-block;vertical-align:middle;width:min(11.49vw,55px);margin:0 2px;position:relative;top:-.06em;
-  filter:drop-shadow(0 0 1px #fff6dc) drop-shadow(0 0 5px #fff3d2) drop-shadow(0 0 12px rgba(255,236,190,.9))}
+.hero h1 .amp{display:inline-block;vertical-align:middle;width:min(14.2vw,62px);margin:0 2px;position:relative;top:-.06em;}
 .title .type-img{margin:10px auto 8px}
 #haldi .title img{width:min(51.02vw,245px)}
 #sangeet .title img{width:min(53.7vw,258px)}
@@ -305,7 +308,7 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
     <div class="scrim"></div>
     <div class="petals" data-bg="petals"></div>
     <div class="hero-text">
-      <img class="frame" data-asset="monogramFrame" width="220" height="220" alt="SA monogram">
+      <img class="frame" data-asset="monogramFrame" width="604" height="780" alt="SA monogram">
       <p class="caps">Together with their families</p>
       <h1>Shahid <img class="amp" src="assets/type/hero-amp.png" width="166" height="130" alt="&amp;"> Aafreen</h1>
       <p class="married">are getting married</p>
@@ -376,7 +379,7 @@ const ASSETS = {
   monogram:'monogram.png',
   petals:'petals.gif',
   heroComposite:'hero.jpg',
-  monogramFrame:'monogram-frame.png',
+  monogramFrame:'monogram-frame-hd.png',
   haldi:'haldi.jpg',
   sangeet:'sangeet.jpg',
   nikah:'nikah.jpg',

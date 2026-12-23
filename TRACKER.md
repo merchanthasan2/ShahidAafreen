@@ -60,3 +60,4 @@ Defect list: `docs/Defect-Tracker-Shahid-Aafreen.xlsx` (50 items: D = Canva desi
 - A-11 "Tap to open" is now written around the seal by a sparkling fairy wand; letters shimmer, dissolve and repeat until the guest taps.
 - A-12 Every animation plays again each time the guest scrolls back to a section (Haldi throw, Sangeet glitter, fade-ins); petals, lights and countdown run whenever on screen.
 - Fonts: free Canva fonts used exactly (incl. Cardo and Now); paid-font words are exact pictures made in the owner's Canva.
+- First page: bigger, easier-to-read text; sharper, larger SA logo with a soft glow; white glow removed from names/date to match Canva; exact Canva colours (#95552D names, #95562D date, #C59439 Bismillah/Qur'an/Nikah names).
