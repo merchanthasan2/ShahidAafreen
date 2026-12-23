@@ -134,6 +134,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hero.pre .hero-text>*,.hero.stag .hero-text>*{opacity:0;transform:translateY(14px)}
 .chev{position:absolute;left:50%;bottom:16px;margin-left:-14px;width:28px;height:28px;z-index:4;opacity:0;transition:opacity .6s ease}
 .hero.ready .chev{opacity:1;animation:bounce 1.6s ease-in-out infinite}
+.scroll-hint{position:absolute;left:0;right:0;bottom:76px;z-index:4;color:#fff;font-weight:700;opacity:0;transition:opacity .8s ease .3s;
+  text-shadow:0 1px 2px rgba(60,30,10,.8),0 2px 10px rgba(60,30,10,.7)}
+.hero.ready .scroll-hint{opacity:1}
+html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:opacity .4s ease}
 .chev svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:2;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
 @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
 
@@ -167,7 +171,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hashtag{font-family:var(--serif);font-weight:700;color:var(--gold-text);font-size:17px;margin:14px 0 18px}
 .clock{display:flex;justify-content:center;align-items:flex-start;gap:6px;font-family:var(--serif);color:var(--gold-text)}
 .clock .u{min-width:58px}
-.clock .num{font-size:44px;font-weight:600;line-height:1}
+.clock .num{font-size:44px;font-weight:600;line-height:1;overflow:hidden}
+.clock .dg{display:inline-block}
 .clock .lab{font-family:var(--sans);font-size:8px;letter-spacing:.22em;color:var(--text);margin-top:6px}
 .clock .sep{font-size:36px;line-height:1.1;font-weight:600}
 .deco{font-family:var(--deco);font-size:14px;letter-spacing:.02em;line-height:1.5}
@@ -227,6 +232,23 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .back img{width:110px;height:110px;object-fit:contain}
 .back .caps{font-family:var(--plain);color:#CEA24B;font-weight:700}
 
+/* ---------- Music button ---------- */
+#musicBtn{position:fixed;right:max(14px,calc(50% - 226px));bottom:calc(16px + env(safe-area-inset-bottom));z-index:70;width:48px;height:48px;border-radius:50%;
+  background:rgba(248,245,234,.94);box-shadow:0 2px 10px rgba(90,60,20,.3),0 0 0 1px var(--gold);display:grid;place-items:center}
+#musicBtn[hidden]{display:none}
+#musicBtn svg{width:22px;height:22px}
+#musicBtn .note{fill:var(--gold-text)}
+#musicBtn .slash{stroke:var(--gold-text);stroke-width:2;stroke-linecap:round}
+#musicBtn.on .slash{display:none}
+#musicBtn.on .note{animation:beat 1.2s ease-in-out infinite;transform-origin:50% 60%}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+#musicBtn .tip{position:absolute;right:56px;white-space:nowrap;background:rgba(248,245,234,.96);color:var(--gold-text);font:700 10px/1 var(--sans);
+  letter-spacing:.14em;text-transform:uppercase;padding:8px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(90,60,20,.2);opacity:0;transition:opacity .4s;pointer-events:none}
+#musicBtn.hint .tip{opacity:1}
+#musicBtn.hint{animation:pulse 1.8s ease-in-out infinite}
+#ytMusic{position:fixed;right:0;bottom:0;width:200px;height:200px;opacity:0;pointer-events:none;z-index:-1;overflow:hidden}
+#envelope:not([hidden]) ~ #musicBtn{display:none}
+
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -280,6 +302,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <p class="married">are getting married</p>
       <p class="caps date">24<sup>TH</sup> January 2027</p>
     </div>
+    <p class="scroll-hint caps">Scroll down to see the functions</p>
     <div class="chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></div>
   </header>
 
@@ -366,7 +389,7 @@ const EVENTS = [
    intro:'Please join us for a night of music, dance & memories', title:'Bling Soirée', titleHTML:'<span class="j">B</span>ling Soirée',
    date:'23RD JANUARY 2027', time:'7:30PM ONWARDS', venue:'ISHTA HYATT',
    dots:['#111111','#B9B9B9','#7A1113','#1F2A5C','#1E3B2B','#3B2352'], attire:'Glamour & Glitz',
-   vName:'ISHTA HYATT PUNE', addr:'88, Pune - Nagar Rd, adjacent to Aga Khan Palace, Kalyani Nagar, Pune, Maharashtra 411006',
+   vName:'ISHTA HYATT PUNE', addr:'88, pune - nagar rd, adjacent to Agra khan palace, kalyani Nagar, Pune, Maharashtra 411006',
    map:'https://www.google.com/maps/search/?api=1&query=Hyatt+Pune+Kalyani+Nagar'},
   {id:'nikah', name:'Nikah', day:'24', cardTime:'11:00 AM', nikah:true,
    intro:'', title:'Qubool hai… the sacred Yes', titleHTML:'<span class="g">Q</span>ubool hai…<br><span class="s">the sacred </span><span class="g">Y</span>es',
@@ -469,12 +492,22 @@ function initReveal(){
 function initCountdown(){
   const d = $('#cdD'), h = $('#cdH'), m = $('#cdM'), s = $('#cdS');
   const p = n => String(n).padStart(2,'0');
+  // Each digit is its own span, so only the digit that changes rolls into place.
+  function set(el, str){
+    const kids = el.children;
+    if (kids.length !== str.length){ el.innerHTML = [...str].map(c => '<span class="dg">' + c + '</span>').join(''); return; }
+    [...str].forEach((c, i) => {
+      const sp = kids[i]; if (sp.textContent === c) return;
+      sp.textContent = c;
+      if (!reduced && sp.animate) sp.animate([{transform:'translateY(-55%)', opacity:0}, {transform:'none', opacity:1}], {duration:450, easing:'cubic-bezier(.22,.61,.36,1)'});
+    });
+  }
   function tick(){
     let t = Math.max(0, Math.floor((WEDDING - Date.now()) / 1000));
-    d.textContent = p(Math.floor(t / 86400)); t %= 86400;
-    h.textContent = p(Math.floor(t / 3600)); t %= 3600;
-    m.textContent = p(Math.floor(t / 60));
-    s.textContent = p(t % 60);
+    set(d, p(Math.floor(t / 86400))); t %= 86400;
+    set(h, p(Math.floor(t / 3600))); t %= 3600;
+    set(m, p(Math.floor(t / 60)));
+    set(s, p(t % 60));
   }
   tick(); setInterval(tick, 1000);
 }
@@ -703,6 +736,7 @@ function init(){
   initReveal();
   lock(true);
   openBtn.addEventListener('click', openEnvelope);
+  window.addEventListener('scroll', () => document.documentElement.classList.toggle('scrolled', window.scrollY > 40), {passive:true});
   $('#backBtn').addEventListener('click', closeEnvelope);
   openBtn.focus({preventScroll:true});
 }
@@ -710,5 +744,6 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 })();
 </script>
 <script src="assets/motion.js"></script>
+<script src="assets/music.js"></script>
 </body>
 </html>

@@ -14,6 +14,14 @@
 .event{position:relative}
 .splash{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:2}
 
+/* Nikah: a soft golden glow breathing behind the Bismillah line (A-06) */
+#nikah .arabic{position:relative;isolation:isolate}
+#nikah .arabic::before{content:"";position:absolute;left:50%;top:50%;width:120%;height:220%;transform:translate(-50%,-50%);z-index:-1;
+  background:radial-gradient(ellipse at center,rgba(246,214,140,.55) 0%,rgba(246,214,140,.22) 40%,rgba(246,214,140,0) 70%);
+  animation:glow 4.5s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.45;transform:translate(-50%,-50%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%) scale(1.06)}}
+
 @media (prefers-reduced-motion:reduce){
   #petalSky,.splash{display:none}
+  #nikah .arabic::before{animation:none;opacity:.7}
 }

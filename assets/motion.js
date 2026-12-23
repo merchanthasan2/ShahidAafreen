@@ -141,15 +141,157 @@ function splash(card){
   requestAnimationFrame(frame);
 }
 
-function watchHaldi(){
-  const card = document.getElementById('haldi');
+/* ---------- Shared: a canvas laid exactly over an event picture ---------- */
+function overlay(card){
+  const pic = card.querySelector('.pic');
+  if (!pic) return null;
+  const c = document.createElement('canvas');
+  c.className = 'splash'; c.setAttribute('aria-hidden','true');
+  card.appendChild(c);
+  const o = {c, x:c.getContext('2d'), w:0, h:0};
+  o.fit = () => {
+    o.w = pic.clientWidth; o.h = pic.clientHeight;
+    c.style.top = pic.offsetTop + 'px'; c.style.left = pic.offsetLeft + 'px';
+    c.style.width = o.w + 'px'; c.style.height = o.h + 'px';
+    c.width = Math.round(o.w * DPR); c.height = Math.round(o.h * DPR);
+    o.x.setTransform(DPR,0,0,DPR,0,0);
+  };
+  o.fit();
+  return o;
+}
+/* Play once, the first time the card is properly in view. */
+function once(id, fn, threshold){
+  const card = document.getElementById(id);
   if (!card || !('IntersectionObserver' in window)) return;
   const io = new IntersectionObserver(es => {
     if (!es[0].isIntersecting) return;
     io.disconnect();
-    setTimeout(() => splash(card), 350);         // once the card has faded in
-  }, {threshold:.45});
+    setTimeout(() => fn(card), 350);           // once the card has faded in
+  }, {threshold: threshold || .45});
   io.observe(card);
 }
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchHaldi); else watchHaldi();
+/* Run a gentle loop only while the card is on screen and the page is visible. */
+function whileVisible(id, make){
+  const card = document.getElementById(id);
+  if (!card || !('IntersectionObserver' in window)) return;
+  let o = null, step = null, raf = 0, on = false, seen = false, prev = 0;
+  const loop = t => { const dt = Math.min(.05, (t - (prev || t)) / 1000); prev = t; step(dt); raf = requestAnimationFrame(loop); };
+  const go = () => {
+    const want = seen && !document.hidden;
+    if (want && !on){ if (!o){ o = overlay(card); step = make(o); } on = true; prev = 0; raf = requestAnimationFrame(loop); }
+    else if (!want && on){ on = false; cancelAnimationFrame(raf); }
+  };
+  new IntersectionObserver(es => { seen = es[0].isIntersecting; go(); }, {threshold:.15}).observe(card);
+  document.addEventListener('visibilitychange', go);
+  window.addEventListener('resize', () => { if (o) o.fit(); });
+}
+
+/* ---------- Sangeet: a burst of gold glitter (A-05) ---------- */
+const GOLD = ['#FFF4C2','#F7D774','#E8B84A','#FFFFFF','#D9A433'];
+function glitter(card){
+  const o = overlay(card); if (!o) return;
+  const {x, w, h} = o;
+  const stars = Array.from({length:110}, () => ({x:rnd(0, w), y:rnd(0, h * .85), r:rnd(1.5, 4.2),
+    c:GOLD[(Math.random() * GOLD.length) | 0], t0:rnd(0, 1.4), life:rnd(.9, 1.6), vy:rnd(6, 26)}));
+  const flecks = Array.from({length:70}, () => ({x:rnd(0, w), y:rnd(-h * .2, h * .3), r:rnd(.7, 1.8),
+    c:GOLD[(Math.random() * GOLD.length) | 0], vy:rnd(40, 110), vx:rnd(-12, 12), t0:rnd(0, .8), life:rnd(1.6, 2.6)}));
+  let t = 0, prev = 0;
+  function star(s, k){
+    const a = Math.sin(Math.PI * k), r = s.r * (0.6 + a);
+    x.globalAlpha = a; x.fillStyle = s.c;
+    x.beginPath();                               // a four-point sparkle
+    x.moveTo(s.x, s.y - r * 2.4); x.quadraticCurveTo(s.x, s.y, s.x + r * 2.4, s.y);
+    x.quadraticCurveTo(s.x, s.y, s.x, s.y + r * 2.4); x.quadraticCurveTo(s.x, s.y, s.x - r * 2.4, s.y);
+    x.quadraticCurveTo(s.x, s.y, s.x, s.y - r * 2.4); x.fill();
+    x.globalAlpha = a * .5; x.beginPath(); x.arc(s.x, s.y, r * .9, 0, 6.2832); x.fill();
+  }
+  function frame(now){
+    const dt = Math.min(.05, (now - (prev || now)) / 1000); prev = now; t += dt;
+    x.clearRect(0, 0, w, h);
+    let alive = false;
+    for (const s of stars){ const k = (t - s.t0) / s.life; if (k < 0){ alive = true; continue; } if (k >= 1) continue; alive = true; s.y += s.vy * dt; star(s, k); }
+    for (const f of flecks){ const k = (t - f.t0) / f.life; if (k < 0){ alive = true; continue; } if (k >= 1) continue; alive = true;
+      f.x += f.vx * dt; f.y += f.vy * dt; x.globalAlpha = Math.sin(Math.PI * k); x.fillStyle = f.c; x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.2832); x.fill(); }
+    x.globalAlpha = 1;
+    if (alive) requestAnimationFrame(frame); else o.c.remove();
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- Nikah: a few slow rose petals over the picture (A-06; the glow is in motion.css) ---------- */
+function nikahPetals(o){
+  const ROSE = [['#f7b9c8','#e0718f'],['#f4a7ba','#cf5f80'],['#fbd0da','#e88aa3']];
+  const mk = top => { const [a, b] = ROSE[(Math.random() * ROSE.length) | 0];
+    return {x:rnd(0, o.w), y:top ? rnd(-o.h, o.h * .6) : -16, s:rnd(8, 13), vy:rnd(16, 26), sway:rnd(10, 22), ph:rnd(0, 6.3),
+            sp:rnd(.4, .8), rot:rnd(0, 6.3), vr:rnd(-.5, .5), flip:rnd(0, 6.3), vf:rnd(.8, 1.6), a, b, op:rnd(.7, .95)}; };
+  const ps = Array.from({length:12}, () => mk(true));
+  return dt => {
+    const x = o.x; x.clearRect(0, 0, o.w, o.h);
+    for (const p of ps){
+      p.y += p.vy * dt; p.ph += p.sp * dt; p.rot += p.vr * dt; p.flip += p.vf * dt;
+      if (p.y > o.h + 16) Object.assign(p, mk(false));
+      x.save(); x.translate(p.x + Math.sin(p.ph) * p.sway, p.y); x.rotate(p.rot);
+      x.scale(Math.max(.2, Math.abs(Math.cos(p.flip))), 1);
+      const g = x.createLinearGradient(-p.s, -p.s, p.s, p.s); g.addColorStop(0, p.a); g.addColorStop(1, p.b);
+      x.globalAlpha = p.op; x.fillStyle = g; x.beginPath();
+      x.moveTo(0, -p.s); x.bezierCurveTo(p.s, -p.s * .5, p.s * .8, p.s * .8, 0, p.s); x.bezierCurveTo(-p.s * .8, p.s * .8, -p.s, -p.s * .5, 0, -p.s);
+      x.fill(); x.restore();
+    }
+  };
+}
+
+/* ---------- Reception: the picture's fairy lights twinkle (A-07) ---------- */
+// Positions of the light points in reception.jpg, in % of its width and height.
+const LIGHTS = [[21.7,9.7],[47.5,3.7],[13.8,13.5],[43.1,1.5],[22.5,3.9],[30.8,40.3],[48.7,1.9],[34.4,4.4],[96.3,18.2],[98.7,3.1],[24.9,52.2],[63.4,8.9],[26.5,6.4],[24.1,8.6],[3.4,45.0],[48.7,23.1],[95.5,3.7],[85.2,5.1],[18.1,4.6],[12.2,29.8],[20.9,31.6],[66.9,5.5],[29.2,37.2],[47.1,17.3],[54.6,25.1],[2.6,33.9],[6.2,17.1],[13.4,31.8],[66.5,45.0],[1.5,4.8],[96.3,45.7],[14.2,43.2],[69.3,3.9],[34.4,37.9],[47.1,56.6],[65.7,41.2],[80.8,44.8],[90.7,31.8],[20.9,46.1],[17.3,56.4],[46.7,41.2],[10.2,11.1],[41.1,31.6],[43.9,51.7],[39.9,54.6],[79.2,61.5],[62.2,1.9],[36.0,42.3],[93.9,54.2],[39.6,36.5],[78.8,38.8],[71.3,41.9],[88.0,31.2],[2.2,13.3],[7.0,31.6],[63.8,44.3],[55.0,56.0],[43.1,36.8],[78.8,51.9],[24.9,60.9],[74.1,34.1],[81.2,49.3],[28.4,31.4],[51.1,18.2],[70.9,55.1],[43.1,34.1],[34.0,44.1],[16.5,47.5],[9.4,41.4],[50.7,29.4]];
+function twinkle(o){
+  const ls = LIGHTS.map(([px, py]) => ({px, py, ph:rnd(0, 6.3), sp:rnd(1.2, 2.8), r:rnd(4, 8)}));
+  return dt => {
+    const x = o.x; x.clearRect(0, 0, o.w, o.h);
+    x.globalCompositeOperation = 'lighter';
+    for (const l of ls){
+      l.ph += l.sp * dt;
+      const k = Math.pow(Math.max(0, Math.sin(l.ph)), 3);   // mostly dim, with soft bright moments
+      if (k < .02) continue;
+      const cx = l.px / 100 * o.w, cy = l.py / 100 * o.h, r = l.r * (.6 + k);
+      const g = x.createRadialGradient(cx, cy, 0, cx, cy, r * 2.2);
+      g.addColorStop(0, 'rgba(255,250,225,' + (.95 * k) + ')'); g.addColorStop(.35, 'rgba(255,220,140,' + (.45 * k) + ')'); g.addColorStop(1, 'rgba(255,210,120,0)');
+      x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r * 2.2, 0, 6.2832); x.fill();
+    }
+    x.globalCompositeOperation = 'source-over';
+  };
+}
+
+/* ---------- After the reveal: bounce the page so guests see there is more below ---------- */
+function scrollNudge(){
+  const app = document.getElementById('app');
+  if (!hero || !app || !app.animate) return;
+  let timers = [], done = false;
+  const stop = () => { done = true; timers.forEach(clearTimeout); };
+  ['scroll','touchstart','wheel','keydown'].forEach(ev => window.addEventListener(ev, () => { if (window.scrollY > 20 || ev !== 'scroll') stop(); }, {passive:true}));
+  const peek = (px) => {
+    if (done || window.scrollY > 20) return;
+    app.animate([
+      {transform:'translateY(0)'},
+      {transform:'translateY(-' + px + 'px)', offset:.45, easing:'cubic-bezier(.22,.61,.36,1)'},
+      {transform:'translateY(-' + px + 'px)', offset:.6, easing:'cubic-bezier(.34,1.56,.64,1)'},
+      {transform:'translateY(0)'}
+    ], {duration:1500});
+  };
+  let armed = false;
+  new MutationObserver(() => {
+    if (hero.classList.contains('ready') && !armed){
+      armed = true; done = false;
+      timers = [setTimeout(() => peek(130), 900), setTimeout(() => peek(80), 7500)];
+    } else if (!hero.classList.contains('ready')) { armed = false; stop(); }
+  }).observe(hero, {attributes:true, attributeFilter:['class']});
+}
+
+function start(){
+  once('haldi', splash);
+  once('sangeet', glitter);
+  whileVisible('nikah', nikahPetals);
+  whileVisible('reception', twinkle);
+  scrollNudge();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

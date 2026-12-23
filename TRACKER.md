@@ -46,3 +46,11 @@ Defect list: `docs/Defect-Tracker-Shahid-Aafreen.xlsx` (50 items: D = Canva desi
 - Waiting for owner: D-06 heading wording, D-07 plaque content, D-31 Sangeet address spelling, D-39/M-01 how the song plays (YouTube or own file), A-05 to A-08 suggested extra animations.
 - Not started: D-12 countdown look (low).
 - Owner's dev preview: private Claude artifact (not Netlify), updated after this round.
+
+## 23 December 2026 — Round 2 (owner answered the 9 questions one at a time)
+- Owner's choices: music through YouTube's player (same song, Saiyaara Reprise – Female); keep "Scratch the foil to reveal"; keep date + name + time under the foil; copy Canva's Sangeet address exactly; yes to Sangeet glitter, Nikah glow + petals, Reception twinkling lights, rolling countdown; keep our countdown look.
+- New owner request: after the reveal, bounce the page to show the next section with "Scroll down to see the functions" (tracker A-10).
+- Built: `assets/music.js` (music + button), more effects in `assets/motion.js` / `motion.css`, countdown digit roll and scroll hint in `index.html`.
+- Checked at 375 x 812 with a stand-in YouTube player (YouTube is blocked in the build workspace): button starts, pauses and resumes; no page errors. Not checked: the real song, a real phone (iPhones may need a tap on the music button).
+- The dev preview cannot play YouTube (the preview host blocks other sites), so the music button does not show there.
+- Tracker: all 51 items Done.
