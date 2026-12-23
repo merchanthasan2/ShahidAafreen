@@ -8,7 +8,7 @@ window.SA_FB = {
   messagingSenderId: "469855951996",
   appId: "1:469855951996:web:b0d1568882162e7aa77df9"
 };
-window.SA_OWNER = 'OWNER-EMAIL@example.com';   // the one account that can add or remove family accounts (same as in the rules)
+window.SA_OWNER = 'happy145@gmail.com';   // the one account that can add or remove family accounts (same as in the rules)
 window.SA_SALT = 'SA27:';            // mixed into the phone number before hashing; the same on the admin page
 window.SA_RSVP_CLOSES = Date.parse('2027-01-02T00:00:00+05:30');
 

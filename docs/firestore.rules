@@ -5,7 +5,7 @@ service cloud.firestore {
     // The owner (one email, typed here once) adds or removes up to 3 more family accounts from the admin page.
     // Everyone must have confirmed their email address, so nobody can use an address that isn't theirs.
     function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
-    function isOwner() { return signedIn() && request.auth.token.email == 'OWNER-EMAIL@example.com'; }
+    function isOwner() { return signedIn() && request.auth.token.email == 'happy145@gmail.com'; }
     function isAdmin() {
       return isOwner() || (signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.token.email)));
     }
