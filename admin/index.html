@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Imperial+Script&family=Montserrat:wght@400;500;600;700&family=Pinyon+Script&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
-<script src="assets/firebase-config.js"></script>
+<script src="../assets/firebase-config.js"></script>
 <style>
 :root{--gold:#C39A3B;--ink:#8C651F;--deep:#5E3A0E;--text:#2B241D;--muted:#6B6458;--cream:#F6EFE2;--panel:#FFFAF0;--line:#E6D3A8}
 *{box-sizing:border-box}
@@ -172,7 +172,7 @@ const FNS = [
 const SALT = window.SA_SALT || 'SA27:';
 const OWNER = (window.SA_OWNER || '').toLowerCase();   // set in assets/firebase-config.js
 const MAX_ACCOUNTS = 4;
-const SITE = location.origin + location.pathname.replace(/admin(\.html)?$/, '');
+const SITE = location.origin + location.pathname.replace(/admin\/?(index\.html)?$/, '');
 const app = initializeApp(window.SA_FB), auth = getAuth(app), db = getFirestore(app);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

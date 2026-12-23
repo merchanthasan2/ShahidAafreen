@@ -40,4 +40,4 @@ Status: planned, not built. The owner approved the Firebase backend with a numbe
 
 ## Pages
 - `index.html`: reads `?i=`, filters the functions, and hosts the RSVP flow inside the RSVP card.
-- `admin.html`: sign-in, guest list, add/edit, bulk paste, WhatsApp share, dashboard, Excel export. Not linked from the invite, and set to `noindex`.
+- `admin/`: sign-in, guest list, add/edit, bulk paste, WhatsApp share, dashboard, Excel export. Not linked from the invite, and set to `noindex`.
