@@ -9,7 +9,7 @@
   if (!hero) return;
   const firstSection = () => document.getElementById('cards');
   const absTop = el => { let t = 0; for (let n = el; n; n = n.offsetParent) t += n.offsetTop; return t; };
-  const points = () => [hero, ...document.querySelectorAll('#cards, #countdown, .event, #venues, #rsvp')]
+  const points = () => [hero, ...document.querySelectorAll('#cards, #countdown, .event, #rsvp')]
     .map(absTop).sort((a, b) => a - b);
 
   let auto = false, autoT = 0;                    // true while we are scrolling the page ourselves

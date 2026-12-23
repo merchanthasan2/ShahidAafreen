@@ -342,12 +342,6 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
     <div id="events"></div>
   </section>
 
-  <section class="section" id="venues" aria-labelledby="venuesH">
-    <h2 class="caps gold venues-h" id="venuesH">Finding Us</h2>
-    <p class="venues-sub">Four venues, four unforgettable moments!</p>
-    <div id="venueList"></div>
-  </section>
-
   <section class="rsvp" id="rsvp" data-bg="heroComposite" aria-labelledby="rsvpH">
     <div class="inner">
       <p class="caps w">We would love to have you there</p>
@@ -359,7 +353,7 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
   </section>
 
   <button type="button" class="back" id="backBtn" aria-label="Back to envelope">
-    <img data-asset="seal" width="110" height="110" alt="" loading="lazy">
+    <span class="back-seal" aria-hidden="true"><img data-asset="seal" width="110" height="110" alt="" loading="lazy"><span class="seal-logo"><i></i></span></span>
     <span class="caps">Back to envelope</span>
   </button>
 </main>
@@ -446,6 +440,14 @@ const ICONS = {
   clock:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/></svg>',
   pin:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>'
 };
+/* Directions in the phone's own maps app: Apple Maps on iPhone, iPad and Mac; Google Maps elsewhere
+   (on Android this opens the Google Maps app). The destination is the venue name with its full address. */
+function mapLink(e){
+  const dest = encodeURIComponent(e.vName + ', ' + e.addr);
+  const apple = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
+  return apple ? 'https://maps.apple.com/?daddr=' + dest + '&dirflg=d'
+               : 'https://www.google.com/maps/dir/?api=1&destination=' + dest;
+}
 function eventHTML(e){
   const extra = e.nikah ? `
     <div class="nikah-extra">
@@ -472,7 +474,7 @@ function eventHTML(e){
     <div class="rows">
       <div class="row">${ICONS.cal}<span>${esc(e.date)}</span></div>
       <div class="row">${ICONS.clock}<span>${esc(e.time)}</span></div>
-      <div class="row">${ICONS.pin}<span>${esc(e.venue)}</span></div>
+      <a class="row loc" href="${esc(mapLink(e))}" target="_blank" rel="noopener" aria-label="Directions to ${esc(e.vName)}">${ICONS.pin}<span class="where"><span>${esc(e.venue)}</span><small>${esc(e.addr)}</small><span class="go">${ICONS.pin}Get directions</span></span></a>
     </div>
     <p class="caps attire-h">Attire</p>
     ${dots}
@@ -481,12 +483,6 @@ function eventHTML(e){
 }
 function renderEvents(){
   $('#events').innerHTML = EVENTS.map(eventHTML).join('');
-  $('#venueList').innerHTML = EVENTS.map(e => `<div class="vcard fade-in">
-    <p class="caps gold">Shahid &amp; Aafreen's ${esc(e.name)}</p>
-    <p class="vn">${esc(e.vName)}</p>
-    <p class="addr">${esc(e.addr)}</p>
-    <a class="caps" href="${esc(e.map)}" target="_blank" rel="noopener">Open in maps</a>
-  </div>`).join('');
   $('#rsvpLine').innerHTML = 'Please RSVP on <a class="tel" href="tel:' + esc(RSVP_PHONE.replace(/[^+\d]/g, '')) + '">' + esc(RSVP_PHONE) + '</a> by 1st January 2027';
 }
 

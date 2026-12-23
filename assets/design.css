@@ -131,3 +131,21 @@
 
 /* the opening-page "&" picture deepened to match the darker names */
 .hero h1 .amp{filter:brightness(.78) saturate(1.05)}
+
+/* ---- Each function card carries its own location (owner, 23 Dec): tap for directions ---- */
+.row.loc{text-decoration:none;color:inherit;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.row.loc .where{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.row.loc .where small{font-family:var(--display);font-size:13px;line-height:1.45;letter-spacing:0;text-transform:none;color:var(--grey-ink)}
+.row.loc{align-items:flex-start}
+.row.loc>svg{margin-top:1px}
+.row.loc .go{align-self:flex-start;margin-top:8px;display:inline-flex;align-items:center;gap:6px;justify-content:center;min-height:40px;padding:0 16px;border:1.5px solid var(--gold);
+  border-radius:999px;font-family:var(--sans);font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-ink);background:#fff}
+.row.loc:active .go{transform:scale(.96)}
+.row.loc .go svg{width:14px;height:14px;stroke:var(--gold-ink);stroke-width:2}
+.row.loc svg{stroke:var(--gold-ink);stroke-width:1.6}
+/* back-to-envelope seal wears the same SA logo as the envelope */
+.back-seal{position:relative;display:block;width:110px;height:110px}
+.back-seal img{width:100%;height:100%;object-fit:contain}
+
+/* spacing after the last function card now that the venue cards are gone */
+.rsvp{margin-top:56px}
