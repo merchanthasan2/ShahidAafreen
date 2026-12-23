@@ -381,9 +381,9 @@ function nikahSequence(){
   }
   function play(){
     const id = ++run; step = 0;
-    bism.classList.add('on');                              // Bismillah writes in, right to left (5.6 s)
+    bism.classList.add('on');                              // Bismillah writes in, right to left (3.6 s)
     penWrite();
-    timer = setTimeout(() => next(id), 5800);
+    timer = setTimeout(() => next(id), 3800);
   }
   // a glowing pen tip that moves with the edge of the writing, from right to left
   let pen = null;
@@ -396,7 +396,7 @@ function nikahSequence(){
     pen.getAnimations().forEach(a => a.cancel());
     pen.animate([{left: (l + w) + 'px', opacity: 0}, {left: (l + w * .97) + 'px', opacity: 1, offset: .04},
                  {left: (l + w * .03) + 'px', opacity: 1, offset: .96}, {left: l + 'px', opacity: 0}],
-                {duration: 5600, easing: 'cubic-bezier(.25,.1,.3,1)', fill: 'forwards'});
+                {duration: 3600, easing: 'cubic-bezier(.25,.1,.3,1)', fill: 'forwards'});
   }
   function reset(){
     run++; clearTimeout(timer);
