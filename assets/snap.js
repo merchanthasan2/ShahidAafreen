@@ -39,6 +39,7 @@
   function schedule(){ clearTimeout(idleT); idleT = setTimeout(settle, 160); }
 
   function settle(){
+    if (reduced) return;                          // no automatic page moves when the phone asks for less motion
     if (auto || touching) return;
     if (document.getElementById('envelope') && !document.getElementById('envelope').hidden) return;
     const y = window.scrollY, vh = window.innerHeight, heroH = hero.offsetHeight;

@@ -211,7 +211,7 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
 
 /* Words in Canva's paid fonts, as pictures exported from the owner's Canva (assets/type/) */
 .type-img{display:block;margin:0 auto;height:auto;max-width:100%}
-.hero h1 .amp{display:inline-block;vertical-align:middle;width:min(13vw,52px);margin:0 2px;position:relative;top:-.06em;}
+.hero h1 .amp{display:inline-block;vertical-align:middle;width:min(11vw,44px);margin:0 2px;position:relative;top:-.06em;}
 .title .type-img{margin:10px auto 8px}
 #haldi .title img{width:min(51.02vw,245px)}
 #sangeet .title img{width:min(53.7vw,258px)}
@@ -777,5 +777,21 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 <script src="assets/motion.js"></script>
 <script src="assets/music.js"></script>
 <script src="assets/snap.js"></script>
+<script>
+/* Keep the couple's names inside the arch on every phone, including phones set to larger text:
+   if the line is wider than the inside of the arch (about 62% of the picture's width), shrink it to fit. */
+(function(){
+  const h = document.querySelector('.hero h1'); if (!h) return;
+  function fit(){
+    h.style.fontSize = '';
+    const hero = h.closest('.hero') || document.body, max = hero.clientWidth * .62;
+    const r = document.createRange(); r.selectNodeContents(h);
+    const w = r.getBoundingClientRect().width;
+    if (w > max){ const fs = parseFloat(getComputedStyle(h).fontSize); h.style.fontSize = (fs * max / w).toFixed(1) + 'px'; }
+  }
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fit);
+  addEventListener('resize', fit); addEventListener('load', fit);
+})();
+</script>
 </body>
 </html>
