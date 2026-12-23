@@ -10,7 +10,7 @@
 .hero-text{padding-top:4svh}
 .hero-text .frame{width:min(34%,17svh,150px);margin-bottom:4px}
 .hero-text>p.caps:first-of-type{font-size:14px;letter-spacing:.2em;text-shadow:0 1px 1px rgba(60,30,10,.55),0 0 8px rgba(60,30,10,.35)}
-.hero h1{font-size:clamp(40px,12vw,46px);-webkit-text-stroke:.6px var(--hero-brown);line-height:1.05}
+.hero h1{font-size:clamp(38px,11.2vw,42px);-webkit-text-stroke:.6px var(--hero-brown);line-height:1.05}
 .hero .married{font-size:clamp(22px,6.4vw,25px);line-height:1.1;text-shadow:0 1px 1px rgba(60,30,10,.55),0 0 8px rgba(60,30,10,.35)}
 .hero .date{font-size:clamp(15px,4.3vw,16.5px);letter-spacing:.22em;margin-top:8px}
 .scroll-hint{font-size:12px;letter-spacing:.18em}
@@ -57,8 +57,8 @@
 .grey{color:var(--grey-ink)}
 #nikah .caps.grey{font-size:12px;letter-spacing:.18em}
 #nikah .caps.grey.thin{letter-spacing:.12em;line-height:1.7;text-wrap:balance}
-.name-s{font-size:54px;color:var(--gold-large);line-height:1.15}
-.name-s.amp img{width:min(6.4vw,30px);filter:brightness(.8)}
+.name-s{font-size:56px;color:var(--gold-large);line-height:1.3}
+.name-s.amp img{width:min(8vw,34px);filter:brightness(.8)}
 .parents{font-size:11px;letter-spacing:.12em;color:var(--grey-ink);text-wrap:balance;line-height:1.6}
 /* ---- Venues ---- */
 .venues-h{font-size:13px;letter-spacing:.24em;color:var(--gold-ink)}
@@ -102,8 +102,19 @@
 @keyframes titleShine{0%{opacity:1;background-position:-150% 0}100%{opacity:1;background-position:150% 0}}
 /* Nikah: the Bismillah inks in once instead of glowing */
 /* Nikah: Bismillah wipes in right to left (reading order), then each part slides in from the right, one at a time */
-.motion #nikah .arabic{clip-path:inset(0 0 0 100%);-webkit-clip-path:inset(0 0 0 100%)}
-.motion #nikah .arabic.on{clip-path:inset(0 0 0 0);-webkit-clip-path:inset(0 0 0 0);transition:clip-path 2.8s cubic-bezier(.4,0,.3,1),-webkit-clip-path 2.8s cubic-bezier(.4,0,.3,1)}
+.motion #nikah .arabic{clip-path:inset(-14px -14px -14px 100%);-webkit-clip-path:inset(-14px -14px -14px 100%)}
+.motion #nikah .arabic{width:fit-content;margin-left:auto;margin-right:auto}
+.motion #nikah .nikah-extra{position:relative}
+.motion #nikah .arabic.on{clip-path:inset(-14px);-webkit-clip-path:inset(-14px);transition:clip-path 5.6s cubic-bezier(.25,.1,.3,1),-webkit-clip-path 5.6s cubic-bezier(.25,.1,.3,1);
+  animation:bismGlow 6.6s ease-out both}
+/* a warm glow on the letters while they are being written, settling to the plain gold */
+@keyframes bismGlow{0%,80%{text-shadow:0 0 4px rgba(232,180,70,.6),0 0 12px rgba(201,147,46,.35)}100%{text-shadow:none}}
+/* the glowing pen tip that travels with the writing, right to left */
+.bism-pen{position:absolute;top:0;height:50px;width:34px;margin-left:-17px;pointer-events:none;opacity:0;
+  background:radial-gradient(closest-side,rgba(255,232,160,.95),rgba(214,160,60,.55) 50%,rgba(201,147,46,0) 100%);
+  filter:blur(.5px)}
+.bism-pen::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#FFFBEA;
+  box-shadow:0 0 6px 2px rgba(255,214,110,.95),0 0 16px 6px rgba(201,147,46,.55)}
 .motion #nikah .seq{opacity:0;transform:translateX(36px)}
 .motion #nikah .seq.on{opacity:1;transform:none;transition:opacity .6s ease,transform .6s cubic-bezier(.22,.61,.36,1)}
 @media (prefers-reduced-motion:reduce){

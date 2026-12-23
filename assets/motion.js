@@ -381,11 +381,26 @@ function nikahSequence(){
   }
   function play(){
     const id = ++run; step = 0;
-    bism.classList.add('on');                              // Bismillah writes in, right to left (2.8 s)
-    timer = setTimeout(() => next(id), 2900);
+    bism.classList.add('on');                              // Bismillah writes in, right to left (5.6 s)
+    penWrite();
+    timer = setTimeout(() => next(id), 5800);
+  }
+  // a glowing pen tip that moves with the edge of the writing, from right to left
+  let pen = null;
+  function penWrite(){
+    if (!bism.animate) return;
+    // the pen sits outside the clipped line (in its block) so its glow is never cut off
+    if (!pen){ pen = document.createElement('span'); pen.className = 'bism-pen'; pen.setAttribute('aria-hidden', 'true'); bism.parentElement.appendChild(pen); }
+    const w = bism.offsetWidth, l = bism.offsetLeft;
+    Object.assign(pen.style, {top: bism.offsetTop + 'px', height: bism.offsetHeight + 'px'});
+    pen.getAnimations().forEach(a => a.cancel());
+    pen.animate([{left: (l + w) + 'px', opacity: 0}, {left: (l + w * .97) + 'px', opacity: 1, offset: .04},
+                 {left: (l + w * .03) + 'px', opacity: 1, offset: .96}, {left: l + 'px', opacity: 0}],
+                {duration: 5600, easing: 'cubic-bezier(.25,.1,.3,1)', fill: 'forwards'});
   }
   function reset(){
     run++; clearTimeout(timer);
+    if (pen) pen.getAnimations().forEach(a => a.cancel());
     bism.classList.remove('on'); parts.forEach(p => p.classList.remove('on'));
   }
   let armed = true;

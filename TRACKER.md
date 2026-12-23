@@ -74,3 +74,5 @@ Defect list: `docs/Defect-Tracker-Shahid-Aafreen.xlsx` (50 items: D = Canva desi
 - RSVP number set to +91 77210 44555 (tap to call).
 - Sangeet: thick gold sheen every 6 s + golden music notes drifting in the sky above the couples (replaces the fairy-light glints; backup branch backup-2026-12-23-site keeps the old version). Architect-checked: sheen softened so faces stay clear; notes sharp on phones.
 - Nikah: Bismillah now writes in right to left (reading order), slower (2.8 s); parts already scrolled past show at once; guests landing lower on the card still get the sequence.
+- Names: Imperial Script (client's choice, option B) on the opening page (clamp 38-42px) and in the Nikah card (56px); "&" pictures resized to match.
+- Bismillah: written right to left over 5.6 s with a glowing gold pen tip riding the writing edge and a soft glow that settles to plain gold (architect-confirmed values).
