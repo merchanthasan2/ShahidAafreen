@@ -72,3 +72,5 @@ Defect list: `docs/Defect-Tracker-Shahid-Aafreen.xlsx` (50 items: D = Canva desi
 - Nikah: the Bismillah writes in from left to right, then each part of the card slides in from the right, one at a time (waits for the guest to scroll to each part); replays on every return.
 - Effects no longer fire for sections the guest only scrolls past (e.g. tapping the Nikah card no longer sets off the Haldi throw on the way).
 - RSVP number set to +91 77210 44555 (tap to call).
+- Sangeet: thick gold sheen every 6 s + golden music notes drifting in the sky above the couples (replaces the fairy-light glints; backup branch backup-2026-12-23-site keeps the old version). Architect-checked: sheen softened so faces stay clear; notes sharp on phones.
+- Nikah: Bismillah now writes in right to left (reading order), slower (2.8 s); parts already scrolled past show at once; guests landing lower on the card still get the sequence.

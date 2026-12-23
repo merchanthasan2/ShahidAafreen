@@ -201,29 +201,70 @@ function whileVisible(id, make){
   window.addEventListener('resize', () => { if (o) o.fit(); });
 }
 
-/* ---------- Sangeet "Bling Soirée": the picture's fairy lights come alive (A-05) ---------- */
-/* Warm star glints sit on the string lights already painted in sangeet.jpg (positions in % of the
-   picture) and twinkle one at a time; the title gets one gold shimmer per visit (design.css). */
-const FAIRY = [[91.7,8.4],[2.8,9.4],[81.4,1.7],[43.3,5.3],[82.1,14.2],[9.0,21.3],[35.0,3.2],[54.1,4.6],[66.6,8.2],
-               [21.7,14.2],[23.4,1.1],[17.0,6.7],[36.9,45.4],[6.8,41.5],[88.7,42.8],[62.6,45.7],[20.9,45.7]];
-function fairyLights(o){
-  const gs = FAIRY.map(([px, py]) => ({px, py, size:rnd(10, 18), next:rnd(0, 3), age:-1}));
+/* ---------- Sangeet "Bling Soirée": a thick gold sheen and drifting music notes (A-05) ---------- */
+/* Every few seconds a broad band of gold light glides diagonally across the picture, and golden
+   music notes float through the night sky above the two couples, drifting, bobbing and fading. */
+function noteSprite(kind, size){
+  const s = document.createElement('canvas'), pad = Math.ceil(size * .35);
+  s.width = Math.ceil((size * 1.1 + pad * 2) * DPR); s.height = Math.ceil((size * 1.25 + pad * 2) * DPR);
+  const x = s.getContext('2d'), u = size / 24;
+  x.scale(DPR, DPR); x.translate(pad, pad);
+  const g = x.createLinearGradient(0, 0, size, size * 1.2);
+  g.addColorStop(0, '#FFF0C2'); g.addColorStop(.45, '#E9C46A'); g.addColorStop(1, '#B8862B');
+  x.fillStyle = g; x.strokeStyle = g; x.lineCap = 'round';
+  x.shadowColor = 'rgba(255,226,150,.85)'; x.shadowBlur = size * .35;
+  const head = (cx, cy) => { x.save(); x.translate(cx, cy); x.rotate(-.42); x.beginPath(); x.ellipse(0, 0, 4.6 * u, 3.3 * u, 0, 0, 6.2832); x.fill(); x.restore(); };
+  if (kind === 0){            // single quaver
+    head(6 * u, 24 * u); x.lineWidth = 1.7 * u;
+    x.beginPath(); x.moveTo(10.2 * u, 22.6 * u); x.lineTo(10.2 * u, 3 * u); x.stroke();
+    x.beginPath(); x.moveTo(10.2 * u, 3 * u); x.quadraticCurveTo(13 * u, 9 * u, 18 * u, 11 * u); x.quadraticCurveTo(15 * u, 13 * u, 15.5 * u, 19 * u);
+    x.quadraticCurveTo(14 * u, 12.5 * u, 10.2 * u, 10 * u); x.fill();
+  } else {                    // two joined quavers
+    head(5 * u, 25 * u); head(19 * u, 21 * u); x.lineWidth = 1.7 * u;
+    x.beginPath(); x.moveTo(9.2 * u, 23.6 * u); x.lineTo(9.2 * u, 5 * u); x.moveTo(23.2 * u, 19.6 * u); x.lineTo(23.2 * u, 1 * u); x.stroke();
+    x.lineWidth = 3.4 * u; x.beginPath(); x.moveTo(9.2 * u, 5 * u); x.lineTo(23.2 * u, 1 * u); x.stroke();
+  }
+  return s;
+}
+function sangeetMusic(o){
+  let t = 0, spawnIn = .2;
+  const base = Math.max(16, Math.min(30, o.w * .07));
+  const sprites = [noteSprite(0, base), noteSprite(1, base), noteSprite(0, base * .75), noteSprite(1, base * .8)];
+  const notes = [];
+  const SKY_TOP = .07, SKY_BOT = .40;              // the night sky above the couples' heads
+  function spawn(){
+    const sp = sprites[(Math.random() * sprites.length) | 0], ltr = Math.random() < .6;
+    notes.push({sp, x: ltr ? rnd(-.05, .45) * o.w : rnd(.55, 1.05) * o.w, y: rnd(SKY_TOP + .08, SKY_BOT) * o.h,
+      vx: (ltr ? 1 : -1) * rnd(10, 20), vy: -rnd(4, 10), bob: rnd(4, 9), ph: rnd(0, 6.3), rot: rnd(-.25, .25),
+      age: 0, life: rnd(4.5, 6.5)});
+  }
   return dt => {
-    const x = o.x; x.clearRect(0, 0, o.w, o.h);
-    x.globalCompositeOperation = 'lighter';
-    for (const g of gs){
-      if (g.age < 0){ g.next -= dt; if (g.next <= 0) g.age = 0; continue; }
-      g.age += dt; const k = g.age / .6;
-      if (k >= 1){ g.age = -1; g.next = rnd(2, 5); continue; }
-      const s = Math.sin(Math.PI * k), r = g.size * s, cx = g.px / 100 * o.w, cy = g.py / 100 * o.h;
-      const halo = x.createRadialGradient(cx, cy, 0, cx, cy, r * .7);
-      halo.addColorStop(0, 'rgba(255,240,190,' + (.9 * s) + ')'); halo.addColorStop(1, 'rgba(255,232,163,0)');
-      x.fillStyle = halo; x.beginPath(); x.arc(cx, cy, r * .7, 0, 6.2832); x.fill();
-      x.globalAlpha = s; x.fillStyle = '#FFE8A3'; x.beginPath();               // a four-point star
-      x.moveTo(cx, cy - r); x.quadraticCurveTo(cx, cy, cx + r, cy); x.quadraticCurveTo(cx, cy, cx, cy + r);
-      x.quadraticCurveTo(cx, cy, cx - r, cy); x.quadraticCurveTo(cx, cy, cx, cy - r); x.fill(); x.globalAlpha = 1;
+    t += dt; const x = o.x; x.clearRect(0, 0, o.w, o.h);
+    // the gold sheen: a broad diagonal band every 6 s, about 1.8 s to cross
+    const k = (t % 6) / 1.8;
+    if (k < 1){
+      const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      const band = o.w * .36, cx = -band + e * (o.w + band * 2);
+      x.save(); x.globalCompositeOperation = 'lighter';
+      x.translate(cx, o.h / 2); x.rotate(.38);
+      const g = x.createLinearGradient(-band / 2, 0, band / 2, 0), a = Math.sin(Math.PI * k);
+      g.addColorStop(0, 'rgba(233,196,106,0)'); g.addColorStop(.3, `rgba(233,196,106,${.14 * a})`);
+      g.addColorStop(.44, `rgba(255,232,170,${.32 * a})`); g.addColorStop(.56, `rgba(255,232,170,${.32 * a})`);
+      g.addColorStop(.7, `rgba(233,196,106,${.14 * a})`); g.addColorStop(1, 'rgba(233,196,106,0)');
+      x.fillStyle = g; x.fillRect(-band / 2, -o.h, band, o.h * 2); x.restore();
     }
-    x.globalCompositeOperation = 'source-over';
+    // music notes
+    spawnIn -= dt; if (spawnIn <= 0 && notes.length < 8){ spawn(); spawnIn = rnd(.6, 1.3); }
+    for (let i = notes.length - 1; i >= 0; i--){
+      const n = notes[i]; n.age += dt; n.ph += dt * 2;
+      if (n.age > n.life){ notes.splice(i, 1); continue; }
+      n.x += n.vx * dt; n.y += n.vy * dt;
+      const f = n.age / n.life, a = f < .2 ? f / .2 : f > .7 ? (1 - f) / .3 : 1;
+      x.save(); x.globalAlpha = a * .95;
+      x.translate(n.x, n.y + Math.sin(n.ph) * n.bob); x.rotate(n.rot + Math.sin(n.ph * .7) * .18);
+      const sw = n.sp.width / DPR, sh = n.sp.height / DPR;
+      x.drawImage(n.sp, -sw / 2, -sh / 2, sw, sh); x.restore();
+    }
   };
 }
 function titleShine(card){
@@ -319,7 +360,7 @@ function scrollNudge(){
   }).observe(hero, {attributes:true, attributeFilter:['class']});
 }
 
-/* ---------- Nikah: the Bismillah writes in from left to right, then the rest of the card
+/* ---------- Nikah: the Bismillah writes in from right to left (its reading order), then the rest of the card
    follows one part at a time, each sliding in from the right. Plays again on every return. ---------- */
 function nikahSequence(){
   const card = document.getElementById('nikah'); if (!card || !('IntersectionObserver' in window)) return;
@@ -334,14 +375,14 @@ function nikahSequence(){
   function next(id){
     if (id !== run || step >= parts.length) return;
     const p = parts[step];
-    if (!seen.has(p)){ timer = setTimeout(() => next(id), 120); return; }   // wait until the guest scrolls to it
+    if (!seen.has(p) && p.getBoundingClientRect().top > innerHeight * .94){ timer = setTimeout(() => next(id), 120); return; }   // wait until the guest scrolls to it (parts already scrolled past show straight away)
     p.classList.add('on'); step++;
     timer = setTimeout(() => next(id), 380);
   }
   function play(){
     const id = ++run; step = 0;
-    bism.classList.add('on');                              // Bismillah writes in (1.6 s)
-    timer = setTimeout(() => next(id), 1700);
+    bism.classList.add('on');                              // Bismillah writes in, right to left (2.8 s)
+    timer = setTimeout(() => next(id), 2900);
   }
   function reset(){
     run++; clearTimeout(timer);
@@ -353,13 +394,18 @@ function nikahSequence(){
   new IntersectionObserver(es => { const e = es[0];
     if (e.isIntersecting && armed){ armed = false; play(); }
   }, {threshold:0, rootMargin:'0px 0px -35% 0px'}).observe(bism.parentElement);
-  new IntersectionObserver(es => { if (!es[0].isIntersecting){ armed = true; reset(); } }, {threshold:0}).observe(card);
+
+  new IntersectionObserver(es => {
+    if (!es[0].isIntersecting){ armed = true; reset(); return; }
+    // a guest who lands lower down the card, already past the Bismillah, still gets the sequence
+    if (armed && bism.parentElement.getBoundingClientRect().bottom < innerHeight * .65){ armed = false; play(); }
+  }, {threshold:[0, .1, .2, .3, .4, .5]}).observe(card);
 }
 
 function start(){
   document.documentElement.classList.add('motion');
   once('haldi', splash, .55, '.pic');
-  whileVisible('sangeet', fairyLights);
+  whileVisible('sangeet', sangeetMusic);
   once('sangeet', titleShine, .5, '.title');
   nikahSequence();
   whileVisible('nikah', nikahPetals);

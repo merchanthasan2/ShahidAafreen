@@ -101,9 +101,9 @@
 #sangeet .title.shine::after{animation:titleShine 1.2s ease-out both}
 @keyframes titleShine{0%{opacity:1;background-position:-150% 0}100%{opacity:1;background-position:150% 0}}
 /* Nikah: the Bismillah inks in once instead of glowing */
-/* Nikah: Bismillah wipes in left to right, then each part slides in from the right, one at a time */
-.motion #nikah .arabic{clip-path:inset(0 100% 0 0);-webkit-clip-path:inset(0 100% 0 0)}
-.motion #nikah .arabic.on{clip-path:inset(0 0 0 0);-webkit-clip-path:inset(0 0 0 0);transition:clip-path 1.6s cubic-bezier(.45,.05,.35,1),-webkit-clip-path 1.6s cubic-bezier(.45,.05,.35,1)}
+/* Nikah: Bismillah wipes in right to left (reading order), then each part slides in from the right, one at a time */
+.motion #nikah .arabic{clip-path:inset(0 0 0 100%);-webkit-clip-path:inset(0 0 0 100%)}
+.motion #nikah .arabic.on{clip-path:inset(0 0 0 0);-webkit-clip-path:inset(0 0 0 0);transition:clip-path 2.8s cubic-bezier(.4,0,.3,1),-webkit-clip-path 2.8s cubic-bezier(.4,0,.3,1)}
 .motion #nikah .seq{opacity:0;transform:translateX(36px)}
 .motion #nikah .seq.on{opacity:1;transform:none;transition:opacity .6s ease,transform .6s cubic-bezier(.22,.61,.36,1)}
 @media (prefers-reduced-motion:reduce){
