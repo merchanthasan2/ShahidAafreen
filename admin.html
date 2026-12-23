@@ -99,7 +99,7 @@ table.prev .bad{color:#7A1F17}
     <h2 id="wTitle">Confirm your email</h2>
     <p class="help" id="wText"></p>
     <div id="wMsg"></div>
-    <div class="row" style="margin-top:14px"><button class="btn" type="button" id="wDone">I've confirmed — continue</button><button class="btn ghost" type="button" id="wResend">Send the email again</button><button class="btn ghost" type="button" id="wOut">Sign out</button></div>
+    <div style="display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:14px"><button class="btn full" type="button" id="wDone">I've confirmed — continue</button><button class="btn ghost full" type="button" id="wResend">Send the email again</button><button class="btn ghost full" type="button" id="wOut">Sign out</button></div>
   </section>
 
   <!-- Signed in -->
@@ -125,7 +125,8 @@ table.prev .bad{color:#7A1F17}
         <h2>Family accounts</h2>
         <p class="help">Up to 4 people can manage the guest list: you and 3 family members. Add their email here; they then open this page, tap “Create my account” and confirm the email Firebase sends them.</p>
         <div id="teamList"></div>
-        <form id="fTeam" class="row" style="margin-top:12px"><input class="in" id="tEmail" type="email" placeholder="family.member@email.com" style="flex:1;min-width:200px" required><button class="btn" type="submit" id="tAdd">Add</button></form>
+        <form id="fTeam" class="row" style="margin-top:12px"><input class="in" id="tEmail" type="email" placeholder="family.member@email.com" style="flex:1;min-width:0" required><button class="btn" type="submit" id="tAdd" style="flex:none">Add</button></form>
+        <p class="help">Use the same email they'll sign in with.</p>
         <div id="tMsg"></div>
       </div>
     </div>
@@ -215,6 +216,7 @@ async function start(user){
   const em = (user.email || '').toLowerCase();
   if (!user.emailVerified){
     view('vWait'); $('#wTitle').textContent = 'Confirm your email';
+    $('#wDone').textContent = 'I\'ve confirmed — continue'; $('#wResend').classList.remove('hide');
     $('#wText').textContent = 'We sent a confirmation link to ' + em + '. Open it, then come back here and tap “I\'ve confirmed — continue”.';
     return;
   }
@@ -224,7 +226,8 @@ async function start(user){
     try { ok = (await getDoc(doc(db, 'admins', em))).exists(); } catch(e){ ok = false; }
     if (!ok){
       view('vWait'); $('#wTitle').textContent = 'Almost there';
-      $('#wText').textContent = em + ' is not on the family list yet. Ask the owner to add this email under “Family”, then tap “I\'ve confirmed — continue”.';
+      $('#wDone').textContent = 'Check again'; $('#wResend').classList.add('hide');
+      $('#wText').textContent = em + ' isn\'t on the family list yet. Ask the owner to add it under “Family”, then tap “Check again”.';
       return;
     }
   }

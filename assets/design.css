@@ -197,3 +197,14 @@
 .rs-sum{list-style:none;margin:0;padding:0;border-top:1px solid #E6D3A8}
 .rs-sum li{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid #E6D3A8;font:500 13px var(--sans);color:#2B241D}
 .rs-sum b.yes{color:#2E6B3A} .rs-sum b.no{color:#8A3A2E}
+
+/* logo glow: a pre-blurred light behind the frame that only fades, instead of re-drawing shadows every frame */
+.hero-text .frame-wrap{position:relative;width:min(34%,17svh,150px);margin:0 auto 4px}
+.hero-text .frame-wrap .frame{width:100%;margin:0;position:relative}
+.frame-glow{position:absolute;inset:-14%;border-radius:50%;pointer-events:none;opacity:.45;will-change:opacity;
+  background:radial-gradient(closest-side,rgba(255,230,170,.7),rgba(255,226,160,.25) 60%,rgba(255,226,160,0))}
+.hero.ready .frame-glow{animation:frameGlowFade 5s ease-in-out 1.2s infinite}
+@keyframes frameGlowFade{0%,100%{opacity:.45}50%{opacity:1}}
+/* music button label */
+#musicBtn .tip{font-size:11px;color:#8C651F}
+@media (prefers-reduced-motion:reduce){ .hero.ready .frame-glow{animation:none} }
