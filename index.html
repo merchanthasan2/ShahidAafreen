@@ -270,6 +270,7 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
 </style>
 <link rel="stylesheet" href="assets/motion.css">
 <link rel="stylesheet" href="assets/design.css">
+<script src="assets/firebase-config.js"></script>
 </head>
 <body class="">
 <div id="live" class="sr-only" aria-live="polite"></div>
@@ -381,28 +382,29 @@ const ASSETS = {
 const url = k => ASSETS.base + ASSETS[k];
 const RSVP_PHONE = '+91 77210 44555';
 const WEDDING = new Date('2027-01-24T11:00:00+05:30').getTime();
+let TARGET = WEDDING;               // a personal invite counts down to that guest's first function
 
 /* ---------- Data ---------- */
 const EVENTS = [
-  {id:'haldi', name:'Haldi', day:'23', cardTime:'10:30 AM',
+  {id:'haldi', name:'Haldi', day:'23', cardTime:'10:30 AM', at:'2027-01-23T10:30:00+05:30',
    intro:'Please join us for a morning of blessings, turmeric & joy', title:'Pyaar ka Pind', t1:'Pyaar ka Pind', t2:'',
    date:'23RD JANUARY 2027', time:'10:30AM ONWARDS', venue:'THE POONA CLUB AMPHITHEATER',
    dots:['#F66C0F','#F9B861','#F58A56','#FB5C3F','#FE95AB','#F55A78','#CF1561','#E61F68'], attire:'A splash of Sunshine',
    vName:'THE POONA CLUB, AMPHITHEATER', addr:'Colonel Tarapore Rd, Camp, Pune, Maharashtra 411001',
    map:'https://maps.app.goo.gl/PhAjUUrtWfjujdD97'},
-  {id:'sangeet', name:'Sangeet', day:'23', cardTime:'7:30 PM',
+  {id:'sangeet', name:'Sangeet', day:'23', cardTime:'7:30 PM', at:'2027-01-23T19:30:00+05:30',
    intro:'Please join us for a night of music, dance & memories', title:'Bling Soirée', t1:'Bling Soirée', t2:'',
    date:'23RD JANUARY 2027', time:'7:30PM ONWARDS', venue:'ISHTA HYATT',
    dots:['#111111','#B9B9B9','#7A1113','#1F2A5C','#1E3B2B','#3B2352'], attire:'Glamour & Glitz',
    vName:'ISHTA HYATT PUNE', addr:'88, pune - nagar rd, adjacent to Agra khan palace, kalyani Nagar, Pune, Maharashtra 411006',
    map:'https://www.google.com/maps/search/?api=1&query=Hyatt+Pune+Kalyani+Nagar'},
-  {id:'nikah', name:'Nikah', day:'24', cardTime:'11:00 AM', nikah:true,
+  {id:'nikah', name:'Nikah', day:'24', cardTime:'11:00 AM', at:'2027-01-24T11:00:00+05:30', nikah:true,
    intro:'', title:'Qubool hai… the sacred Yes', t1:'Qubool hai…', t2:'the sacred Yes',
    date:'24TH JANUARY 2027', time:'11:00AM ONWARDS', venue:'THE RESIDENCY CLUB',
    dots:['#E9D3F0','#F7CFE0','#FBE6B5','#DDE8C4','#BFE3D6','#BFD9EE','#F6C9C9'], attire:'Timeless Elegance',
    vName:'THE RESIDENCY CLUB', addr:'No 3, Gen AK Vaidya Marg, Camp, Pune, Maharashtra 411001',
    map:'https://share.google/rfTICyWQJwk0nxNEG'},
-  {id:'reception', name:'Reception', day:'24', cardTime:'8:00 PM',
+  {id:'reception', name:'Reception', day:'24', cardTime:'8:00 PM', at:'2027-01-24T20:00:00+05:30',
    intro:'Please join us for a night of forever', title:'Royal Reception', t1:'Royal Reception', t2:'',
    date:'24TH JANUARY 2027', time:'8:00PM ONWARDS', venue:'MAYFIELD ESTATE',
    dots:[], attire:'Dress to celebrate in an outfit that makes you feel your best. No set colour palette – let your personal style shine!',
@@ -517,7 +519,7 @@ function initCountdown(){
     });
   }
   function tick(){
-    let t = Math.max(0, Math.floor((WEDDING - Date.now()) / 1000));
+    let t = Math.max(0, Math.floor((TARGET - Date.now()) / 1000));
     set(d, p(Math.floor(t / 86400))); t %= 86400;
     set(h, p(Math.floor(t / 3600))); t %= 3600;
     set(m, p(Math.floor(t / 60)));
@@ -753,14 +755,32 @@ async function closeEnvelope(){
 }
 
 /* ---------- Init ---------- */
+/* A personal invite (?i=CODE) shows only that guest's functions. A missing or unknown code shows all four. */
+function applyInvite(inv){
+  window.SA_GUEST = null;
+  if (!inv || !inv.functions || !inv.functions.length) return;
+  const keep = EVENTS.filter(e => inv.functions.includes(e.id));
+  if (!keep.length) return;
+  EVENTS.splice(0, EVENTS.length, ...keep);
+  TARGET = Math.min(...keep.map(e => Date.parse(e.at)));
+  window.SA_GUEST = inv;
+  document.documentElement.classList.add('personal');
+}
 function init(){
   preload();
-  renderEvents();
   applyAssets();
-  initCards();
-  initCountdown();
-  initReveal();
   lock(true);
+  const draw = inv => {
+    applyInvite(inv);
+    renderEvents();
+    applyAssets();
+    initCards();
+    initCountdown();
+    initReveal();
+    window.SA_EVENTS = EVENTS;
+    document.dispatchEvent(new CustomEvent('sa:rendered', {detail: window.SA_GUEST}));
+  };
+  (window.SA_INVITE || Promise.resolve(null)).then(draw, () => draw(null));
   openBtn.addEventListener('click', openEnvelope);
   window.addEventListener('scroll', () => document.documentElement.classList.toggle('scrolled', window.scrollY > 40), {passive:true});
   $('#backBtn').addEventListener('click', closeEnvelope);
@@ -773,6 +793,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 <script src="assets/motion.js"></script>
 <script src="assets/music.js"></script>
 <script src="assets/snap.js"></script>
+<script src="assets/rsvp.js"></script>
 <script>
 /* Keep the couple's names inside the arch on every phone, including phones set to larger text:
    if the line is wider than the inside of the arch (about 62% of the picture's width), shrink it to fit. */

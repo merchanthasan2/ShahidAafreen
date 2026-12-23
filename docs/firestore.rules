@@ -1,0 +1,63 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Family members who may manage the guest list. Use the exact emails added under Authentication, in lowercase.
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email in [
+        'REPLACE-WITH-ADMIN-EMAIL@example.com'
+      ];
+    }
+
+    // What a guest's personal link can read: name, invited functions, max guests. Never the phone number.
+    match /invites/{code} {
+      allow get: if true;
+      allow list, create, update, delete: if isAdmin();
+    }
+
+    // Phone numbers and private notes: family only.
+    match /invitePrivate/{code} {
+      allow read, write: if isAdmin();
+    }
+
+    // One key per invitation: "<code>_<hash of the phone number>". A guest can only find it by typing the right number.
+    match /keys/{id} {
+      allow get: if true;
+      allow list, create, update, delete: if isAdmin();
+    }
+
+    // RSVPs, stored under the same "<code>_<hash>" name, so only someone with the right number can reach theirs.
+    match /rsvps/{id} {
+      allow get: if true;
+      allow list, delete: if isAdmin();
+      allow create, update: if isAdmin() || guestCanSave(id);
+    }
+
+    function fnOk(a, f, max) {
+      return !(f in a) || (
+        a[f] is map && a[f].keys().hasOnly(['coming', 'count']) &&
+        a[f].coming is bool && a[f].count is int &&
+        a[f].count >= 0 && a[f].count <= max &&
+        (a[f].coming ? a[f].count >= 1 : a[f].count == 0)
+      );
+    }
+
+    function guestCanSave(id) {
+      let code = id.split('_')[0];
+      let inv = get(/databases/$(database)/documents/invites/$(code)).data;
+      let d = request.resource.data;
+      return exists(/databases/$(database)/documents/keys/$(id))
+        && request.time < timestamp.date(2027, 1, 2) - duration.value(330, 'm')   // midnight India time, 1 Jan → 2 Jan
+        && d.keys().hasOnly(['code', 'answers', 'message', 'updatedAt'])
+        && d.code == code
+        && d.updatedAt is timestamp
+        && d.answers is map
+        && d.answers.keys().hasOnly(inv.functions)
+        && fnOk(d.answers, 'haldi', inv.maxPax)
+        && fnOk(d.answers, 'sangeet', inv.maxPax)
+        && fnOk(d.answers, 'nikah', inv.maxPax)
+        && fnOk(d.answers, 'reception', inv.maxPax)
+        && (!('message' in d) || (d.message is string && d.message.size() <= 300));
+    }
+  }
+}

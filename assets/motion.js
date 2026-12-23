@@ -427,5 +427,7 @@ function start(){
   whileVisible('reception', lanterns);
   scrollNudge();
 }
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+// the function cards are drawn once the guest's invitation has loaded, so wait for them
+function begin(){ if (document.querySelector('.event')) start(); else document.addEventListener('sa:rendered', start, {once:true}); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', begin); else begin();
 })();

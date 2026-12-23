@@ -149,3 +149,51 @@
 
 /* spacing after the last function card now that the venue cards are gone */
 .rsvp{margin-top:56px}
+
+/* ---- Guest RSVP inside the RSVP card (personal links) ---- */
+.rs-box{margin:10px 0 6px;text-align:left}
+.rs-greet{font-family:var(--names);font-size:34px;line-height:1.2;color:#7A4A26;text-align:center;margin:2px 0 6px}
+.rs-steps{display:flex;justify-content:center;gap:6px;margin:4px 0 14px}
+.rs-steps i{width:26px;height:3px;border-radius:2px;background:#E2CFA4}
+.rs-steps i.on{background:#A47624}
+.rs-label{display:block;font-family:var(--sans);font-weight:600;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#5E3A0E;margin:12px 0 6px}
+.rs-phone{display:flex;height:52px;border:1.5px solid #C39A3B;border-radius:12px;overflow:hidden;background:#fff}
+.rs-phone span{display:flex;align-items:center;padding:0 14px;background:#FBF3E2;border-right:1.5px solid #C39A3B;font:600 18px var(--sans);color:#5E3A0E}
+.rs-phone input{flex:1;min-width:0;border:0;outline:0;padding:0 14px;font:500 18px var(--sans);color:#2B241D;background:transparent;letter-spacing:.06em}
+.rs-phone.err{border-color:#B3261E;box-shadow:0 0 0 3px rgba(179,38,30,.15)}
+.rs-help,.rs-foot{font-family:var(--sans);font-size:12.5px;line-height:1.5;color:#6B4520;margin:8px 0 0}
+.rs-foot{text-align:center;font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-top:10px}
+.rs-help a,.rs-err a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.rs-err{margin:10px 0 0;padding:10px 12px;border:1px solid #E8B4AE;background:#FBE9E7;border-radius:10px;color:#7A1F17;font:500 13px/1.5 var(--sans)}
+.rs-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin:14px 0 0;border:0;border-radius:999px;cursor:pointer;
+  background:linear-gradient(180deg,#A47624,#8C651F);color:#fff;font:700 13px var(--sans);letter-spacing:.2em;text-transform:uppercase;text-decoration:none}
+.rs-btn:disabled{opacity:.45;cursor:default}
+.rs-btn.ghost{background:transparent;border:1.5px solid #C39A3B;color:#8C651F}
+.rs-call{max-width:300px;margin:12px auto 0;min-height:48px}
+.rs-q{font-family:var(--display);font-style:italic;font-size:20px;color:#5E3A0E;text-align:center;margin:0 0 10px}
+.rs-fn{background:#FFFAF0;border:1px solid #E6D3A8;border-radius:14px;padding:12px 14px 14px;margin:0 0 10px}
+.rs-fn-name{font-family:'Pinyon Script',cursive;font-size:28px;line-height:1.2;margin:0;width:fit-content;
+  background:linear-gradient(100deg,#7F5A1A 0%,#A47624 30%,#B8893A 47%,#C9A24A 50%,#B8893A 53%,#A47624 70%,#7F5A1A 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding-right:6px}
+.rs-fn-when{font:600 10.5px var(--sans);letter-spacing:.14em;color:#6B6458;margin:0 0 10px}
+.rs-yn{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid #C39A3B;border-radius:999px;overflow:hidden;height:44px}
+.rs-yn button{border:0;background:#fff;font:700 12.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#8C651F;cursor:pointer}
+.rs-yn button+button{border-left:1.5px solid #C39A3B}
+.rs-yn button.on{background:#8C651F;color:#fff}
+.rs-count{display:flex;align-items:center;gap:10px;margin-top:12px}
+.rs-box b{display:inline;margin:0;letter-spacing:normal;text-shadow:none;font-size:inherit}
+.rs-count span{flex:1;font:600 11.5px var(--sans);letter-spacing:.06em;white-space:nowrap;text-transform:uppercase;color:#5E3A0E}
+.rs-count button{width:44px;height:44px;border-radius:50%;border:1.5px solid #C39A3B;background:#fff;color:#8C651F;font:500 22px var(--sans);cursor:pointer}
+.rs-count button:disabled{color:#CDBF9F;border-color:#E6D9BB;cursor:default}
+.rs-box .rs-count b{min-width:24px;text-align:center;font:700 18px var(--sans);color:#2B241D}
+.rs-box textarea{width:100%;min-height:84px;border:1.5px solid #C39A3B;border-radius:12px;padding:12px 14px;font:16px/1.5 var(--sans);color:#2B241D;background:#fff;resize:vertical;box-sizing:border-box}
+.rs-box textarea::placeholder{font-family:var(--display);font-style:italic;color:#9C8A6A}
+.rs-tick{width:56px;height:56px;margin:4px auto 6px;border-radius:50%;background:linear-gradient(180deg,#C9A24A,#8C651F);display:flex;align-items:center;justify-content:center}
+.rs-tick svg{width:30px;height:30px;stroke:#fff;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.rs-thanks{font-family:'Pinyon Script',cursive;font-size:34px;line-height:1.2;text-align:center;margin:0 auto;width:fit-content;padding:0 6px;
+  background:linear-gradient(100deg,#7F5A1A 0%,#A47624 30%,#B8893A 47%,#C9A24A 50%,#B8893A 53%,#A47624 70%,#7F5A1A 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.rs-sub{font:600 11.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#5E3A0E;text-align:center;margin:6px 0 12px}
+.rs-sum{list-style:none;margin:0;padding:0;border-top:1px solid #E6D3A8}
+.rs-sum li{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid #E6D3A8;font:500 13px var(--sans);color:#2B241D}
+.rs-sum b.yes{color:#2E6B3A} .rs-sum b.no{color:#8A3A2E}

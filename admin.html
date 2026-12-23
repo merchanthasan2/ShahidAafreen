@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Family RSVP desk · Shahid &amp; Aafreen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Imperial+Script&family=Montserrat:wght@400;500;600;700&family=Pinyon+Script&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+<script src="assets/firebase-config.js"></script>
+<style>
+:root{--gold:#C39A3B;--ink:#8C651F;--deep:#5E3A0E;--text:#2B241D;--muted:#6B6458;--cream:#F6EFE2;--panel:#FFFAF0;--line:#E6D3A8}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--text);font-family:Montserrat,Arial,sans-serif;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 110px}
+.brand{text-align:center;margin:6px 0 16px}
+.brand .n{font-family:'Imperial Script',cursive;font-size:38px;color:#6B3A1E;line-height:1.1}
+.brand .k{font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 2px 10px rgba(120,90,30,.06)}
+h2{font-family:'Pinyon Script',cursive;font-weight:400;font-size:34px;color:#8C651F;margin:0 0 6px}
+.lbl{display:block;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--deep);margin:14px 0 6px}
+.in{width:100%;height:48px;border:1.5px solid var(--gold);border-radius:12px;padding:0 14px;font-size:16px;background:#fff;color:var(--text)}
+textarea.in{height:auto;min-height:120px;padding:12px 14px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.help{font-size:12.5px;color:var(--muted);line-height:1.5;margin:8px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:0;cursor:pointer;
+  background:linear-gradient(180deg,#A47624,#8C651F);color:#fff;font-weight:700;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;text-decoration:none}
+.btn.ghost{background:#fff;border:1.5px solid var(--gold);color:var(--ink)}
+.btn.wa{background:#1F8F4E}
+.btn.red{background:#fff;border:1.5px solid #E8B4AE;color:#7A1F17}
+.btn.sm{min-height:40px;padding:0 14px;font-size:11px;letter-spacing:.12em}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.full{width:100%}
+.err{margin:10px 0 0;padding:10px 12px;border:1px solid #E8B4AE;background:#FBE9E7;border-radius:10px;color:#7A1F17;font-size:13px}
+.ok{margin:10px 0 0;padding:10px 12px;border:1px solid #BFDCC4;background:#E9F5EB;border-radius:10px;color:#1F5B2C;font-size:13px}
+.tabs{display:flex;gap:8px;margin:0 0 14px;position:sticky;top:0;background:var(--cream);padding:10px 0;z-index:5}
+.tabs button{flex:1;min-height:44px;border-radius:999px;border:1.5px solid var(--gold);background:#fff;color:var(--ink);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.tabs button.on{background:#8C651F;border-color:#8C651F;color:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:12px;font-weight:600;color:var(--deep);cursor:pointer}
+.chip.on{background:#8C651F;border-color:#8C651F;color:#fff}
+.g{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.g .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.g .nm{font-weight:700;font-size:15px}
+.g .ph{font-size:13px;color:var(--muted);margin-top:2px}
+.g .note{font-size:12.5px;color:var(--muted);font-style:italic;margin-top:4px}
+.st{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.st.inv{background:#EFE7D6;color:#5C564B}.st.rep{background:#DFF0E1;color:#1F5B2C}.st.no{background:#F8E1DD;color:#7A1F17}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tag{font-size:12px;padding:4px 10px;border-radius:999px;background:#FBF3E2;color:var(--deep);border:1px solid var(--line)}
+.tag.y{background:#E9F5EB;color:#1F5B2C;border-color:#BFDCC4}.tag.n{background:#FBE9E7;color:#7A1F17;border-color:#E8B4AE}
+.acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.fab{position:fixed;right:16px;bottom:18px;z-index:9;box-shadow:0 6px 18px rgba(90,60,10,.3);min-height:52px}
+.fns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fns label{display:flex;align-items:center;gap:10px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;font-weight:600;font-size:14px;cursor:pointer}
+.fns input{width:20px;height:20px;accent-color:#8C651F}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--gold);background:#fff;color:var(--ink);font-size:22px;cursor:pointer}
+.step b{min-width:28px;text-align:center;font-size:18px}
+.dash{display:grid;gap:10px}
+.fcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.fcard .t{font-family:'Pinyon Script',cursive;font-size:28px;color:#8C651F;line-height:1.1}
+.fcard .big{font-size:15px;margin:4px 0 8px}.fcard .big b{font-size:22px}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:#F0E6CF}
+.bar i{display:block;height:100%}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);max-height:92vh;background:var(--cream)}
+dialog::backdrop{background:rgba(40,25,10,.45)}
+dialog .card{border:0;box-shadow:none;border-radius:18px}
+table.prev{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}
+table.prev td,table.prev th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+table.prev .bad{color:#7A1F17}
+.hide{display:none!important}
+.out{float:right;background:none;border:0;color:var(--ink);font-weight:600;font-size:12px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;min-height:40px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><div class="n">Shahid &amp; Aafreen</div><div class="k">Family RSVP desk</div></div>
+
+  <!-- Sign in -->
+  <section id="vSign" class="card hide">
+    <h2>Sign in</h2>
+    <form id="fSign">
+      <label class="lbl" for="sEmail">Email</label><input class="in" id="sEmail" type="email" autocomplete="username" required>
+      <label class="lbl" for="sPass">Password</label><input class="in" id="sPass" type="password" autocomplete="current-password" required>
+      <div id="sMsg"></div>
+      <button class="btn full" style="margin-top:16px" type="submit">Sign in</button>
+    </form>
+    <p class="help">Only family members added by the host can sign in. <a href="#" id="sReset" style="color:var(--ink);font-weight:600">Forgot password? We'll email a reset link.</a></p>
+  </section>
+
+  <!-- Signed in -->
+  <section id="vApp" class="hide">
+    <button class="out" id="bOut" type="button">Sign out</button>
+    <div class="tabs" role="tablist"><button type="button" class="on" data-tab="list">Guests</button><button type="button" data-tab="dash">Dashboard</button></div>
+    <div id="appMsg"></div>
+
+    <div id="tList">
+      <input class="in" id="q" type="search" placeholder="Search name or number" aria-label="Search guests">
+      <div class="chips" id="fnChips"></div>
+      <div class="chips" id="stChips"></div>
+      <div class="row" style="margin:6px 0 4px"><button class="btn ghost sm" type="button" id="bBulk">Paste many from Excel</button></div>
+      <div id="list"></div>
+    </div>
+
+    <div id="tDash" class="hide">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px"><b id="dTotal"></b><button class="btn sm" type="button" id="bXls">Download Excel</button></div>
+      <div class="dash" id="dash"></div>
+    </div>
+    <button class="btn fab" type="button" id="bAdd">+ Add guest</button>
+  </section>
+</div>
+
+<!-- Add / edit guest -->
+<dialog id="dGuest"><div class="card">
+  <h2 id="gTitle">Add a guest</h2>
+  <form id="fGuest">
+    <label class="lbl" for="gName">Name on the invitation</label><input class="in" id="gName" required placeholder="e.g. Rahul Shah">
+    <label class="lbl" for="gPhone">Mobile number (+91)</label><input class="in" id="gPhone" type="tel" inputmode="numeric" required placeholder="10-digit number">
+    <label class="lbl">Most guests allowed <span style="text-transform:none;letter-spacing:0;font-weight:500">(including themselves)</span></label>
+    <div class="step"><button type="button" id="gMinus">−</button><b id="gMax">2</b><button type="button" id="gPlus">+</button></div>
+    <label class="lbl">Invited to</label>
+    <div class="fns" id="gFns"></div>
+    <label class="lbl" for="gNote">Note <span style="text-transform:none;letter-spacing:0;font-weight:500">(only the family sees this)</span></label><input class="in" id="gNote" placeholder="e.g. Bride's side">
+    <div id="gMsg"></div>
+    <div class="row" style="margin-top:16px"><button class="btn" type="submit" id="gSave">Save guest</button><button class="btn ghost" type="button" id="gCancel">Cancel</button><button class="btn red hide" type="button" id="gDel">Delete guest</button></div>
+  </form>
+</div></dialog>
+
+<!-- Bulk add -->
+<dialog id="dBulk"><div class="card">
+  <h2>Paste many guests</h2>
+  <p class="help">Copy rows from Excel with the columns <b>Name, Mobile, Max, Functions, Note</b> and paste them below. Functions can be letters (H S N R), names (Haldi, Sangeet…) or "All".</p>
+  <textarea class="in" id="bText" placeholder="Rahul Shah	9876543210	4	H S	Bride's side"></textarea>
+  <div class="row" style="margin-top:12px"><button class="btn ghost" type="button" id="bCheck">Check rows</button></div>
+  <div id="bPrev"></div>
+  <div class="row" style="margin-top:14px"><button class="btn" type="button" id="bSave" disabled>Save all</button><button class="btn ghost" type="button" id="bClose">Close</button></div>
+</div></dialog>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+import { getFirestore, collection, doc, onSnapshot, writeBatch, getDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+
+const FNS = [
+  {id:'haldi', name:'Haldi', l:'H'}, {id:'sangeet', name:'Sangeet', l:'S'},
+  {id:'nikah', name:'Nikah', l:'N'}, {id:'reception', name:'Reception', l:'R'}
+];
+const SALT = window.SA_SALT || 'SA27:';
+const SITE = location.origin + location.pathname.replace(/admin(\.html)?$/, '');
+const app = initializeApp(window.SA_FB), auth = getAuth(app), db = getFirestore(app);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const digits = v => { let d = String(v).replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); if (d.length === 11 && d.startsWith('0')) d = d.slice(1); return d; };
+async function sha256(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+function newCode(){ const a = 'abcdefghjkmnpqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint8Array(8)); return [...r].map(x => a[x % a.length]).join(''); }
+const link = g => SITE + '?i=' + g.code;
+const say = (el, cls, html) => { el.innerHTML = html ? '<div class="' + cls + '">' + html + '</div>' : ''; };
+
+/* ---------- Sign in ---------- */
+$('#fSign').addEventListener('submit', async e => {
+  e.preventDefault(); say($('#sMsg'));
+  try { await signInWithEmailAndPassword(auth, $('#sEmail').value.trim(), $('#sPass').value); }
+  catch(err){ say($('#sMsg'), 'err', 'That email and password didn\'t work. Please check them and try again.'); }
+});
+$('#sReset').addEventListener('click', async e => {
+  e.preventDefault(); const em = $('#sEmail').value.trim();
+  if (!em){ say($('#sMsg'), 'err', 'Type your email above first.'); return; }
+  try { await sendPasswordResetEmail(auth, em); say($('#sMsg'), 'ok', 'If this email is on the family list, a reset link is on its way.'); }
+  catch(err){ say($('#sMsg'), 'ok', 'If this email is on the family list, a reset link is on its way.'); }
+});
+$('#bOut').addEventListener('click', () => signOut(auth));
+
+/* ---------- Live data ---------- */
+let invites = {}, priv = {}, rsvps = {}, unsub = [];
+let fnFilter = 'all', stFilter = 'all';
+onAuthStateChanged(auth, user => {
+  unsub.forEach(u => u()); unsub = [];
+  $('#vSign').classList.toggle('hide', !!user); $('#vApp').classList.toggle('hide', !user);
+  if (!user) return;
+  const fail = () => say($('#appMsg'), 'err', 'This account can sign in but is not on the family list yet. Ask the host to add your email to the admin list.');
+  unsub.push(onSnapshot(collection(db, 'invites'), s => { invites = {}; s.forEach(d => invites[d.id] = d.data()); draw(); }, fail));
+  unsub.push(onSnapshot(collection(db, 'invitePrivate'), s => { priv = {}; s.forEach(d => priv[d.id] = d.data()); draw(); }, fail));
+  unsub.push(onSnapshot(collection(db, 'rsvps'), s => { rsvps = {}; s.forEach(d => { const r = d.data(); rsvps[r.code || d.id.split('_')[0]] = r; }); draw(); }, fail));
+});
+
+function guests(){
+  return Object.entries(invites).map(([code, i]) => {
+    const p = priv[code] || {}, r = rsvps[code] || null;
+    const answers = (r && r.answers) || {};
+    const anyYes = Object.values(answers).some(a => a.coming);
+    const status = !r ? 'inv' : (anyYes ? 'rep' : 'no');
+    return {code, name: i.name || p.name || '', functions: i.functions || [], maxPax: i.maxPax || 1, phone: p.phone || '', note: p.note || '', created: p.createdAt, r, answers, status};
+  }).sort((a, b) => a.name.localeCompare(b.name));
+}
+const stName = {inv:'Invited', rep:'Replied', no:'Not coming'};
+
+function draw(){
+  const all = guests();
+  // function chips
+  const fnCount = id => id === 'all' ? all.length : all.filter(g => g.functions.includes(id)).length;
+  $('#fnChips').innerHTML = [{id:'all', name:'All'}, ...FNS].map(f => `<button type="button" class="chip ${fnFilter === f.id ? 'on' : ''}" data-f="${f.id}">${f.name} · ${fnCount(f.id)}</button>`).join('');
+  const stCount = s => all.filter(g => (fnFilter === 'all' || g.functions.includes(fnFilter)) && (s === 'all' || g.status === s)).length;
+  $('#stChips').innerHTML = ['all', 'inv', 'rep', 'no'].map(s => `<button type="button" class="chip ${stFilter === s ? 'on' : ''}" data-s="${s}">${s === 'all' ? 'Any status' : stName[s]} · ${stCount(s)}</button>`).join('');
+  $('#fnChips').querySelectorAll('.chip').forEach(c => c.onclick = () => { fnFilter = c.dataset.f; draw(); });
+  $('#stChips').querySelectorAll('.chip').forEach(c => c.onclick = () => { stFilter = c.dataset.s; draw(); });
+  const q = $('#q').value.trim().toLowerCase(), qd = digits(q);
+  const shown = all.filter(g => (fnFilter === 'all' || g.functions.includes(fnFilter)) && (stFilter === 'all' || g.status === stFilter)
+    && (!q || g.name.toLowerCase().includes(q) || (qd && g.phone.includes(qd)) || g.note.toLowerCase().includes(q)));
+  $('#list').innerHTML = shown.length ? shown.map(g => `<div class="g">
+      <div class="top"><div><div class="nm">${esc(g.name)}</div><div class="ph">+91 ${esc(g.phone)} · up to ${g.maxPax}</div>${g.note ? `<div class="note">${esc(g.note)}</div>` : ''}</div>
+        <span class="st ${g.status}">${stName[g.status]}</span></div>
+      <div class="tags">${FNS.filter(f => g.functions.includes(f.id)).map(f => { const a = g.answers[f.id]; return `<span class="tag ${a ? (a.coming ? 'y' : 'n') : ''}">${f.name}${a ? (a.coming ? ' · ' + a.count : ' ✗') : ''}</span>`; }).join('')}</div>
+      ${g.r && g.r.message ? `<p class="help">“${esc(g.r.message)}”</p>` : ''}
+      <div class="acts"><a class="btn wa sm" target="_blank" rel="noopener" href="${waLink(g)}">WhatsApp</a>
+        <button class="btn ghost sm" type="button" data-copy="${g.code}">Copy link</button>
+        <button class="btn ghost sm" type="button" data-edit="${g.code}">Edit</button></div>
+    </div>`).join('') : '<p class="help" style="text-align:center;margin-top:24px">No guests yet. Tap “+ Add guest” to start.</p>';
+  $('#list').querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => { const g = all.find(x => x.code === b.dataset.copy); try { await navigator.clipboard.writeText(link(g)); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy link', 1500); } catch(e){ prompt('Copy this link', link(g)); } });
+  $('#list').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openGuest(all.find(x => x.code === b.dataset.edit)));
+  drawDash(all);
+}
+$('#q').addEventListener('input', draw);
+
+function waLink(g){
+  const text = `Dear ${g.name},\n\nWith great joy, our families invite you to celebrate the wedding of Shahid & Aafreen.\n\nYour personal invitation:\n${link(g)}\n\nKindly RSVP by 1st January 2027.\nWith love, Shamsha & Mehboob Jeena`;
+  return 'https://wa.me/91' + g.phone + '?text=' + encodeURIComponent(text);
+}
+
+/* ---------- Dashboard ---------- */
+function totals(all){
+  return FNS.map(f => {
+    const inv = all.filter(g => g.functions.includes(f.id));
+    let coming = 0, notComing = 0, waiting = 0;
+    inv.forEach(g => { const a = g.answers[f.id]; if (!a) waiting += g.maxPax; else if (a.coming) coming += a.count; else notComing += g.maxPax; });
+    return {f, invited: inv.reduce((s, g) => s + g.maxPax, 0), coming, waiting, notComing, parties: inv.length};
+  });
+}
+function drawDash(all){
+  const t = totals(all);
+  $('#dTotal').textContent = all.length + ' invitations · ' + all.filter(g => g.r).length + ' replied';
+  $('#dash').innerHTML = t.map(x => {
+    const w = v => x.invited ? (100 * v / x.invited).toFixed(1) + '%' : '0';
+    return `<div class="fcard"><div class="t">${x.f.name}</div>
+      <div class="big"><b>${x.coming}</b> coming of ${x.invited} invited <span class="help" style="display:inline">(${x.parties} invitations)</span></div>
+      <div class="bar"><i style="width:${w(x.coming)};background:#2E6B3A"></i><i style="width:${w(x.waiting)};background:#E2C478"></i><i style="width:${w(x.notComing)};background:#B9735F"></i></div>
+      <div class="legend"><span><i class="dot" style="background:#2E6B3A"></i>Coming ${x.coming}</span><span><i class="dot" style="background:#E2C478"></i>Waiting ${x.waiting}</span><span><i class="dot" style="background:#B9735F"></i>Not coming ${x.notComing}</span></div></div>`;
+  }).join('');
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  $('#tList').classList.toggle('hide', b.dataset.tab !== 'list'); $('#tDash').classList.toggle('hide', b.dataset.tab !== 'dash');
+  $('#bAdd').classList.toggle('hide', b.dataset.tab !== 'list');
+});
+
+$('#bXls').addEventListener('click', async () => {
+  const XLSX = await import('https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs');
+  const all = guests(), wb = XLSX.utils.book_new();
+  const rows = all.map(g => {
+    const o = {Name: g.name, Mobile: '+91 ' + g.phone, 'Max guests': g.maxPax, Note: g.note, Status: stName[g.status]};
+    FNS.forEach(f => { const a = g.answers[f.id]; o[f.name] = !g.functions.includes(f.id) ? '' : !a ? 'Waiting' : a.coming ? a.count : 'No'; });
+    o.Message = (g.r && g.r.message) || ''; o.Link = link(g); return o;
+  });
+  const sum = totals(all).map(x => ({Function: x.f.name, Invitations: x.parties, 'Guests invited (max)': x.invited, Coming: x.coming, Waiting: x.waiting, 'Not coming': x.notComing}));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sum), 'Totals');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'All guests');
+  FNS.forEach(f => {
+    const fr = all.filter(g => g.functions.includes(f.id)).map(g => { const a = g.answers[f.id]; return {Name: g.name, Mobile: '+91 ' + g.phone, 'Max guests': g.maxPax, Answer: !a ? 'Waiting' : a.coming ? 'Coming' : 'Not coming', Guests: a && a.coming ? a.count : 0, Note: g.note}; });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fr.length ? fr : [{Name: 'No guests'}]), f.name);
+  });
+  XLSX.writeFile(wb, 'Shahid-Aafreen-RSVPs.xlsx');
+});
+
+/* ---------- Add / edit ---------- */
+let editing = null, maxPax = 2;
+$('#gFns').innerHTML = FNS.map(f => `<label><input type="checkbox" value="${f.id}" checked> ${f.name}</label>`).join('');
+const setMax = n => { maxPax = Math.max(1, Math.min(20, n)); $('#gMax').textContent = maxPax; };
+$('#gMinus').onclick = () => setMax(maxPax - 1); $('#gPlus').onclick = () => setMax(maxPax + 1);
+function openGuest(g){
+  editing = g || null; say($('#gMsg'));
+  $('#gTitle').textContent = g ? 'Edit guest' : 'Add a guest';
+  $('#gName').value = g ? g.name : ''; $('#gPhone').value = g ? g.phone : ''; $('#gNote').value = g ? g.note : '';
+  setMax(g ? g.maxPax : 2);
+  $('#gFns').querySelectorAll('input').forEach(i => i.checked = g ? g.functions.includes(i.value) : true);
+  $('#gDel').classList.toggle('hide', !g);
+  $('#dGuest').showModal();
+}
+$('#bAdd').onclick = () => openGuest(null);
+$('#gCancel').onclick = () => $('#dGuest').close();
+
+async function writeGuest(batch, g, old){
+  const code = old ? old.code : newCode();
+  const hash = await sha256(SALT + g.phone);
+  batch.set(doc(db, 'invites', code), {name: g.name, functions: g.functions, maxPax: g.maxPax});
+  batch.set(doc(db, 'invitePrivate', code), {name: g.name, phone: g.phone, note: g.note || '', createdAt: old && old.created ? old.created : serverTimestamp()});
+  if (old && old.phone !== g.phone){
+    const oldId = code + '_' + await sha256(SALT + old.phone);
+    batch.delete(doc(db, 'keys', oldId));
+    const prev = await getDoc(doc(db, 'rsvps', oldId));
+    if (prev.exists()){ batch.set(doc(db, 'rsvps', code + '_' + hash), prev.data()); batch.delete(doc(db, 'rsvps', oldId)); }
+  }
+  batch.set(doc(db, 'keys', code + '_' + hash), {code});
+  return code;
+}
+function validate(g, skipCode){
+  if (!g.name) return 'Please type the guest\'s name.';
+  if (g.phone.length !== 10) return 'The mobile number needs 10 digits.';
+  if (!g.functions.length) return 'Tick at least one function.';
+  const dup = guests().find(x => x.phone === g.phone && x.code !== skipCode);
+  if (dup) return 'This number is already on the list (' + esc(dup.name) + ').';
+  return '';
+}
+$('#fGuest').addEventListener('submit', async e => {
+  e.preventDefault();
+  const g = {name: $('#gName').value.trim(), phone: digits($('#gPhone').value), maxPax, note: $('#gNote').value.trim(),
+    functions: [...$('#gFns').querySelectorAll('input:checked')].map(i => i.value)};
+  const bad = validate(g, editing && editing.code); if (bad){ say($('#gMsg'), 'err', bad); return; }
+  $('#gSave').disabled = true;
+  try { const b = writeBatch(db); await writeGuest(b, g, editing); await b.commit(); $('#dGuest').close(); }
+  catch(err){ say($('#gMsg'), 'err', 'Could not save. Please check your connection and try again.'); }
+  $('#gSave').disabled = false;
+});
+$('#gDel').onclick = async () => {
+  if (!editing || !confirm('Delete ' + editing.name + '? Their link will stop working and any RSVP is removed.')) return;
+  const b = writeBatch(db), id = editing.code + '_' + await sha256(SALT + editing.phone);
+  b.delete(doc(db, 'invites', editing.code)); b.delete(doc(db, 'invitePrivate', editing.code));
+  b.delete(doc(db, 'keys', id)); b.delete(doc(db, 'rsvps', id));
+  try { await b.commit(); $('#dGuest').close(); } catch(err){ say($('#gMsg'), 'err', 'Could not delete. Please try again.'); }
+};
+
+/* ---------- Bulk paste ---------- */
+let bulkRows = [];
+$('#bBulk').onclick = () => { $('#bText').value = ''; $('#bPrev').innerHTML = ''; $('#bSave').disabled = true; $('#dBulk').showModal(); };
+$('#bClose').onclick = () => $('#dBulk').close();
+function parseFns(s){
+  s = String(s || '').trim().toLowerCase(); if (!s || s === 'all') return FNS.map(f => f.id);
+  const out = new Set();
+  s.split(/[\s,;/+&]+/).forEach(w => { const f = FNS.find(f => f.l.toLowerCase() === w || f.name.toLowerCase() === w || f.id === w); if (f) out.add(f.id); });
+  return FNS.map(f => f.id).filter(id => out.has(id));
+}
+$('#bCheck').onclick = () => {
+  const lines = $('#bText').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const seen = new Set();
+  bulkRows = lines.map(l => {
+    const c = l.includes('\t') ? l.split('\t') : l.split(/\s*,\s*/);
+    const g = {name: (c[0] || '').trim(), phone: digits(c[1] || ''), maxPax: Math.max(1, Math.min(20, parseInt(c[2], 10) || 1)), functions: parseFns(c[3]), note: (c[4] || '').trim()};
+    let bad = validate(g);
+    if (!bad && seen.has(g.phone)) bad = 'Same number twice in the pasted rows.';
+    seen.add(g.phone); g.bad = bad; return g;
+  }).filter(g => !/^name$/i.test(g.name));
+  const good = bulkRows.filter(g => !g.bad).length;
+  $('#bPrev').innerHTML = `<p class="help">${good} of ${bulkRows.length} rows are ready${good < bulkRows.length ? '; rows with a problem will be skipped' : ''}.</p>
+    <table class="prev"><tr><th>Name</th><th>Mobile</th><th>Max</th><th>Functions</th></tr>${bulkRows.map(g => `<tr class="${g.bad ? 'bad' : ''}"><td>${esc(g.name)}${g.bad ? '<br><small>' + g.bad + '</small>' : ''}</td><td>${esc(g.phone)}</td><td>${g.maxPax}</td><td>${g.functions.map(f => FNS.find(x => x.id === f).l).join(' ')}</td></tr>`).join('')}</table>`;
+  $('#bSave').disabled = !good;
+};
+$('#bSave').onclick = async () => {
+  const good = bulkRows.filter(g => !g.bad); if (!good.length) return;
+  $('#bSave').disabled = true;
+  try {
+    for (let i = 0; i < good.length; i += 120){       // Firestore takes up to 500 writes per batch (3 per guest)
+      const b = writeBatch(db); for (const g of good.slice(i, i + 120)) await writeGuest(b, g, null); await b.commit();
+    }
+    $('#bPrev').innerHTML = '<div class="ok">' + good.length + ' guests saved.</div>'; bulkRows = [];
+  } catch(err){ $('#bPrev').insertAdjacentHTML('beforeend', '<div class="err">Some guests could not be saved. Please try again.</div>'); $('#bSave').disabled = false; }
+};
+</script>
+</body>
+</html>
