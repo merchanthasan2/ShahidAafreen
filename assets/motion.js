@@ -175,11 +175,14 @@ function once(id, fn, threshold, sel){
   if (!card || !('IntersectionObserver' in window)) return;
   const target = (sel && card.querySelector(sel)) || card;
   const th = threshold || .45;
-  let armed = true;
+  let armed = true, inView = false;
   new IntersectionObserver(es => {
     const e = es[0];
+    inView = e.isIntersecting && e.intersectionRatio >= th;
     if (!e.isIntersecting){ armed = true; return; }            // fully off screen: ready to play again
-    if (armed && e.intersectionRatio >= th){ armed = false; setTimeout(() => fn(card), 350); }
+    if (armed && inView){ armed = false;
+      // only play if the guest has stopped here (not just scrolling past on the way somewhere else)
+      setTimeout(() => { if (inView) fn(card); else armed = true; }, 350); }
   }, {threshold:[0, th]}).observe(target);
 }
 /* Run a gentle loop only while the card is on screen and the page is visible. */
@@ -316,14 +319,49 @@ function scrollNudge(){
   }).observe(hero, {attributes:true, attributeFilter:['class']});
 }
 
-function inkIn(card){ const a = card.querySelector('.arabic'); if (!a) return; a.classList.remove('ink'); void a.offsetWidth; a.classList.add('ink'); }
+/* ---------- Nikah: the Bismillah writes in from left to right, then the rest of the card
+   follows one part at a time, each sliding in from the right. Plays again on every return. ---------- */
+function nikahSequence(){
+  const card = document.getElementById('nikah'); if (!card || !('IntersectionObserver' in window)) return;
+  const bism = card.querySelector('.arabic');
+  const parts = [...card.querySelectorAll('.nikah-extra > :not(.arabic), :scope > .title, :scope > .sub, :scope > .divider, :scope > .rows .row, :scope > .attire-h, :scope > .dots, :scope > .attire')];
+  parts.forEach(p => p.classList.add('seq'));
+  const seen = new Set();                                  // parts currently on screen
+  const vis = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)),
+    {rootMargin:'0px 0px -6% 0px'});
+  parts.forEach(p => vis.observe(p));
+  let run = 0, step = 0, timer = 0;
+  function next(id){
+    if (id !== run || step >= parts.length) return;
+    const p = parts[step];
+    if (!seen.has(p)){ timer = setTimeout(() => next(id), 120); return; }   // wait until the guest scrolls to it
+    p.classList.add('on'); step++;
+    timer = setTimeout(() => next(id), 380);
+  }
+  function play(){
+    const id = ++run; step = 0;
+    bism.classList.add('on');                              // Bismillah writes in (1.6 s)
+    timer = setTimeout(() => next(id), 1700);
+  }
+  function reset(){
+    run++; clearTimeout(timer);
+    bism.classList.remove('on'); parts.forEach(p => p.classList.remove('on'));
+  }
+  let armed = true;
+  // start when the Bismillah line reaches the lower third of the screen (it is clipped while hidden,
+  // so the observer watches its block instead)
+  new IntersectionObserver(es => { const e = es[0];
+    if (e.isIntersecting && armed){ armed = false; play(); }
+  }, {threshold:0, rootMargin:'0px 0px -35% 0px'}).observe(bism.parentElement);
+  new IntersectionObserver(es => { if (!es[0].isIntersecting){ armed = true; reset(); } }, {threshold:0}).observe(card);
+}
 
 function start(){
   document.documentElement.classList.add('motion');
   once('haldi', splash, .55, '.pic');
   whileVisible('sangeet', fairyLights);
   once('sangeet', titleShine, .5, '.title');
-  once('nikah', inkIn, .6, '.arabic');
+  nikahSequence();
   whileVisible('nikah', nikahPetals);
   whileVisible('reception', lanterns);
   scrollNudge();

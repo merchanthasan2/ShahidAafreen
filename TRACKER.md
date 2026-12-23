@@ -69,3 +69,6 @@ Defect list: `docs/Defect-Tracker-Shahid-Aafreen.xlsx` (50 items: D = Canva desi
 - Root cause of "tap does nothing": the scratch stroke was semi-transparent, so the foil never cleared. Fixed; a single swipe now opens a card, a tap on a started card opens it and goes to the function, and a tap during the opening still goes there.
 - New assets/design.css: readable inks (#8C651F small gold text, #A47624 large gold text, #6B6458 grey), bigger small print, lining numbers, 44px+ tap targets, even spacing, RSVP line dark brown 14px with tappable number.
 - Motion: petals behind the cards and paused over Nikah; Haldi full-screen on first visit then inside the picture; Sangeet fairy lights + title shimmer; Bismillah inks in; Reception lighter; countdown digits roll cleanly.
+- Nikah: the Bismillah writes in from left to right, then each part of the card slides in from the right, one at a time (waits for the guest to scroll to each part); replays on every return.
+- Effects no longer fire for sections the guest only scrolls past (e.g. tapping the Nikah card no longer sets off the Haldi throw on the way).
+- RSVP number set to +91 77210 44555 (tap to call).
