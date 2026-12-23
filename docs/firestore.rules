@@ -2,11 +2,18 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Family members who may manage the guest list. Use the exact emails added under Authentication, in lowercase.
+    // The owner (one email, typed here once) adds or removes up to 3 more family accounts from the admin page.
+    // Everyone must have confirmed their email address, so nobody can use an address that isn't theirs.
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    function isOwner() { return signedIn() && request.auth.token.email == 'OWNER-EMAIL@example.com'; }
     function isAdmin() {
-      return request.auth != null && request.auth.token.email in [
-        'REPLACE-WITH-ADMIN-EMAIL@example.com'
-      ];
+      return isOwner() || (signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.token.email)));
+    }
+
+    // The family accounts list: the owner manages it; each family member can check their own entry.
+    match /admins/{email} {
+      allow get: if isOwner() || (signedIn() && request.auth.token.email == email);
+      allow list, create, update, delete: if isOwner();
     }
 
     // What a guest's personal link can read: name, invited functions, max guests. Never the phone number.

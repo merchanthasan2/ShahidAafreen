@@ -89,14 +89,23 @@ table.prev .bad{color:#7A1F17}
       <label class="lbl" for="sPass">Password</label><input class="in" id="sPass" type="password" autocomplete="current-password" required>
       <div id="sMsg"></div>
       <button class="btn full" style="margin-top:16px" type="submit">Sign in</button>
+      <button class="btn ghost full" style="margin-top:10px" type="button" id="sCreate">Create my account</button>
     </form>
-    <p class="help">Only family members added by the host can sign in. <a href="#" id="sReset" style="color:var(--ink);font-weight:600">Forgot password? We'll email a reset link.</a></p>
+    <p class="help">Only family members added by the owner can see the guest list. New here? Type your email, choose a password, and tap “Create my account”. <a href="#" id="sReset" style="color:var(--ink);font-weight:600">Forgot password? We'll email a reset link.</a></p>
+  </section>
+
+  <!-- Waiting for email confirmation / not on the family list yet -->
+  <section id="vWait" class="card hide">
+    <h2 id="wTitle">Confirm your email</h2>
+    <p class="help" id="wText"></p>
+    <div id="wMsg"></div>
+    <div class="row" style="margin-top:14px"><button class="btn" type="button" id="wDone">I've confirmed — continue</button><button class="btn ghost" type="button" id="wResend">Send the email again</button><button class="btn ghost" type="button" id="wOut">Sign out</button></div>
   </section>
 
   <!-- Signed in -->
   <section id="vApp" class="hide">
     <button class="out" id="bOut" type="button">Sign out</button>
-    <div class="tabs" role="tablist"><button type="button" class="on" data-tab="list">Guests</button><button type="button" data-tab="dash">Dashboard</button></div>
+    <div class="tabs" role="tablist"><button type="button" class="on" data-tab="list">Guests</button><button type="button" data-tab="dash">Dashboard</button><button type="button" data-tab="team" id="tabTeam" class="hide">Family</button></div>
     <div id="appMsg"></div>
 
     <div id="tList">
@@ -110,6 +119,15 @@ table.prev .bad{color:#7A1F17}
     <div id="tDash" class="hide">
       <div class="row" style="justify-content:space-between;margin-bottom:10px"><b id="dTotal"></b><button class="btn sm" type="button" id="bXls">Download Excel</button></div>
       <div class="dash" id="dash"></div>
+    </div>
+    <div id="tTeam" class="hide">
+      <div class="card">
+        <h2>Family accounts</h2>
+        <p class="help">Up to 4 people can manage the guest list: you and 3 family members. Add their email here; they then open this page, tap “Create my account” and confirm the email Firebase sends them.</p>
+        <div id="teamList"></div>
+        <form id="fTeam" class="row" style="margin-top:12px"><input class="in" id="tEmail" type="email" placeholder="family.member@email.com" style="flex:1;min-width:200px" required><button class="btn" type="submit" id="tAdd">Add</button></form>
+        <div id="tMsg"></div>
+      </div>
     </div>
     <button class="btn fab" type="button" id="bAdd">+ Add guest</button>
   </section>
@@ -143,14 +161,16 @@ table.prev .bad{color:#7A1F17}
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
-import { getFirestore, collection, doc, onSnapshot, writeBatch, getDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, signOut, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+import { getFirestore, collection, doc, onSnapshot, writeBatch, getDoc, setDoc, deleteDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 
 const FNS = [
   {id:'haldi', name:'Haldi', l:'H'}, {id:'sangeet', name:'Sangeet', l:'S'},
   {id:'nikah', name:'Nikah', l:'N'}, {id:'reception', name:'Reception', l:'R'}
 ];
 const SALT = window.SA_SALT || 'SA27:';
+const OWNER = (window.SA_OWNER || '').toLowerCase();   // set in assets/firebase-config.js
+const MAX_ACCOUNTS = 4;
 const SITE = location.origin + location.pathname.replace(/admin(\.html)?$/, '');
 const app = initializeApp(window.SA_FB), auth = getAuth(app), db = getFirestore(app);
 const $ = s => document.querySelector(s);
@@ -174,18 +194,69 @@ $('#sReset').addEventListener('click', async e => {
   catch(err){ say($('#sMsg'), 'ok', 'If this email is on the family list, a reset link is on its way.'); }
 });
 $('#bOut').addEventListener('click', () => signOut(auth));
+$('#wOut').addEventListener('click', () => signOut(auth));
+$('#sCreate').addEventListener('click', async () => {
+  say($('#sMsg')); const em = $('#sEmail').value.trim().toLowerCase(), pw = $('#sPass').value;
+  if (!em || pw.length < 8){ say($('#sMsg'), 'err', 'Type your email and choose a password of at least 8 characters.'); return; }
+  try { const c = await createUserWithEmailAndPassword(auth, em, pw); await sendEmailVerification(c.user); }
+  catch(err){ say($('#sMsg'), 'err', err.code === 'auth/email-already-in-use' ? 'This email already has an account. Tap “Sign in” instead.' : 'Could not create the account. Please check the email and try again.'); }
+});
+$('#wResend').addEventListener('click', async () => { try { await sendEmailVerification(auth.currentUser); say($('#wMsg'), 'ok', 'Sent. Please check your inbox (and spam folder).'); } catch(e){ say($('#wMsg'), 'err', 'Please wait a minute and try again.'); } });
+$('#wDone').addEventListener('click', async () => { try { await auth.currentUser.reload(); await auth.currentUser.getIdToken(true); } catch(e){} start(auth.currentUser); });
 
 /* ---------- Live data ---------- */
 let invites = {}, priv = {}, rsvps = {}, unsub = [];
 let fnFilter = 'all', stFilter = 'all';
-onAuthStateChanged(auth, user => {
+function view(v){ ['vSign', 'vWait', 'vApp'].forEach(id => $('#' + id).classList.toggle('hide', id !== v)); }
+onAuthStateChanged(auth, user => start(user));
+async function start(user){
   unsub.forEach(u => u()); unsub = [];
-  $('#vSign').classList.toggle('hide', !!user); $('#vApp').classList.toggle('hide', !user);
-  if (!user) return;
-  const fail = () => say($('#appMsg'), 'err', 'This account can sign in but is not on the family list yet. Ask the host to add your email to the admin list.');
+  if (!user){ view('vSign'); return; }
+  const em = (user.email || '').toLowerCase();
+  if (!user.emailVerified){
+    view('vWait'); $('#wTitle').textContent = 'Confirm your email';
+    $('#wText').textContent = 'We sent a confirmation link to ' + em + '. Open it, then come back here and tap “I\'ve confirmed — continue”.';
+    return;
+  }
+  const isOwner = em === OWNER;
+  if (!isOwner){
+    let ok = false;
+    try { ok = (await getDoc(doc(db, 'admins', em))).exists(); } catch(e){ ok = false; }
+    if (!ok){
+      view('vWait'); $('#wTitle').textContent = 'Almost there';
+      $('#wText').textContent = em + ' is not on the family list yet. Ask the owner to add this email under “Family”, then tap “I\'ve confirmed — continue”.';
+      return;
+    }
+  }
+  view('vApp');
+  $('#tabTeam').classList.toggle('hide', !isOwner);
+  if (isOwner) unsub.push(onSnapshot(collection(db, 'admins'), s => { team = []; s.forEach(d => team.push(d.id)); drawTeam(); }));
+  const fail = () => say($('#appMsg'), 'err', 'Could not load the guest list. Please check your connection, or ask the owner to check your access.');
   unsub.push(onSnapshot(collection(db, 'invites'), s => { invites = {}; s.forEach(d => invites[d.id] = d.data()); draw(); }, fail));
   unsub.push(onSnapshot(collection(db, 'invitePrivate'), s => { priv = {}; s.forEach(d => priv[d.id] = d.data()); draw(); }, fail));
   unsub.push(onSnapshot(collection(db, 'rsvps'), s => { rsvps = {}; s.forEach(d => { const r = d.data(); rsvps[r.code || d.id.split('_')[0]] = r; }); draw(); }, fail));
+}
+
+/* ---------- Family accounts (owner only) ---------- */
+let team = [];
+function drawTeam(){
+  const rows = [`<div class="g"><div class="top"><div><div class="nm">${esc(OWNER)}</div><div class="ph">Owner</div></div><span class="st rep">You</span></div></div>`]
+    .concat(team.map(e => `<div class="g"><div class="top"><div><div class="nm">${esc(e)}</div><div class="ph">Family member</div></div><button class="btn red sm" type="button" data-rm="${esc(e)}">Remove</button></div></div>`));
+  $('#teamList').innerHTML = rows.join('');
+  $('#tAdd').disabled = team.length >= MAX_ACCOUNTS - 1;
+  $('#teamList').querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => {
+    if (!confirm('Remove ' + b.dataset.rm + '? They will no longer see the guest list.')) return;
+    try { await deleteDoc(doc(db, 'admins', b.dataset.rm)); } catch(e){ say($('#tMsg'), 'err', 'Could not remove. Please try again.'); }
+  });
+}
+$('#fTeam').addEventListener('submit', async e => {
+  e.preventDefault(); say($('#tMsg'));
+  const em = $('#tEmail').value.trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ say($('#tMsg'), 'err', 'Please type a full email address.'); return; }
+  if (em === OWNER || team.includes(em)){ say($('#tMsg'), 'err', 'This email already has access.'); return; }
+  if (team.length >= MAX_ACCOUNTS - 1){ say($('#tMsg'), 'err', 'You already have 4 accounts. Remove one first.'); return; }
+  try { await setDoc(doc(db, 'admins', em), {addedAt: serverTimestamp()}); $('#tEmail').value = ''; say($('#tMsg'), 'ok', 'Added. Ask them to open this page, tap “Create my account” and confirm their email.'); }
+  catch(err){ say($('#tMsg'), 'err', 'Could not add. Please try again.'); }
 });
 
 function guests(){
@@ -253,7 +324,7 @@ function drawDash(all){
 }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
-  $('#tList').classList.toggle('hide', b.dataset.tab !== 'list'); $('#tDash').classList.toggle('hide', b.dataset.tab !== 'dash');
+  $('#tList').classList.toggle('hide', b.dataset.tab !== 'list'); $('#tDash').classList.toggle('hide', b.dataset.tab !== 'dash'); $('#tTeam').classList.toggle('hide', b.dataset.tab !== 'team');
   $('#bAdd').classList.toggle('hide', b.dataset.tab !== 'list');
 });
 
