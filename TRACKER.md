@@ -76,3 +76,4 @@ Defect list: `docs/Defect-Tracker-Shahid-Aafreen.xlsx` (50 items: D = Canva desi
 - Nikah: Bismillah now writes in right to left (reading order), slower (2.8 s); parts already scrolled past show at once; guests landing lower on the card still get the sequence.
 - Names: Imperial Script (client's choice, option B) on the opening page (clamp 38-42px) and in the Nikah card (56px); "&" pictures resized to match.
 - Bismillah: written right to left over 5.6 s with a glowing gold pen tip riding the writing edge and a soft glow that settles to plain gold (architect-confirmed values).
+- Function titles: Pinyon Script copperplate (client's choice) as live text in gold foil, with a small Bodoni Moda label between gold hairlines above each title; architect-confirmed foil colours. Old Canva title pictures kept in assets/type/ as a fallback.
