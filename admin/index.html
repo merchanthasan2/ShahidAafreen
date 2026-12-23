@@ -140,8 +140,6 @@ table.prev .bad{color:#7A1F17}
   <form id="fGuest">
     <label class="lbl" for="gName">Name on the invitation</label><input class="in" id="gName" required placeholder="e.g. Rahul Shah">
     <label class="lbl" for="gPhone">Mobile number (+91)</label><input class="in" id="gPhone" type="tel" inputmode="numeric" required placeholder="10-digit number">
-    <label class="lbl">Most guests allowed <span style="text-transform:none;letter-spacing:0;font-weight:500">(including themselves)</span></label>
-    <div class="step"><button type="button" id="gMinus">−</button><b id="gMax">2</b><button type="button" id="gPlus">+</button></div>
     <label class="lbl">Invited to</label>
     <div class="fns" id="gFns"></div>
     <label class="lbl" for="gNote">Note <span style="text-transform:none;letter-spacing:0;font-weight:500">(only the family sees this)</span></label><input class="in" id="gNote" placeholder="e.g. Bride's side">
@@ -153,7 +151,7 @@ table.prev .bad{color:#7A1F17}
 <!-- Bulk add -->
 <dialog id="dBulk"><div class="card">
   <h2>Paste many guests</h2>
-  <p class="help">Copy rows from Excel with the columns <b>Name, Mobile, Max, Functions, Note</b> and paste them below. Functions can be letters (H S N R), names (Haldi, Sangeet…) or "All".</p>
+  <p class="help">Copy rows from Excel with the columns <b>Name, Mobile, Functions, Note</b> and paste them below. Functions can be letters (H S N R), names (Haldi, Sangeet…) or "All".</p>
   <textarea class="in" id="bText" placeholder="Rahul Shah	9876543210	4	H S	Bride's side"></textarea>
   <div class="row" style="margin-top:12px"><button class="btn ghost" type="button" id="bCheck">Check rows</button></div>
   <div id="bPrev"></div>
@@ -292,7 +290,7 @@ function guests(){
     const answers = (r && r.answers) || {};
     const anyYes = Object.values(answers).some(a => a.coming);
     const status = !r ? 'inv' : (anyYes ? 'rep' : 'no');
-    return {code, name: i.name || p.name || '', functions: i.functions || [], maxPax: i.maxPax || 1, phone: p.phone || '', note: p.note || '', created: p.createdAt, r, answers, status};
+    return {code, name: i.name || p.name || '', functions: i.functions || [], phone: p.phone || '', note: p.note || '', created: p.createdAt, r, answers, status};
   }).sort((a, b) => a.name.localeCompare(b.name));
 }
 const stName = {inv:'Invited', rep:'Replied', no:'Not coming'};
@@ -310,7 +308,7 @@ function draw(){
   const shown = all.filter(g => (fnFilter === 'all' || g.functions.includes(fnFilter)) && (stFilter === 'all' || g.status === stFilter)
     && (!q || g.name.toLowerCase().includes(q) || (qd && g.phone.includes(qd)) || g.note.toLowerCase().includes(q)));
   $('#list').innerHTML = shown.length ? shown.map(g => `<div class="g">
-      <div class="top"><div><div class="nm">${esc(g.name)}</div><div class="ph">+91 ${esc(g.phone)} · up to ${g.maxPax}</div>${g.note ? `<div class="note">${esc(g.note)}</div>` : ''}</div>
+      <div class="top"><div><div class="nm">${esc(g.name)}</div><div class="ph">+91 ${esc(g.phone)}</div>${g.note ? `<div class="note">${esc(g.note)}</div>` : ''}</div>
         <span class="st ${g.status}">${stName[g.status]}</span></div>
       <div class="tags">${FNS.filter(f => g.functions.includes(f.id)).map(f => { const a = g.answers[f.id]; return `<span class="tag ${a ? (a.coming ? 'y' : 'n') : ''}">${f.name}${a ? (a.coming ? ' · ' + a.count : ' ✗') : ''}</span>`; }).join('')}</div>
       ${g.r && g.r.message ? `<p class="help">“${esc(g.r.message)}”</p>` : ''}
@@ -333,20 +331,20 @@ function waLink(g){
 function totals(all){
   return FNS.map(f => {
     const inv = all.filter(g => g.functions.includes(f.id));
-    let coming = 0, notComing = 0, waiting = 0;
-    inv.forEach(g => { const a = g.answers[f.id]; if (!a) waiting += g.maxPax; else if (a.coming) coming += a.count; else notComing += g.maxPax; });
-    return {f, invited: inv.reduce((s, g) => s + g.maxPax, 0), coming, waiting, notComing, parties: inv.length};
+    let coming = 0, yes = 0, notComing = 0, waiting = 0;   // coming = guests; the rest count invitations
+    inv.forEach(g => { const a = g.answers[f.id]; if (!a) waiting++; else if (a.coming){ yes++; coming += a.count; } else notComing++; });
+    return {f, coming, yes, waiting, notComing, parties: inv.length};
   });
 }
 function drawDash(all){
   const t = totals(all);
   $('#dTotal').textContent = all.length + ' invitations · ' + all.filter(g => g.r).length + ' replied';
   $('#dash').innerHTML = t.map(x => {
-    const w = v => x.invited ? (100 * v / x.invited).toFixed(1) + '%' : '0';
+    const w = v => x.parties ? (100 * v / x.parties).toFixed(1) + '%' : '0';
     return `<div class="fcard"><div class="t">${x.f.name}</div>
-      <div class="big"><b>${x.coming}</b> coming of ${x.invited} invited <span class="help" style="display:inline">(${x.parties} invitations)</span></div>
-      <div class="bar"><i style="width:${w(x.coming)};background:#2E6B3A"></i><i style="width:${w(x.waiting)};background:#E2C478"></i><i style="width:${w(x.notComing)};background:#B9735F"></i></div>
-      <div class="legend"><span><i class="dot" style="background:#2E6B3A"></i>Coming ${x.coming}</span><span><i class="dot" style="background:#E2C478"></i>Waiting ${x.waiting}</span><span><i class="dot" style="background:#B9735F"></i>Not coming ${x.notComing}</span></div></div>`;
+      <div class="big"><b>${x.coming}</b> ${x.coming === 1 ? 'guest' : 'guests'} coming <span class="help" style="display:inline">(${x.parties} invitations)</span></div>
+      <div class="bar"><i style="width:${w(x.yes)};background:#2E6B3A"></i><i style="width:${w(x.waiting)};background:#E2C478"></i><i style="width:${w(x.notComing)};background:#B9735F"></i></div>
+      <div class="legend"><span><i class="dot" style="background:#2E6B3A"></i>Said yes ${x.yes}</span><span><i class="dot" style="background:#E2C478"></i>Waiting ${x.waiting}</span><span><i class="dot" style="background:#B9735F"></i>Said no ${x.notComing}</span></div></div>`;
   }).join('');
 }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
@@ -359,30 +357,27 @@ $('#bXls').addEventListener('click', async () => {
   const XLSX = await import('https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs');
   const all = guests(), wb = XLSX.utils.book_new();
   const rows = all.map(g => {
-    const o = {Name: g.name, Mobile: '+91 ' + g.phone, 'Max guests': g.maxPax, Note: g.note, Status: stName[g.status]};
+    const o = {Name: g.name, Mobile: '+91 ' + g.phone, Note: g.note, Status: stName[g.status]};
     FNS.forEach(f => { const a = g.answers[f.id]; o[f.name] = !g.functions.includes(f.id) ? '' : !a ? 'Waiting' : a.coming ? a.count : 'No'; });
     o.Message = (g.r && g.r.message) || ''; o.Link = link(g); return o;
   });
-  const sum = totals(all).map(x => ({Function: x.f.name, Invitations: x.parties, 'Guests invited (max)': x.invited, Coming: x.coming, Waiting: x.waiting, 'Not coming': x.notComing}));
+  const sum = totals(all).map(x => ({Function: x.f.name, Invitations: x.parties, 'Guests coming': x.coming, 'Invitations said yes': x.yes, 'Invitations waiting': x.waiting, 'Invitations said no': x.notComing}));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sum), 'Totals');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'All guests');
   FNS.forEach(f => {
-    const fr = all.filter(g => g.functions.includes(f.id)).map(g => { const a = g.answers[f.id]; return {Name: g.name, Mobile: '+91 ' + g.phone, 'Max guests': g.maxPax, Answer: !a ? 'Waiting' : a.coming ? 'Coming' : 'Not coming', Guests: a && a.coming ? a.count : 0, Note: g.note}; });
+    const fr = all.filter(g => g.functions.includes(f.id)).map(g => { const a = g.answers[f.id]; return {Name: g.name, Mobile: '+91 ' + g.phone, Answer: !a ? 'Waiting' : a.coming ? 'Coming' : 'Not coming', Guests: a && a.coming ? a.count : 0, Note: g.note}; });
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fr.length ? fr : [{Name: 'No guests'}]), f.name);
   });
   XLSX.writeFile(wb, 'Shahid-Aafreen-RSVPs.xlsx');
 });
 
 /* ---------- Add / edit ---------- */
-let editing = null, maxPax = 2;
+let editing = null;
 $('#gFns').innerHTML = FNS.map(f => `<label><input type="checkbox" value="${f.id}" checked> ${f.name}</label>`).join('');
-const setMax = n => { maxPax = Math.max(1, Math.min(20, n)); $('#gMax').textContent = maxPax; };
-$('#gMinus').onclick = () => setMax(maxPax - 1); $('#gPlus').onclick = () => setMax(maxPax + 1);
 function openGuest(g){
   editing = g || null; say($('#gMsg'));
   $('#gTitle').textContent = g ? 'Edit guest' : 'Add a guest';
   $('#gName').value = g ? g.name : ''; $('#gPhone').value = g ? g.phone : ''; $('#gNote').value = g ? g.note : '';
-  setMax(g ? g.maxPax : 2);
   $('#gFns').querySelectorAll('input').forEach(i => i.checked = g ? g.functions.includes(i.value) : true);
   $('#gDel').classList.toggle('hide', !g);
   $('#dGuest').showModal();
@@ -393,7 +388,7 @@ $('#gCancel').onclick = () => $('#dGuest').close();
 async function writeGuest(batch, g, old){
   const code = old ? old.code : newCode();
   const hash = await sha256(SALT + g.phone);
-  batch.set(doc(db, 'invites', code), {name: g.name, functions: g.functions, maxPax: g.maxPax});
+  batch.set(doc(db, 'invites', code), {name: g.name, functions: g.functions});
   batch.set(doc(db, 'invitePrivate', code), {name: g.name, phone: g.phone, note: g.note || '', createdAt: old && old.created ? old.created : serverTimestamp()});
   if (old && old.phone !== g.phone){
     const oldId = code + '_' + await sha256(SALT + old.phone);
@@ -414,7 +409,7 @@ function validate(g, skipCode){
 }
 $('#fGuest').addEventListener('submit', async e => {
   e.preventDefault();
-  const g = {name: $('#gName').value.trim(), phone: digits($('#gPhone').value), maxPax, note: $('#gNote').value.trim(),
+  const g = {name: $('#gName').value.trim(), phone: digits($('#gPhone').value), note: $('#gNote').value.trim(),
     functions: [...$('#gFns').querySelectorAll('input:checked')].map(i => i.value)};
   const bad = validate(g, editing && editing.code); if (bad){ say($('#gMsg'), 'err', bad); return; }
   $('#gSave').disabled = true;
@@ -445,14 +440,15 @@ $('#bCheck').onclick = () => {
   const seen = new Set();
   bulkRows = lines.map(l => {
     const c = l.includes('\t') ? l.split('\t') : l.split(/\s*,\s*/);
-    const g = {name: (c[0] || '').trim(), phone: digits(c[1] || ''), maxPax: Math.max(1, Math.min(20, parseInt(c[2], 10) || 1)), functions: parseFns(c[3]), note: (c[4] || '').trim()};
+    if (/^\s*\d+\s*$/.test(c[2] || '')) c.splice(2, 1);   // an old sheet with a guest-number column: skip that column
+    const g = {name: (c[0] || '').trim(), phone: digits(c[1] || ''), functions: parseFns(c[2]), note: (c[3] || '').trim()};
     let bad = validate(g);
     if (!bad && seen.has(g.phone)) bad = 'Same number twice in the pasted rows.';
     seen.add(g.phone); g.bad = bad; return g;
   }).filter(g => !/^name$/i.test(g.name));
   const good = bulkRows.filter(g => !g.bad).length;
   $('#bPrev').innerHTML = `<p class="help">${good} of ${bulkRows.length} rows are ready${good < bulkRows.length ? '; rows with a problem will be skipped' : ''}.</p>
-    <table class="prev"><tr><th>Name</th><th>Mobile</th><th>Max</th><th>Functions</th></tr>${bulkRows.map(g => `<tr class="${g.bad ? 'bad' : ''}"><td>${esc(g.name)}${g.bad ? '<br><small>' + g.bad + '</small>' : ''}</td><td>${esc(g.phone)}</td><td>${g.maxPax}</td><td>${g.functions.map(f => FNS.find(x => x.id === f).l).join(' ')}</td></tr>`).join('')}</table>`;
+    <table class="prev"><tr><th>Name</th><th>Mobile</th><th>Functions</th></tr>${bulkRows.map(g => `<tr class="${g.bad ? 'bad' : ''}"><td>${esc(g.name)}${g.bad ? '<br><small>' + g.bad + '</small>' : ''}</td><td>${esc(g.phone)}</td><td>${g.functions.map(f => FNS.find(x => x.id === f).l).join(' ')}</td></tr>`).join('')}</table>`;
   $('#bSave').disabled = !good;
 };
 $('#bSave').onclick = async () => {

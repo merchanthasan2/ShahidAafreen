@@ -29,7 +29,7 @@ service cloud.firestore {
                                      && request.auth.token.email != email);
     }
 
-    // What a guest's personal link can read: name, invited functions, max guests. Never the phone number.
+    // What a guest's personal link can read: name and invited functions. Never the phone number.
     match /invites/{code} {
       allow get: if true;
       allow list, create, update, delete: if isAdmin();
@@ -53,11 +53,12 @@ service cloud.firestore {
       allow create, update: if isAdmin() || guestCanSave(id);
     }
 
-    function fnOk(a, f, max) {
+    // Guests choose their own number of guests (up to 50, which only stops mistakes).
+    function fnOk(a, f) {
       return !(f in a) || (
         a[f] is map && a[f].keys().hasOnly(['coming', 'count']) &&
         a[f].coming is bool && a[f].count is int &&
-        a[f].count >= 0 && a[f].count <= max &&
+        a[f].count >= 0 && a[f].count <= 50 &&
         (a[f].coming ? a[f].count >= 1 : a[f].count == 0)
       );
     }
@@ -73,10 +74,10 @@ service cloud.firestore {
         && d.updatedAt is timestamp
         && d.answers is map
         && d.answers.keys().hasOnly(inv.functions)
-        && fnOk(d.answers, 'haldi', inv.maxPax)
-        && fnOk(d.answers, 'sangeet', inv.maxPax)
-        && fnOk(d.answers, 'nikah', inv.maxPax)
-        && fnOk(d.answers, 'reception', inv.maxPax)
+        && fnOk(d.answers, 'haldi')
+        && fnOk(d.answers, 'sangeet')
+        && fnOk(d.answers, 'nikah')
+        && fnOk(d.answers, 'reception')
         && (!('message' in d) || (d.message is string && d.message.size() <= 300));
     }
   }

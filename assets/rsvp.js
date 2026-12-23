@@ -59,6 +59,7 @@ async function saveRsvp(id, data){
 const LOCK = 'sa-rsvp-tries';
 function tries(){ try { return JSON.parse(localStorage.getItem(LOCK) || '{"n":0,"t":0}'); } catch(e){ return {n:0, t:0}; } }
 function setTries(o){ try { localStorage.setItem(LOCK, JSON.stringify(o)); } catch(e){} }
+const MAX_GUESTS = 50;   // guests choose their own number; 50 only stops a mistaken tap-storm
 function lockedFor(){ const o = tries(); return o.n >= 5 ? Math.max(0, o.t + 600000 - Date.now()) : 0; }
 
 let guest = null, events = [], state = {step: 1, id: '', answers: {}, message: '', saved: null};
@@ -105,9 +106,9 @@ function render(){
           <button type="button" role="radio" aria-checked="${yes}" class="${yes ? 'on' : ''}" data-v="1">Yes</button>
           <button type="button" role="radio" aria-checked="${no}" class="${no ? 'on' : ''}" data-v="0">No</button>
         </div>
-        ${yes ? `<div class="rs-count"><span>Guests (up to ${guest.maxPax})</span>
+        ${yes ? `<div class="rs-count"><span>How many guests?</span>
           <button type="button" class="m" aria-label="Fewer guests" ${n <= 1 ? 'disabled' : ''}>−</button><b aria-live="polite">${n}</b>
-          <button type="button" class="p" aria-label="More guests" ${n >= guest.maxPax ? 'disabled' : ''}>+</button></div>` : ''}
+          <button type="button" class="p" aria-label="More guests" ${n >= MAX_GUESTS ? 'disabled' : ''}>+</button></div>` : ''}
       </div>`;
     }).join('');
     const ready = events.every(e => typeof (state.answers[e.id] || {}).coming === 'boolean');
@@ -126,7 +127,7 @@ function render(){
       }));
       const m = card.querySelector('.m'), p = card.querySelector('.p');
       if (m) m.addEventListener('click', () => { const a = state.answers[id]; a.count = Math.max(1, a.count - 1); keepMsg(); render(); });
-      if (p) p.addEventListener('click', () => { const a = state.answers[id]; a.count = Math.min(guest.maxPax, a.count + 1); keepMsg(); render(); });
+      if (p) p.addEventListener('click', () => { const a = state.answers[id]; a.count = Math.min(MAX_GUESTS, a.count + 1); keepMsg(); render(); });
     });
     box.querySelector('#rsSend').addEventListener('click', send);
     return;
@@ -180,7 +181,7 @@ async function checkNumber(raw){
 async function send(){
   keepMsg();
   const answers = {};
-  events.forEach(e => { const a = state.answers[e.id]; answers[e.id] = {coming: !!a.coming, count: a.coming ? Math.min(guest.maxPax, Math.max(1, a.count || 1)) : 0}; });
+  events.forEach(e => { const a = state.answers[e.id]; answers[e.id] = {coming: !!a.coming, count: a.coming ? Math.min(MAX_GUESTS, Math.max(1, a.count || 1)) : 0}; });
   state.busy = true; state.err = ''; render();
   try {
     await saveRsvp(state.id, {code: guest.code, answers, message: (state.message || '').slice(0, 300), updatedAt: new Date()});

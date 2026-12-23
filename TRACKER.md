@@ -87,3 +87,9 @@ Defect list: `docs/Defect-Tracker-Shahid-Aafreen.xlsx` (50 items: D = Canva desi
 - Removed "Create my account" from /admin. Accounts are made only from the Family tab: the new person gets an email link to choose their password.
 - Owner can tick "They can also add family members" (for Shahid). Such a person can add or remove ordinary family members but can't give that power to anyone.
 - Rules updated (docs/firestore.rules) — must be published again in Firebase.
+
+## 24 Dec 2026 — Guests choose their own number
+- Host asked not to set a guest count. Removed "Most guests allowed" from the admin page, guest cards, bulk paste (old sheets with a number column still paste) and the Excel export.
+- Guest form: "How many guests?" starts at 1, guests can go up to 50 (a safety limit only).
+- Dashboard: guests coming per function, plus invitations said yes / waiting / said no.
+- Rules updated (fnOk no longer uses maxPax) — must be published again.

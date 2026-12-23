@@ -27,8 +27,7 @@ window.SA_RSVP_CLOSES = Date.parse('2027-01-02T00:00:00+05:30');
       return {
         code,
         name: (f.name && f.name.stringValue) || '',
-        functions: ((f.functions && f.functions.arrayValue && f.functions.arrayValue.values) || []).map(v => v.stringValue),
-        maxPax: parseInt((f.maxPax && (f.maxPax.integerValue || f.maxPax.doubleValue)) || '1', 10)
+        functions: ((f.functions && f.functions.arrayValue && f.functions.arrayValue.values) || []).map(v => v.stringValue)
       };
     }).catch(() => null),
     timeout
