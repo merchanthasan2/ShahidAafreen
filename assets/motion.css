@@ -10,7 +10,9 @@
   z-index:60;pointer-events:none;opacity:0;transition:opacity 1.6s ease}
 #petalSky.on{opacity:1}
 
-/* Turmeric splash over the Haldi picture (A-04) */
+/* Haldi: full-screen turmeric throw (A-04) */
+.haldi-throw{position:fixed;inset:0;width:100vw;height:100vh;z-index:80;pointer-events:none}
+/* Canvases laid over event pictures (glitter, petals, lights) */
 .event{position:relative}
 .splash{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:2}
 
@@ -22,6 +24,6 @@
 @keyframes glow{from{opacity:.45;transform:translate(-50%,-50%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%) scale(1.06)}}
 
 @media (prefers-reduced-motion:reduce){
-  #petalSky,.splash{display:none}
+  #petalSky,.splash,.haldi-throw{display:none}
   #nikah .arabic::before{animation:none;opacity:.7}
 }

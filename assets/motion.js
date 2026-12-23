@@ -81,59 +81,67 @@ if (hero && 'IntersectionObserver' in window){
 document.addEventListener('visibilitychange', updateSky);
 window.addEventListener('resize', () => { if (skyOn) sizeSky(); });
 
-/* ---------- Turmeric splash over the Haldi picture ---------- */
+/* ---------- Haldi: a full handful of turmeric thrown at the viewer ---------- */
+/* When the Haldi card comes into view, a burst of powder flies out of the centre of the screen
+   towards the guest: grains grow as they come closer, soft yellow clouds bloom until they cover
+   the whole screen, then everything thins out and clears in about three seconds. */
 const TURMERIC = ['#F6B90F','#F2A900','#FFC93C','#E89A06','#FFD95E','#F4B000'];
 
-function splash(card){
-  const pic = card.querySelector('.pic');
-  if (!pic) return;
+function splash(){
   const c = document.createElement('canvas');
-  c.className = 'splash'; c.setAttribute('aria-hidden','true');
-  const w = pic.clientWidth, h = pic.clientHeight;
-  c.style.top = pic.offsetTop + 'px'; c.style.left = pic.offsetLeft + 'px';
-  c.style.width = w + 'px'; c.style.height = h + 'px';
-  c.width = Math.round(w * DPR); c.height = Math.round(h * DPR);
-  card.appendChild(c);
-  const x = c.getContext('2d'); x.setTransform(DPR,0,0,DPR,0,0);
+  c.className = 'haldi-throw'; c.setAttribute('aria-hidden','true');
+  document.body.appendChild(c);
+  const D = Math.min(window.devicePixelRatio || 1, 1.5);
+  const w = window.innerWidth, h = window.innerHeight;
+  c.width = Math.round(w * D); c.height = Math.round(h * D);
+  const x = c.getContext('2d'); x.setTransform(D,0,0,D,0,0);
+  const cx = w / 2, cy = h * .52, far = Math.hypot(w, h) * .62;
 
-  // Two handfuls thrown up from the lower left and lower right, meeting over the picture.
-  const throws = [{x:w * .18, y:h * .78, dir:-1.05}, {x:w * .82, y:h * .78, dir:-2.09}];
-  const grains = [], clouds = [];
-  throws.forEach((s, k) => {
-    for (let i = 0; i < 150; i++){
-      const ang = s.dir + rnd(-.55, .55), sp = rnd(140, 520);
-      grains.push({x:s.x, y:s.y, vx:Math.cos(ang) * sp, vy:Math.sin(ang) * sp, r:rnd(.8, 3.6),
-                   c:TURMERIC[(Math.random() * TURMERIC.length) | 0], life:rnd(1.4, 2.6), age:-k * .18 - rnd(0, .12)});
-    }
-    for (let i = 0; i < 5; i++){
-      const ang = s.dir + rnd(-.4, .4), d = rnd(40, 150);
-      clouds.push({x:s.x + Math.cos(ang) * d, y:s.y + Math.sin(ang) * d, r0:rnd(18, 34), r1:rnd(90, 150),
-                   c:TURMERIC[(Math.random() * 3) | 0], age:-k * .18 - i * .06, life:rnd(2.2, 3)});
-    }
+  // grains: start as specks at the centre and rush outwards and towards the viewer
+  const grains = Array.from({length: w < 500 ? 650 : 900}, () => {
+    const ang = rnd(0, 6.2832), reach = Math.pow(Math.random(), .55) * far * rnd(.6, 1.35);
+    return {ang, reach, r0:rnd(.6, 1.4), grow:rnd(4, 12), c:TURMERIC[(Math.random() * TURMERIC.length) | 0],
+            delay:rnd(0, .22), dur:rnd(.9, 1.6), spin:rnd(-.6, .6)};
   });
+  // clouds: soft puffs that bloom from the centre and fill the screen
+  const clouds = Array.from({length: 11}, (_, i) => ({ang:rnd(0, 6.2832), off:rnd(0, far * .45), r1:far * rnd(.55, 1.15),
+    c:TURMERIC[i % 3], delay:.12 + i * .03 + rnd(0, .08), life:rnd(2.2, 2.9), peak:rnd(.28, .42)}));
+  // fine dust that hangs in the air afterwards and drifts down
+  const motes = Array.from({length: 160}, () => ({x:rnd(0, w), y:rnd(0, h), r:rnd(.6, 2), vy:rnd(8, 26), vx:rnd(-6, 6),
+    c:TURMERIC[(Math.random() * TURMERIC.length) | 0], start:rnd(.5, 1.1), life:rnd(1.6, 2.6)}));
 
-  let prev = 0;
-  function frame(t){
-    const dt = Math.min(.05, (t - (prev || t)) / 1000); prev = t;
+  let t = 0, prev = 0;
+  const easeOut = k => 1 - Math.pow(1 - k, 3);
+  function frame(now){
+    const dt = Math.min(.05, (now - (prev || now)) / 1000); prev = now; t += dt;
     x.clearRect(0, 0, w, h);
     let alive = false;
+
+    // a warm wash over the whole screen at the moment of impact
+    const wash = t < .35 ? t / .35 : Math.max(0, 1 - (t - .35) / 1.3);
+    if (wash > 0){ alive = true; x.globalAlpha = .22 * wash; x.fillStyle = '#F7C230'; x.fillRect(0, 0, w, h); }
+
     for (const cl of clouds){
-      cl.age += dt; if (cl.age < 0) { alive = true; continue; }
-      const k = cl.age / cl.life; if (k >= 1) continue; alive = true;
-      const r = cl.r0 + (cl.r1 - cl.r0) * (1 - Math.pow(1 - k, 3));
-      const g = x.createRadialGradient(cl.x, cl.y, 0, cl.x, cl.y, r);
-      g.addColorStop(0, cl.c); g.addColorStop(1, 'rgba(246,185,15,0)');
-      x.globalAlpha = .42 * (1 - k); x.fillStyle = g;
-      x.beginPath(); x.arc(cl.x, cl.y - k * 30, r, 0, 6.2832); x.fill();
+      const k = (t - cl.delay) / cl.life; if (k < 0){ alive = true; continue; } if (k >= 1) continue; alive = true;
+      const g = easeOut(Math.min(1, k * 1.6));
+      const px = cx + Math.cos(cl.ang) * cl.off * g, py = cy + Math.sin(cl.ang) * cl.off * g - k * 40, r = 30 + cl.r1 * g;
+      const a = cl.peak * (k < .18 ? k / .18 : Math.pow(1 - (k - .18) / .82, 1.4));
+      const rg = x.createRadialGradient(px, py, 0, px, py, r);
+      rg.addColorStop(0, cl.c); rg.addColorStop(.55, 'rgba(246,185,15,.35)'); rg.addColorStop(1, 'rgba(246,185,15,0)');
+      x.globalAlpha = a; x.fillStyle = rg; x.beginPath(); x.arc(px, py, r, 0, 6.2832); x.fill();
     }
-    const drag = Math.pow(.12, dt);              // powder slows quickly in the air
     for (const p of grains){
-      p.age += dt; if (p.age < 0) { alive = true; continue; }
-      if (p.age >= p.life) continue; alive = true;
-      p.vx *= drag; p.vy = p.vy * drag + 90 * dt; // and then settles gently
-      p.x += p.vx * dt; p.y += p.vy * dt;
-      x.globalAlpha = Math.min(1, (1 - p.age / p.life) * 1.4);
-      x.fillStyle = p.c; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.2832); x.fill();
+      const k = (t - p.delay) / p.dur; if (k < 0){ alive = true; continue; } if (k >= 1) continue; alive = true;
+      const g = easeOut(k), d = p.reach * g, ang = p.ang + p.spin * k;
+      const px = cx + Math.cos(ang) * d, py = cy + Math.sin(ang) * d + k * k * 60;
+      const r = p.r0 * (1 + p.grow * k * k);                 // closer means bigger
+      x.globalAlpha = k < .1 ? k / .1 : Math.pow(1 - k, .7);
+      x.fillStyle = p.c; x.beginPath(); x.arc(px, py, r, 0, 6.2832); x.fill();
+    }
+    for (const m of motes){
+      const k = (t - m.start) / m.life; if (k < 0){ alive = true; continue; } if (k >= 1) continue; alive = true;
+      m.y += m.vy * dt; m.x += m.vx * dt;
+      x.globalAlpha = Math.sin(Math.PI * k) * .8; x.fillStyle = m.c; x.beginPath(); x.arc(m.x, m.y, m.r, 0, 6.2832); x.fill();
     }
     x.globalAlpha = 1;
     if (alive) requestAnimationFrame(frame); else c.remove();
@@ -159,16 +167,17 @@ function overlay(card){
   o.fit();
   return o;
 }
-/* Play once, the first time the card is properly in view. */
+/* Play each time the card comes into view: it re-arms once the card has left the screen completely. */
 function once(id, fn, threshold){
   const card = document.getElementById(id);
   if (!card || !('IntersectionObserver' in window)) return;
-  const io = new IntersectionObserver(es => {
-    if (!es[0].isIntersecting) return;
-    io.disconnect();
-    setTimeout(() => fn(card), 350);           // once the card has faded in
-  }, {threshold: threshold || .45});
-  io.observe(card);
+  const th = threshold || .45;
+  let armed = true;
+  new IntersectionObserver(es => {
+    const e = es[0];
+    if (!e.isIntersecting){ armed = true; return; }            // fully off screen: ready to play again
+    if (armed && e.intersectionRatio >= th){ armed = false; setTimeout(() => fn(card), 350); }
+  }, {threshold:[0, th]}).observe(card);
 }
 /* Run a gentle loop only while the card is on screen and the page is visible. */
 function whileVisible(id, make){
@@ -287,7 +296,7 @@ function scrollNudge(){
 }
 
 function start(){
-  once('haldi', splash);
+  once('haldi', splash, .3);
   once('sangeet', glitter);
   whileVisible('nikah', nikahPetals);
   whileVisible('reception', twinkle);

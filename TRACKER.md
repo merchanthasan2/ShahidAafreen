@@ -54,3 +54,9 @@ Defect list: `docs/Defect-Tracker-Shahid-Aafreen.xlsx` (50 items: D = Canva desi
 - Checked at 375 x 812 with a stand-in YouTube player (YouTube is blocked in the build workspace): button starts, pauses and resumes; no page errors. Not checked: the real song, a real phone (iPhones may need a tap on the music button).
 - The dev preview cannot play YouTube (the preview host blocks other sites), so the music button does not show there.
 - Tracker: all 51 items Done.
+
+## Round 3 (23 Dec)
+- A-04 Haldi: full-screen turmeric throw from the centre of the screen towards the guest, covers the page, then clears (~3 s).
+- A-11 "Tap to open" is now written around the seal by a sparkling fairy wand; letters shimmer, dissolve and repeat until the guest taps.
+- A-12 Every animation plays again each time the guest scrolls back to a section (Haldi throw, Sangeet glitter, fade-ins); petals, lights and countdown run whenever on screen.
+- Fonts: free Canva fonts used exactly (incl. Cardo and Now); paid-font words are exact pictures made in the owner's Canva.

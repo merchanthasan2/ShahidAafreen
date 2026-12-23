@@ -7,8 +7,11 @@
 <meta name="theme-color" content="#E9DAC1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Amiri:wght@400;700&family=Arimo:wght@400;700&family=Ballet&family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,500&family=Fleur+De+Leah&family=Lavishly+Yours&family=Luxurious+Script&family=Mea+Culpa&family=Montserrat:wght@400;500;600;700&family=Mrs+Saint+Delafield&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Arimo:wght@400;700&family=Ballet&family=Cinzel+Decorative:wght@400;700&family=Cardo:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,500&family=Luxurious+Script&family=Montserrat:wght@400;500;600;700&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:'Now';src:url(assets/fonts/now-regular.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Now';src:url(assets/fonts/now-medium.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Now';src:url(assets/fonts/now-bold.woff2) format('woff2');font-weight:700;font-display:swap}
 :root{
   --env-bg:#E9DAC1; --page:#F4EDDE; --panel:#F8F5EA; --white:#F6F4EE;
   --gold:#C39A3B; --gold-text:#C28C2B; --foil:#DDB866; --text:#3b3530; --cream:#F3DFA8;
@@ -16,18 +19,14 @@
   --sans:'Montserrat','Helvetica Neue',Arial,sans-serif;
   --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
   --arabic:'Amiri','Traditional Arabic',serif;
-  /* Free lookalikes for the Canva fonts (see the tracker's Font key) */
+  /* Exact Canva fonts. The 5 paid script fonts are pictures made in Canva: assets/type/ */
   --names:'Luxurious Script','Pinyon Script',cursive;      /* Canva script B: Shahid, Aafreen */
-  --amp:'Alex Brush','Pinyon Script',cursive;              /* Canva script C: the big & */
   --swirl:'Ballet','Pinyon Script',cursive;                /* Canva script E: Counting Down */
-  --initial:'Lavishly Yours','Pinyon Script',cursive;      /* Canva script G: big first letters */
-  --loop:'Mea Culpa','Pinyon Script',cursive;              /* Canva script I: Pind, Will you join us? */
-  --swash:'Mrs Saint Delafield','Pinyon Script',cursive;   /* Canva script J: the B of Bling */
-  --leaf:'Fleur De Leah','Pinyon Script',cursive;          /* Canva script N: the & on the Nikah card */
   --display:'Playfair Display',Georgia,serif;
   --deco:'Cinzel Decorative',Georgia,serif;
-  --round:'Quicksand','Montserrat',sans-serif;
+  --round:'Now','Montserrat',sans-serif;                 /* exact Canva font: Qur'an 30:21, Together, With grateful hearts */
   --plain:'Arimo',Arial,sans-serif;
+  --cardo:'Cardo',Georgia,serif;                         /* exact Canva font: quote, Four venues, With love */
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
@@ -93,6 +92,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .seal-ring{position:absolute;left:50%;top:50%;width:236px;height:236px;margin:-118px 0 0 -118px;overflow:visible}
 .seal-ring text{font-family:var(--sans,'Montserrat',sans-serif);font-weight:700;font-size:13.5px;letter-spacing:.34em;fill:#5E3A0E;stroke:#F6EBD3;stroke-width:3.5px;paint-order:stroke;stroke-linejoin:round}
 .seal-ring circle{fill:#5E3A0E}
+/* Tap to open, written by the fairy wand (assets/wand.js) */
+.seal-ring.wand-ready text{font-family:'Cinzel Decorative',Georgia,serif;font-weight:700;font-size:14.5px;letter-spacing:.2em;fill:url(#tapGrad);
+  stroke:#FFF6E2;stroke-width:3px;filter:drop-shadow(0 0 3px rgba(255,236,180,.95)) drop-shadow(0 1px 1px rgba(94,58,14,.25))}
+.wand-fx{position:absolute;left:50%;top:50%;width:340px;height:340px;margin:-170px 0 0 -170px;pointer-events:none;z-index:2}
 .env-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:6;opacity:0;transition:opacity .3s ease}
 #envelope.video-on .env-video{opacity:1}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
@@ -124,7 +127,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hero-text{position:relative;z-index:3;padding:7.5vh 16px 0;padding:7.5svh 16px 0;text-shadow:0 1px 2px rgba(60,30,10,.7),0 2px 12px rgba(60,30,10,.75)}
 .hero-text .frame{width:min(36%,17svh);margin:0 auto 4px}
 .hero h1{font-family:var(--names);font-weight:400;color:var(--cream);font-size:38px;line-height:1.05;margin:2px 0 0;color:#95552D;-webkit-text-stroke:.5px #95552D}
-.hero h1 .amp{font-family:var(--amp);font-size:48px;margin:0 4px}
 .hero-text>p.caps:first-of-type{font-weight:700}
 .hero .married{font-family:var(--display);font-style:italic;font-weight:700;font-size:17px;line-height:1.2}
 .hero .date{margin-top:4px;letter-spacing:.34em;font-weight:700;color:#95552D}
@@ -186,10 +188,6 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
 .event .pic{width:100%;aspect-ratio:9/16;object-fit:contain;margin-bottom:18px}
 .event .intro{margin:0 8px;color:var(--text)}
 .event .title{font-size:36px;margin:8px 0 6px}
-.title .g{font-family:var(--initial);font-size:1.3em;line-height:.8}
-.title .i{font-family:var(--loop);font-size:1.05em}
-.title .j{font-family:var(--swash);font-size:1.35em;line-height:.8}
-.title .s{font-size:.8em}
 .event .sub{color:#000}
 .rows{margin:6px 0 0;text-align:left}
 .row{display:flex;align-items:center;gap:14px;padding:13px 6px;border-top:1px solid rgba(195,154,59,.35)}
@@ -202,18 +200,30 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
 .attire{font-family:var(--display);font-style:italic;font-size:17px;color:#000;margin:0 8px}
 .nikah-extra{margin-bottom:22px}
 .arabic{font-family:var(--arabic);color:var(--gold-text);font-size:28px;margin:6px 0 10px;line-height:1.6}
-.quote{font-style:italic;font-size:18px;margin:12px 6px;color:#827C6F}
-.ref{font-family:var(--round);font-weight:600;color:var(--gold-text);margin-bottom:14px}
+.quote{font-family:var(--cardo);font-style:italic;font-size:18px;margin:12px 6px;color:#827C6F}
+.ref{font-family:var(--round);font-weight:500;color:var(--gold-text);margin-bottom:14px}
 .name-s{font-family:var(--names);font-size:48px;margin:0}
-.name-s.amp{font-family:var(--leaf);font-size:34px;margin:4px 0}
 .parents{font-family:var(--plain);font-size:9px;letter-spacing:.2em;margin-bottom:6px;color:#827C6F}
 .grey{color:#827C6F;font-family:var(--round);font-weight:500}
+.grey.thin{font-weight:400}
+
+/* Words in Canva's paid fonts, as pictures exported from the owner's Canva (assets/type/) */
+.type-img{display:block;margin:0 auto;height:auto;max-width:100%}
+.hero h1 .amp{display:inline-block;vertical-align:middle;width:min(11.49vw,55px);margin:0 2px;position:relative;top:-.06em;
+  filter:drop-shadow(0 0 1px #fff6dc) drop-shadow(0 0 5px #fff3d2) drop-shadow(0 0 12px rgba(255,236,190,.9))}
+.title .type-img{margin:10px auto 8px}
+#haldi .title img{width:min(51.02vw,245px)}
+#sangeet .title img{width:min(53.7vw,258px)}
+#nikah .title img{width:min(57.28vw,275px)}
+#reception .title img{width:min(63.51vw,305px)}
+.name-s.amp img{width:min(5.05vw,24px);margin:2px auto}
+.rsvp h2 img{width:min(48.57vw,233px);margin:2px auto 8px}
 .fade-in{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}
 .fade-in.in{opacity:1;transform:none}
 
 /* ---------- Venues ---------- */
 .venues-h{margin-bottom:6px;font-weight:700}
-.venues-sub{font-style:italic;font-size:21px;margin:0 8px 22px;color:#827C6F}
+.venues-sub{font-family:var(--cardo);font-style:italic;font-size:21px;margin:0 8px 22px;color:#827C6F}
 .vcard{background:#fff;border-radius:18px;padding:22px 16px;margin:0 0 14px;box-shadow:0 2px 14px rgba(120,90,30,.1)}
 .vcard>p.caps.gold{font-weight:700}
 .vcard .vn{font-family:var(--sans);text-transform:uppercase;letter-spacing:.2em;font-size:12px;font-weight:500;margin:8px 0 6px}
@@ -225,9 +235,8 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
 .rsvp .inner{background:#F6DFB8;border-radius:12px;padding:16px 14px 14px;text-align:center;color:#815726}
 .rsvp .caps{font-weight:700;font-size:8.5px;line-height:1.7}
 .rsvp .caps.w,.rsvp b{color:#fff;text-shadow:0 1px 2px rgba(129,87,38,.55),0 0 10px rgba(129,87,38,.35)}
-.rsvp .script{font-family:var(--loop);color:#815726;font-size:44px;margin:2px 0 6px;line-height:1}
 .rsvp b{display:block;margin:10px 0 6px;font-family:var(--plain);font-weight:700;color:#fff;letter-spacing:.06em;font-size:12px}
-.rsvp .love{font-style:italic;font-size:18px;color:#855C2C;margin-top:4px}
+.rsvp .love{font-family:var(--cardo);font-style:italic;font-size:18px;color:#855C2C;margin-top:4px}
 .back{display:flex;flex-direction:column;align-items:center;gap:8px;margin:20px auto 56px}
 .back img{width:110px;height:110px;object-fit:contain}
 .back .caps{font-family:var(--plain);color:#CEA24B;font-weight:700}
@@ -298,7 +307,7 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
     <div class="hero-text">
       <img class="frame" data-asset="monogramFrame" width="220" height="220" alt="SA monogram">
       <p class="caps">Together with their families</p>
-      <h1>Shahid <span class="amp">&amp;</span> Aafreen</h1>
+      <h1>Shahid <img class="amp" src="assets/type/hero-amp.png" width="166" height="130" alt="&amp;"> Aafreen</h1>
       <p class="married">are getting married</p>
       <p class="caps date">24<sup>TH</sup> January 2027</p>
     </div>
@@ -340,7 +349,7 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
   <section class="rsvp" id="rsvp" data-bg="heroComposite" aria-labelledby="rsvpH">
     <div class="inner">
       <p class="caps w">We would love to have you there</p>
-      <h2 class="script" id="rsvpH">Will you join us?</h2>
+      <h2 id="rsvpH"><img class="type-img" src="assets/type/rsvp-title.png" width="699" height="163" alt="Will you join us?"></h2>
       <p class="caps">Let us know if you'll be joining the celebrations</p>
       <b class="caps" id="rsvpLine"></b>
       <p class="love">With love, Shamsha &amp; Mehboob Jeena</p>
@@ -380,25 +389,25 @@ const WEDDING = new Date('2027-01-24T11:00:00+05:30').getTime();
 /* ---------- Data ---------- */
 const EVENTS = [
   {id:'haldi', name:'Haldi', day:'23', cardTime:'10:30 AM',
-   intro:'Please join us for a morning of blessings, turmeric & joy', title:'Pyaar ka Pind', titleHTML:'<span class="g">P</span>yaar ka <span class="i">Pind</span>',
+   intro:'Please join us for a morning of blessings, turmeric & joy', title:'Pyaar ka Pind', img:['title-haldi.png',735,210],
    date:'23RD JANUARY 2027', time:'10:30AM ONWARDS', venue:'THE POONA CLUB AMPHITHEATER',
    dots:['#F66C0F','#F9B861','#F58A56','#FB5C3F','#FE95AB','#F55A78','#CF1561','#E61F68'], attire:'A splash of Sunshine',
    vName:'THE POONA CLUB, AMPHITHEATER', addr:'Colonel Tarapore Rd, Camp, Pune, Maharashtra 411001',
    map:'https://maps.app.goo.gl/PhAjUUrtWfjujdD97'},
   {id:'sangeet', name:'Sangeet', day:'23', cardTime:'7:30 PM',
-   intro:'Please join us for a night of music, dance & memories', title:'Bling Soirée', titleHTML:'<span class="j">B</span>ling Soirée',
+   intro:'Please join us for a night of music, dance & memories', title:'Bling Soirée', img:['title-sangeet.png',773,180],
    date:'23RD JANUARY 2027', time:'7:30PM ONWARDS', venue:'ISHTA HYATT',
    dots:['#111111','#B9B9B9','#7A1113','#1F2A5C','#1E3B2B','#3B2352'], attire:'Glamour & Glitz',
    vName:'ISHTA HYATT PUNE', addr:'88, pune - nagar rd, adjacent to Agra khan palace, kalyani Nagar, Pune, Maharashtra 411006',
    map:'https://www.google.com/maps/search/?api=1&query=Hyatt+Pune+Kalyani+Nagar'},
   {id:'nikah', name:'Nikah', day:'24', cardTime:'11:00 AM', nikah:true,
-   intro:'', title:'Qubool hai… the sacred Yes', titleHTML:'<span class="g">Q</span>ubool hai…<br><span class="s">the sacred </span><span class="g">Y</span>es',
+   intro:'', title:'Qubool hai… the sacred Yes', img:['title-nikah.png',825,357],
    date:'24TH JANUARY 2027', time:'11:00AM ONWARDS', venue:'THE RESIDENCY CLUB',
    dots:['#E9D3F0','#F7CFE0','#FBE6B5','#DDE8C4','#BFE3D6','#BFD9EE','#F6C9C9'], attire:'Timeless Elegance',
    vName:'THE RESIDENCY CLUB', addr:'No 3, Gen AK Vaidya Marg, Camp, Pune, Maharashtra 411001',
    map:'https://share.google/rfTICyWQJwk0nxNEG'},
   {id:'reception', name:'Reception', day:'24', cardTime:'8:00 PM',
-   intro:'Please join us for a night of forever', title:'Royal Reception', titleHTML:'<span class="g">R</span>oyal <span class="g">R</span>eception',
+   intro:'Please join us for a night of forever', title:'Royal Reception', img:['title-reception.png',914,223],
    date:'24TH JANUARY 2027', time:'8:00PM ONWARDS', venue:'MAYFIELD ESTATE',
    dots:[], attire:'Dress to celebrate in an outfit that makes you feel your best. No set colour palette – let your personal style shine!',
    vName:'MAYFIELD ESTATE', addr:'Dholepatil Farms Rd, opp MIO Palazzo, Tulaja Bhawani Nagar, Kharadi, Pune, Maharashtra 411014',
@@ -445,16 +454,16 @@ function eventHTML(e){
       <p class="caps grey">Together with their families</p>
       <p class="script name-s">Shahid</p>
       <p class="caps parents">Son of Shamsha Jeena &amp; Mehboob Jeena</p>
-      <p class="script name-s amp">&amp;</p>
+      <p class="name-s amp"><img class="type-img" src="assets/type/nikah-amp.png" width="73" height="111" alt="&amp;"></p>
       <p class="script name-s">Aafreen</p>
       <p class="caps parents">Daughter of Salima Merchant &amp; Amin Merchant</p>
-      <p class="caps grey" style="margin-top:12px">With grateful hearts we request your presence as they begin their sacred journey in marriage at their</p>
+      <p class="caps grey thin" style="margin-top:12px">With grateful hearts we request your presence as they begin their sacred journey in marriage at their</p>
     </div>` : `<p class="caps intro">${esc(e.intro)}</p>`;
   const dots = e.dots.length ? `<div class="dots" aria-hidden="true">${e.dots.map(c => `<i style="background:${c}"></i>`).join('')}</div>` : '';
   return `<article class="event fade-in" id="${e.id}" aria-label="${esc(e.name)}">
     <img class="pic" data-asset="${e.id}" width="900" height="1600" alt="${esc(e.name)} illustration">
     ${extra}
-    <h3 class="script title" aria-label="${esc(e.title)}">${e.titleHTML}</h3>
+    <h3 class="title"><img class="type-img" src="assets/type/${e.img[0]}" width="${e.img[1]}" height="${e.img[2]}" alt="${esc(e.title)}" loading="lazy"></h3>
     <p class="caps sub">Shahid &amp; Aafreen's ${esc(e.name)}</p>
     <div class="divider"><i></i></div>
     <div class="rows">
@@ -482,9 +491,11 @@ function renderEvents(){
 function initReveal(){
   const els = document.querySelectorAll('.fade-in');
   if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
+  // Sections fade and rise in each time they come into view, and reset once fully off screen.
   const io = new IntersectionObserver(es => es.forEach(en => {
-    if (en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
-  }), {threshold:.12});
+    if (en.isIntersecting && en.intersectionRatio >= .12) en.target.classList.add('in');
+    else if (!en.isIntersecting) en.target.classList.remove('in');
+  }), {threshold:[0, .12]});
   els.forEach(e => io.observe(e));
 }
 
@@ -743,6 +754,7 @@ function init(){
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
+<script src="assets/wand.js"></script>
 <script src="assets/motion.js"></script>
 <script src="assets/music.js"></script>
 </body>
