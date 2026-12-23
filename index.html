@@ -47,7 +47,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #envelope[hidden]{display:none}
 #envelope .stage{position:absolute;inset:0;max-width:480px;margin:0 auto;perspective:1400px;overflow:hidden}
 .env-art{position:absolute;left:50%;top:50%;width:max(100%,calc(100vh * .5625));width:max(100%,calc(100svh * .5625));aspect-ratio:9/16;
-  transform:translate(-50%,-50%) scale(1);transition:transform .95s cubic-bezier(.65,0,.35,1);perspective:1100px;perspective-origin:50% 50%;will-change:transform}
+  transform:translate(-50%,-50%);perspective:2600px;perspective-origin:50% 50%}
+/* Full-screen opening: the real first page sits underneath; the four leaves open one by one to reveal it. */
+.env-inner,.env-card{display:none}
+#envelope.open{background-color:transparent}
 .env-inner{position:absolute;inset:0;background:linear-gradient(180deg,#c9b083 0%,#dcc79c 50%,#c9b083 100%);box-shadow:0 18px 50px rgba(90,60,20,.35)}
 .env-card{position:absolute;inset:6%;border-radius:6px;background-size:cover;background-position:center bottom;
   box-shadow:0 0 0 3px #f6ecd4,0 6px 22px rgba(60,35,10,.45);filter:brightness(1.25) saturate(.9);transition:filter 1.2s ease,border-radius .9s ease,box-shadow .9s ease}
@@ -58,31 +61,26 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .env-flap i{position:absolute;inset:0;background-size:100% 100%}
 .env-flap::after{content:"";position:absolute;inset:0;background:#3a2408;opacity:0;pointer-events:none}
 @keyframes flapShade{0%{opacity:0}45%{opacity:.28}55%{opacity:.18}100%{opacity:0}}
-#envelope.open .env-flap::after{animation:flapShade 1.25s cubic-bezier(.65,0,.35,1) both}
+#envelope.open .env-flap::after{animation:flapShade 1.1s cubic-bezier(.65,0,.35,1) both}
 .env-flap.t{clip-path:polygon(0 0,100% 0,50% 52%);transform-origin:50% 0;z-index:3}
 .env-flap.b{clip-path:polygon(0 100%,100% 100%,50% 52%);transform-origin:50% 100%}
 .env-flap.l{clip-path:polygon(0 0,50% 52%,0 100%);transform-origin:0 50%}
 .env-flap.r{clip-path:polygon(100% 0,50% 52%,100% 100%);transform-origin:100% 50%}
-@keyframes flapT{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(158deg)}}
-@keyframes flapB{0%{transform:rotateX(0)}50%{transform:rotateX(-90deg)}100%{transform:rotateX(-158deg)}}
-@keyframes flapL{0%{transform:rotateY(0)}50%{transform:rotateY(-90deg)}100%{transform:rotateY(-158deg)}}
-@keyframes flapR{0%{transform:rotateY(0)}50%{transform:rotateY(90deg)}100%{transform:rotateY(158deg)}}
-@keyframes faceSwap{0%,49.9%{opacity:1}50%,100%{opacity:0}}
-#envelope.open .env-flap{animation-duration:1.25s;animation-timing-function:cubic-bezier(.65,0,.35,1);animation-fill-mode:both}
-#envelope.open .env-flap i{animation:faceSwap 1.25s cubic-bezier(.65,0,.35,1) both}
+@keyframes flapT{0%{transform:rotateX(0);opacity:1}55%{transform:rotateX(88deg);opacity:1}100%{transform:rotateX(118deg);opacity:0}}
+@keyframes flapB{0%{transform:rotateX(0);opacity:1}55%{transform:rotateX(-88deg);opacity:1}100%{transform:rotateX(-118deg);opacity:0}}
+@keyframes flapL{0%{transform:rotateY(0);opacity:1}55%{transform:rotateY(-88deg);opacity:1}100%{transform:rotateY(-118deg);opacity:0}}
+@keyframes flapR{0%{transform:rotateY(0);opacity:1}55%{transform:rotateY(88deg);opacity:1}100%{transform:rotateY(118deg);opacity:0}}
+@keyframes faceSwap{0%,54.9%{opacity:1}55%,100%{opacity:0}}
+#envelope.open .env-flap{animation-duration:1.1s;animation-timing-function:cubic-bezier(.65,0,.35,1);animation-fill-mode:both}
+#envelope.open .env-flap i{animation:faceSwap 1.1s cubic-bezier(.65,0,.35,1) both}
 #envelope.open .env-flap.t{animation-name:flapT}
-#envelope.open .env-flap.r,#envelope.open .env-flap.r i,#envelope.open .env-flap.r::after{animation-delay:.34s}
+#envelope.open .env-flap.r,#envelope.open .env-flap.r i,#envelope.open .env-flap.r::after{animation-delay:.38s}
 #envelope.open .env-flap.r{animation-name:flapR}
-#envelope.open .env-flap.l,#envelope.open .env-flap.l i,#envelope.open .env-flap.l::after{animation-delay:.68s}
+#envelope.open .env-flap.l,#envelope.open .env-flap.l i,#envelope.open .env-flap.l::after{animation-delay:.76s}
 #envelope.open .env-flap.l{animation-name:flapL}
-#envelope.open .env-flap.b,#envelope.open .env-flap.b i,#envelope.open .env-flap.b::after{animation-delay:1.02s}
+#envelope.open .env-flap.b,#envelope.open .env-flap.b i,#envelope.open .env-flap.b::after{animation-delay:1.14s}
 #envelope.open .env-flap.b{animation-name:flapB}
-#envelope.shrink .env-art{transform:translate(-50%,-50%) scale(.6)}
 #envelope.open .env-card{filter:none}
-#envelope.zoom .env-art{transform:translate(-50%,-50%) scale(1.1364);transition:transform 1.3s cubic-bezier(.76,0,.24,1)}
-#envelope.zoom .env-flap{opacity:0;transition:opacity .45s ease}
-#envelope.zoom .env-card{border-radius:0;box-shadow:none}
-#envelope.zoom .env-light{opacity:0}
 .env-mono{position:absolute;left:50%;top:27%;width:96px;height:96px;margin:-48px 0 0 -48px;z-index:4;transition:opacity .4s ease}
 .env-seal{position:absolute;left:50%;top:51%;width:136px;height:136px;margin:-68px 0 0 -68px;z-index:4;
   transition:transform .45s ease,opacity .45s ease;animation:pulse 2.4s ease-in-out infinite}
@@ -106,7 +104,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   transition:transform .75s cubic-bezier(.22,.61,.36,1),opacity .55s ease .15s,filter .55s ease .15s}
 #envelope.pressed .seal-ring{opacity:0;transition:opacity .25s ease}
 #envelope.seal-gone .env-mono{opacity:0}
-#envelope.lit .env-light{opacity:1}
+#envelope.lit .env-light{opacity:.45}
 #envelope.fade{opacity:0}
 #envelope.fade .env-inner{opacity:0}
 #envelope.opening .env-tap{pointer-events:none}
@@ -631,7 +629,14 @@ function reveal(st){
     updateAllBtn();
   }, reduced ? 20 : 520);
 }
-function goTo(id){ const t = document.getElementById(id); if (t) t.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block:'start'}); }
+function goTo(id){
+  const t = document.getElementById(id); if (!t) return;
+  let top = 0; for (let n = t; n; n = n.offsetParent) top += n.offsetTop;   // ignores the fade-in nudge
+  top -= 8; const from = window.scrollY;
+  window.scrollTo({top, behavior: reduced ? 'auto' : 'smooth'});
+  // some phones and embedded views ignore smooth scrolling: jump there if nothing moved
+  setTimeout(() => { if (Math.abs(window.scrollY - from) < 4 && Math.abs(top - from) > 4) window.scrollTo(0, top); }, 450);
+}
 
 function updateAllBtn(){
   const btn = $('#revealAll');
@@ -686,14 +691,11 @@ async function openEnvelope(){
   await wait(180);
   env.classList.add('seal-gone');             // the seal lifts up and away
   await wait(380);
-  env.classList.add('shrink');                // envelope steps back so the four leaves have room
-  await wait(520);
-  env.classList.add('open', 'lit');           // top, right, left, bottom leaves fold out in turn
-  await wait(2350);
-  { const hi = $('#heroImg'); if (hi.decode) await Promise.race([hi.decode().catch(() => {}), new Promise(r => setTimeout(r, 1500))]); }
-  hero.classList.remove('pre'); hero.classList.add('stag');
-  env.classList.add('zoom');                  // the card comes out and fills the screen
-  await wait(1250);
+  { const hi = $('#heroImg'); if (hi.decode) await Promise.race([hi.decode().catch(() => {}), new Promise(r => setTimeout(r, 1200))]); }
+  env.classList.add('open', 'lit');           // full screen: top, right, left, bottom leaves open in turn
+  await wait(1700);
+  hero.classList.remove('pre'); hero.classList.add('stag');   // the words start to rise as the last leaf opens
+  await wait(560);
   burstPetals();
   await finishOpen(false);
 }
@@ -716,9 +718,9 @@ async function finishOpen(fromVideo){
   if (fromVideo){ hero.classList.remove('pre'); burstPetals(); }
   env.classList.add('fade');                  // cross-fade overlay out
   hero.classList.remove('stag');
-  await wait(900);
+  await wait(fromVideo ? 900 : 350);
   env.hidden = true; env.inert = true;
-  env.classList.remove('opening','pressed','seal-gone','shrink','open','lit','zoom','fade','video-on');
+  env.classList.remove('opening','pressed','seal-gone','open','lit','fade','video-on');
   const v = $('#envVideo'); v.hidden = true; v.removeAttribute('src');
   lock(false);
   hero.classList.add('ready');

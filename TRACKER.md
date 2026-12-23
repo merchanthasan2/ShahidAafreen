@@ -61,3 +61,6 @@ Defect list: `docs/Defect-Tracker-Shahid-Aafreen.xlsx` (50 items: D = Canva desi
 - A-12 Every animation plays again each time the guest scrolls back to a section (Haldi throw, Sangeet glitter, fade-ins); petals, lights and countdown run whenever on screen.
 - Fonts: free Canva fonts used exactly (incl. Cardo and Now); paid-font words are exact pictures made in the owner's Canva.
 - First page: bigger, easier-to-read text; sharper, larger SA logo with a soft glow; white glow removed from names/date to match Canva; exact Canva colours (#95552D names, #95562D date, #C59439 Bismillah/Qur'an/Nikah names).
+- Envelope: full screen from the start; four leaves open one by one straight onto the first page (no shrink/zoom).
+- Sangeet: party spotlights + falling sequins (replaces glitter). Reception: warm floating lights + sparks + golden sheen (replaces twinkle). Nikah petals: 18 (was 12).
+- Scratch cards: tapping a revealed card now always scrolls to that function (jumps if a phone ignores smooth scrolling).

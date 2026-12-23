@@ -195,36 +195,59 @@ function whileVisible(id, make){
   window.addEventListener('resize', () => { if (o) o.fit(); });
 }
 
-/* ---------- Sangeet: a burst of gold glitter (A-05) ---------- */
-const GOLD = ['#FFF4C2','#F7D774','#E8B84A','#FFFFFF','#D9A433'];
-function glitter(card){
-  const o = overlay(card); if (!o) return;
-  const {x, w, h} = o;
-  const stars = Array.from({length:110}, () => ({x:rnd(0, w), y:rnd(0, h * .85), r:rnd(1.5, 4.2),
-    c:GOLD[(Math.random() * GOLD.length) | 0], t0:rnd(0, 1.4), life:rnd(.9, 1.6), vy:rnd(6, 26)}));
-  const flecks = Array.from({length:70}, () => ({x:rnd(0, w), y:rnd(-h * .2, h * .3), r:rnd(.7, 1.8),
-    c:GOLD[(Math.random() * GOLD.length) | 0], vy:rnd(40, 110), vx:rnd(-12, 12), t0:rnd(0, .8), life:rnd(1.6, 2.6)}));
-  let t = 0, prev = 0;
-  function star(s, k){
-    const a = Math.sin(Math.PI * k), r = s.r * (0.6 + a);
-    x.globalAlpha = a; x.fillStyle = s.c;
-    x.beginPath();                               // a four-point sparkle
-    x.moveTo(s.x, s.y - r * 2.4); x.quadraticCurveTo(s.x, s.y, s.x + r * 2.4, s.y);
-    x.quadraticCurveTo(s.x, s.y, s.x, s.y + r * 2.4); x.quadraticCurveTo(s.x, s.y, s.x - r * 2.4, s.y);
-    x.quadraticCurveTo(s.x, s.y, s.x, s.y - r * 2.4); x.fill();
-    x.globalAlpha = a * .5; x.beginPath(); x.arc(s.x, s.y, r * .9, 0, 6.2832); x.fill();
+/* ---------- Sangeet "Bling Soirée": party spotlights and a sequin shower (A-05) ---------- */
+/* Two warm stage spotlights sweep slowly across the picture from the top corners, while
+   metallic sequins drift down, flashing as they turn to catch the light. Runs while on screen. */
+const SEQUIN = [['#FFF1C9','#C9932E'],['#FFE3D6','#C97A6A'],['#FFFFFF','#B9A27A'],['#FBE7A9','#B8862B']];
+function bling(o){
+  let t = 0;
+  const mk = top => { const [hi, lo] = SEQUIN[(Math.random() * SEQUIN.length) | 0];
+    return {x:rnd(0, o.w), y:top ? rnd(-o.h * .2, o.h) : rnd(-30, -8), r:rnd(2.2, 4.6), vy:rnd(22, 46), vx:rnd(-8, 8),
+            sway:rnd(6, 16), ph:rnd(0, 6.3), sp:rnd(.6, 1.2), turn:rnd(0, 6.3), vt:rnd(2.5, 5.5), hi, lo}; };
+  const qs = Array.from({length: 46}, () => mk(true));
+  const glints = Array.from({length: 7}, () => ({px:rnd(.08, .92), py:rnd(.05, .6), t0:rnd(0, 4), per:rnd(3.5, 6)}));
+  function beam(ox, ang, col){
+    const x = o.x, len = Math.hypot(o.w, o.h) * 1.1, half = .16;
+    const g = x.createRadialGradient(ox, -10, 0, ox, -10, len);
+    g.addColorStop(0, col + '.3)'); g.addColorStop(.45, col + '.09)'); g.addColorStop(1, col + '0)');
+    x.fillStyle = g; x.beginPath(); x.moveTo(ox, -10);
+    x.lineTo(ox + Math.sin(ang - half) * len, -10 + Math.cos(ang - half) * len);
+    x.lineTo(ox + Math.sin(ang + half) * len, -10 + Math.cos(ang + half) * len); x.closePath(); x.fill();
   }
-  function frame(now){
-    const dt = Math.min(.05, (now - (prev || now)) / 1000); prev = now; t += dt;
-    x.clearRect(0, 0, w, h);
-    let alive = false;
-    for (const s of stars){ const k = (t - s.t0) / s.life; if (k < 0){ alive = true; continue; } if (k >= 1) continue; alive = true; s.y += s.vy * dt; star(s, k); }
-    for (const f of flecks){ const k = (t - f.t0) / f.life; if (k < 0){ alive = true; continue; } if (k >= 1) continue; alive = true;
-      f.x += f.vx * dt; f.y += f.vy * dt; x.globalAlpha = Math.sin(Math.PI * k); x.fillStyle = f.c; x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.2832); x.fill(); }
+  return dt => {
+    t += dt; const x = o.x; x.clearRect(0, 0, o.w, o.h);
+    x.globalCompositeOperation = 'lighter';
+    // spotlights sway from each top corner, out of step with each other
+    beam(o.w * .08, -.55 + Math.sin(t * .55) * .45, 'rgba(255,226,160,');
+    beam(o.w * .92,  .55 + Math.sin(t * .55 + 2.2) * .45, 'rgba(255,205,190,');
+    // star glints that flash now and then on the picture
+    for (const gl of glints){
+      const k = ((t - gl.t0) % gl.per) / gl.per; if (t < gl.t0 || k > .16) continue;
+      const a = Math.sin(Math.PI * k / .16), cx = gl.px * o.w, cy = gl.py * o.h, r = 10 + a * 14;
+      x.globalAlpha = a; x.strokeStyle = '#FFF6DA'; x.lineWidth = 1.4;
+      x.beginPath(); x.moveTo(cx - r, cy); x.lineTo(cx + r, cy); x.moveTo(cx, cy - r); x.lineTo(cx, cy + r); x.stroke();
+      const rg = x.createRadialGradient(cx, cy, 0, cx, cy, r * .5); rg.addColorStop(0, 'rgba(255,250,230,.95)'); rg.addColorStop(1, 'rgba(255,240,200,0)');
+      x.fillStyle = rg; x.beginPath(); x.arc(cx, cy, r * .5, 0, 6.2832); x.fill();
+    }
+    x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+    // falling sequins: a disc that turns, so it narrows and flashes bright as it faces the light
+    for (const q of qs){
+      q.y += q.vy * dt; q.ph += q.sp * dt; q.turn += q.vt * dt;
+      if (q.y > o.h + 10) Object.assign(q, mk(false));
+      const face = Math.cos(q.turn), flash = Math.pow(Math.max(0, face), 6);
+      x.save(); x.translate(q.x + Math.sin(q.ph) * q.sway, q.y); x.rotate(q.ph * .7);
+      x.scale(1, Math.max(.18, Math.abs(face)));
+      x.globalAlpha = .92; x.fillStyle = face > 0 ? q.hi : q.lo;
+      x.beginPath(); x.arc(0, 0, q.r, 0, 6.2832); x.fill();
+      x.restore();
+      if (flash > .3){ x.globalCompositeOperation = 'lighter'; x.globalAlpha = flash * .9;
+        const px = q.x + Math.sin(q.ph) * q.sway, rg = x.createRadialGradient(px, q.y, 0, px, q.y, q.r * 3.2);
+        rg.addColorStop(0, 'rgba(255,250,230,.9)'); rg.addColorStop(1, 'rgba(255,240,200,0)');
+        x.fillStyle = rg; x.beginPath(); x.arc(px, q.y, q.r * 3.2, 0, 6.2832); x.fill();
+        x.globalCompositeOperation = 'source-over'; }
+    }
     x.globalAlpha = 1;
-    if (alive) requestAnimationFrame(frame); else o.c.remove();
-  }
-  requestAnimationFrame(frame);
+  };
 }
 
 /* ---------- Nikah: a few slow rose petals over the picture (A-06; the glow is in motion.css) ---------- */
@@ -233,7 +256,7 @@ function nikahPetals(o){
   const mk = top => { const [a, b] = ROSE[(Math.random() * ROSE.length) | 0];
     return {x:rnd(0, o.w), y:top ? rnd(-o.h, o.h * .6) : -16, s:rnd(8, 13), vy:rnd(16, 26), sway:rnd(10, 22), ph:rnd(0, 6.3),
             sp:rnd(.4, .8), rot:rnd(0, 6.3), vr:rnd(-.5, .5), flip:rnd(0, 6.3), vf:rnd(.8, 1.6), a, b, op:rnd(.7, .95)}; };
-  const ps = Array.from({length:12}, () => mk(true));
+  const ps = Array.from({length:18}, () => mk(true));
   return dt => {
     const x = o.x; x.clearRect(0, 0, o.w, o.h);
     for (const p of ps){
@@ -249,24 +272,42 @@ function nikahPetals(o){
   };
 }
 
-/* ---------- Reception: the picture's fairy lights twinkle (A-07) ---------- */
-// Positions of the light points in reception.jpg, in % of its width and height.
-const LIGHTS = [[21.7,9.7],[47.5,3.7],[13.8,13.5],[43.1,1.5],[22.5,3.9],[30.8,40.3],[48.7,1.9],[34.4,4.4],[96.3,18.2],[98.7,3.1],[24.9,52.2],[63.4,8.9],[26.5,6.4],[24.1,8.6],[3.4,45.0],[48.7,23.1],[95.5,3.7],[85.2,5.1],[18.1,4.6],[12.2,29.8],[20.9,31.6],[66.9,5.5],[29.2,37.2],[47.1,17.3],[54.6,25.1],[2.6,33.9],[6.2,17.1],[13.4,31.8],[66.5,45.0],[1.5,4.8],[96.3,45.7],[14.2,43.2],[69.3,3.9],[34.4,37.9],[47.1,56.6],[65.7,41.2],[80.8,44.8],[90.7,31.8],[20.9,46.1],[17.3,56.4],[46.7,41.2],[10.2,11.1],[41.1,31.6],[43.9,51.7],[39.9,54.6],[79.2,61.5],[62.2,1.9],[36.0,42.3],[93.9,54.2],[39.6,36.5],[78.8,38.8],[71.3,41.9],[88.0,31.2],[2.2,13.3],[7.0,31.6],[63.8,44.3],[55.0,56.0],[43.1,36.8],[78.8,51.9],[24.9,60.9],[74.1,34.1],[81.2,49.3],[28.4,31.4],[51.1,18.2],[70.9,55.1],[43.1,34.1],[34.0,44.1],[16.5,47.5],[9.4,41.4],[50.7,29.4]];
-function twinkle(o){
-  const ls = LIGHTS.map(([px, py]) => ({px, py, ph:rnd(0, 6.3), sp:rnd(1.2, 2.8), r:rnd(4, 8)}));
+/* ---------- Reception: warm floating lights rising into the evening sky (A-07) ---------- */
+/* Soft out-of-focus golden orbs (like lanterns far away) float slowly up and fade, with a few
+   tiny bright sparks drifting among them, and a slow golden light sweep across the picture. */
+function lanterns(o){
+  let t = 0;
+  const mk = start => ({x:rnd(0, o.w), y:start ? rnd(o.h * .1, o.h * 1.05) : o.h + rnd(10, 40), r:rnd(6, 20), vy:rnd(10, 22),
+    sway:rnd(5, 14), ph:rnd(0, 6.3), sp:rnd(.3, .7), pulse:rnd(0, 6.3), c:Math.random() < .3 ? [255,200,150] : [255,214,130]});
+  const orbs = Array.from({length: 24}, () => mk(true));
+  const sparkMk = start => ({x:rnd(0, o.w), y:start ? rnd(0, o.h) : o.h + 6, vy:rnd(18, 40), vx:rnd(-6, 6), life:rnd(2.5, 4.5), age:start ? rnd(0, 3) : 0});
+  const sparks = Array.from({length: 30}, () => sparkMk(true));
   return dt => {
-    const x = o.x; x.clearRect(0, 0, o.w, o.h);
+    t += dt; const x = o.x; x.clearRect(0, 0, o.w, o.h);
     x.globalCompositeOperation = 'lighter';
-    for (const l of ls){
-      l.ph += l.sp * dt;
-      const k = Math.pow(Math.max(0, Math.sin(l.ph)), 3);   // mostly dim, with soft bright moments
-      if (k < .02) continue;
-      const cx = l.px / 100 * o.w, cy = l.py / 100 * o.h, r = l.r * (.6 + k);
-      const g = x.createRadialGradient(cx, cy, 0, cx, cy, r * 2.2);
-      g.addColorStop(0, 'rgba(255,250,225,' + (.95 * k) + ')'); g.addColorStop(.35, 'rgba(255,220,140,' + (.45 * k) + ')'); g.addColorStop(1, 'rgba(255,210,120,0)');
-      x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r * 2.2, 0, 6.2832); x.fill();
+    // a slow diagonal sheen every 7 seconds
+    const k = (t % 7) / 7;
+    if (k < .35){ const p = k / .35, cx = -o.w * .4 + p * o.w * 1.8;
+      const g = x.createLinearGradient(cx - o.w * .25, 0, cx + o.w * .25, o.h * .3);
+      const a = Math.sin(Math.PI * p) * .22;
+      g.addColorStop(0, 'rgba(255,225,160,0)'); g.addColorStop(.5, 'rgba(255,230,170,' + a + ')'); g.addColorStop(1, 'rgba(255,225,160,0)');
+      x.fillStyle = g; x.fillRect(0, 0, o.w, o.h); }
+    for (const b of orbs){
+      b.y -= b.vy * dt; b.ph += b.sp * dt; b.pulse += dt * 1.3;
+      if (b.y < -b.r * 2) Object.assign(b, mk(false));
+      const fade = Math.min(1, (o.h + 20 - b.y) / 60) * Math.min(1, (b.y + b.r) / (o.h * .25));
+      const a = (.55 + .2 * Math.sin(b.pulse)) * Math.max(0, fade), px = b.x + Math.sin(b.ph) * b.sway, [r, g2, bl] = b.c;
+      const rg = x.createRadialGradient(px, b.y, 0, px, b.y, b.r);
+      rg.addColorStop(0, `rgba(${r},${g2},${bl},${a})`); rg.addColorStop(.6, `rgba(${r},${g2},${bl},${a * .55})`); rg.addColorStop(1, `rgba(${r},${g2},${bl},0)`);
+      x.fillStyle = rg; x.beginPath(); x.arc(px, b.y, b.r, 0, 6.2832); x.fill();
     }
-    x.globalCompositeOperation = 'source-over';
+    for (const s of sparks){
+      s.age += dt; s.y -= s.vy * dt; s.x += s.vx * dt;
+      if (s.age > s.life || s.y < -6) Object.assign(s, sparkMk(false));
+      const a = Math.sin(Math.PI * s.age / s.life) * (.6 + .4 * Math.sin(s.age * 9));
+      x.globalAlpha = Math.max(0, a); x.fillStyle = '#FFF3CC'; x.beginPath(); x.arc(s.x, s.y, 1.3, 0, 6.2832); x.fill();
+    }
+    x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
   };
 }
 
@@ -297,9 +338,9 @@ function scrollNudge(){
 
 function start(){
   once('haldi', splash, .3);
-  once('sangeet', glitter);
+  whileVisible('sangeet', bling);
   whileVisible('nikah', nikahPetals);
-  whileVisible('reception', twinkle);
+  whileVisible('reception', lanterns);
   scrollNudge();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
