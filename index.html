@@ -317,13 +317,17 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
     <div class="chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></div>
   </header>
 
-  <section class="section" id="cards" aria-labelledby="scratchLabel">
+  <!-- the scratch cards and the countdown share one page card (owner, 24 Dec) -->
+  <section class="page-card" id="intro">
+  <div class="section" id="cards" role="group" aria-labelledby="scratchLabel">
     <p class="caps scratch-label" id="scratchLabel">Scratch the foil to reveal</p>
     <div class="cards" id="cardGrid"></div>
     <button type="button" class="btn-pill" id="revealAll">Reveal all four</button>
-  </section>
+  </div>
 
-  <section class="panel fade-in" id="countdown" aria-label="Countdown">
+  <div class="divider intro-rule" aria-hidden="true"><i></i></div>
+
+  <div class="fade-in" id="countdown" role="group" aria-label="Countdown">
     <h2 class="script count-title"><span class="cap">C</span>ounting Down</h2>
     <p class="count-sub">To Our Forever</p>
     <div class="clock" role="timer" aria-label="Time until the wedding">
@@ -334,6 +338,7 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
     </div>
     <div class="divider"><i></i></div>
     <p class="deco gold">Until Shahid &amp; Aafreen Say Qubool Hai</p>
+  </div>
   </section>
 
   <section aria-labelledby="celebH">

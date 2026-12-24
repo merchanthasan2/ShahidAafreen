@@ -108,3 +108,7 @@ Defect list: `docs/Defect-Tracker-Shahid-Aafreen.xlsx` (50 items: D = Canva desi
 - Plain link now shows the RSVP form too: the guest types their number, it's looked up in a new number index (phones/{hash} → code), and they see only their own functions.
 - Admin writes/removes the index with each guest; guests saved before today are indexed automatically the next time a family member opens /admin.
 - The couple's RSVP wording now stays above the form on personal links too. Rules: new phones/{hash} block — must be published again.
+
+## 24 Dec 2026 — Scratch cards + countdown as one page card (architect-confirmed)
+- #cards and #countdown wrapped in #intro: same card look as the functions, at least one screen tall (not on screens under 700px tall), divider between, "Until… Qubool Hai" balanced on two lines.
+- Snap points: hero, #intro (16px margin showing), each function, RSVP. Computer: a wheel/trackpad swipe now stops at the next section and eases in; the rest of the swipe is held back. Settle never pulls the page backwards.

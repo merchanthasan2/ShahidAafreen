@@ -220,3 +220,14 @@
 #nikah .title .q{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600;font-size:.9em;margin-right:-.04em}
 /* "QUBOOL" in the countdown: switch off the decorative OO joined letter so it reads plainly */
 #countdown .deco{font-kerning:none;font-variant-ligatures:none;font-feature-settings:"kern" 0,"liga" 0,"dlig" 0,"clig" 0,"calt" 0}
+
+/* ---- One page card for the scratch cards + countdown (owner, 24 Dec): same card look as the functions,
+   at least one screen tall, contents centred, and it settles at the top of the screen when scrolled ---- */
+#intro{background:var(--white);border-radius:18px;margin:16px;box-shadow:0 2px 16px rgba(120,90,30,.1);
+  min-height:calc(100vh - 32px);min-height:calc(100svh - 32px);box-sizing:border-box;padding:30px 10px 34px;
+  display:flex;flex-direction:column;justify-content:center;gap:0}
+#intro #cards{padding:0 2px}
+#intro #countdown{margin:0;padding:6px 8px 0;background:none;box-shadow:none;border-radius:0;text-align:center}
+#intro .intro-rule{width:200px;max-width:60%;margin:30px auto 26px}
+#countdown .deco{text-wrap:balance;max-width:300px;margin-left:auto;margin-right:auto}
+@media (max-height:700px){#intro{min-height:0;padding:24px 10px 28px}}

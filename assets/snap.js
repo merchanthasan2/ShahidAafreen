@@ -9,10 +9,12 @@
   const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hero = document.querySelector('.hero');
   if (!hero) return;
-  const firstSection = () => document.getElementById('cards');
+  const firstSection = () => document.getElementById('intro') || document.getElementById('cards');
   const absTop = el => { let t = 0; for (let n = el; n; n = n.offsetParent) t += n.offsetTop; return t; };
-  const points = () => [hero, ...document.querySelectorAll('#cards, #countdown, .event, #rsvp')]
-    .map(absTop).sort((a, b) => a - b);
+  // the intro card sits with its 16px margin showing above it; the functions start at their card edge
+  const topOf = el => el.id === 'intro' ? Math.max(0, absTop(el) - 16) : absTop(el);
+  const points = () => [hero, ...document.querySelectorAll('#intro, .event, #rsvp')]
+    .map(topOf).sort((a, b) => a - b);
 
   let auto = false, autoT = 0;                    // true while we are scrolling the page ourselves
   function glide(y){
@@ -23,7 +25,7 @@
   }
 
   // the hint and the arrow are buttons to the functions
-  const go = () => { const s = firstSection(); if (s) glide(absTop(s)); };
+  const go = () => { const s = firstSection(); if (s) glide(topOf(s)); };
   hero.querySelectorAll('.scroll-hint, .chev').forEach(el => {
     el.style.pointerEvents = 'auto'; el.style.cursor = 'pointer';
     el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0');
@@ -35,15 +37,32 @@
   let lastY = window.scrollY, dir = 0, touching = false, idleT = 0;
   // After a flick, the page keeps gliding by itself. If that glide reaches the start of the next
   // section, stop right there, so each section (the cards, the countdown, every function) starts at the top.
-  let catchAt = null, catchDir = 0;
-  addEventListener('touchstart', () => { touching = true; catchAt = null; cancelEase(); }, {passive:true});
+  let catchAt = null, catchDir = 0, byWheel = false;
+  // On a computer the same happens with the mouse wheel or trackpad: a scroll that reaches the next
+  // section stops there, and the rest of that swipe is held back so it doesn't run on past it.
+  let lastWheel = 0, wheelLock = false, wheelIdle = 0;
+  const envOpen = () => { const env = document.getElementById('envelope'); return env && !env.hidden; };
+  function unlockLater(){ clearTimeout(wheelIdle); wheelIdle = setTimeout(function u(){ if (easeRaf){ wheelIdle = setTimeout(u, 60); return; } wheelLock = false; }, 260); }
+  addEventListener('wheel', e => {
+    if (envOpen() || e.ctrlKey) return;
+    if (e.target && e.target.closest && e.target.closest('textarea, dialog')) return;
+    const now = performance.now();
+    if (wheelLock){ e.preventDefault(); unlockLater(); lastWheel = now; return; }
+    if (now - lastWheel > 260 && !auto && e.deltaY){            // the start of a new wheel or trackpad swipe
+      const y = window.scrollY, ps = points(), d = Math.sign(e.deltaY);
+      const p = d > 0 ? ps.find(q => q > y + 2) : [...ps].reverse().find(q => q < y - 2);
+      catchAt = p === undefined ? null : p; catchDir = d; byWheel = true;
+    }
+    lastWheel = now;
+  }, {passive:false});
+  addEventListener('touchstart', () => { touching = true; catchAt = null; byWheel = false; cancelEase(); }, {passive:true});
   addEventListener('touchend', e => {
     touching = false;
     if (e.target && e.target.closest && e.target.closest('#cardGrid canvas')){ catchAt = null; schedule(); return; }   // scratching, not flicking
     const y = window.scrollY, ps = points();
     catchAt = dir > 0 ? ps.find(p => p > y + 2) : dir < 0 ? [...ps].reverse().find(p => p < y - 2) : null;
     if (catchAt === undefined) catchAt = null;
-    catchDir = dir;
+    catchDir = dir; byWheel = false;
     schedule();
   }, {passive:true});
   addEventListener('scroll', () => {
@@ -66,7 +85,8 @@
   function stopAt(p){
     catchAt = null;
     const root = document.documentElement, prev = root.style.overflow, from = window.scrollY;
-    root.style.overflow = 'hidden';                 // ends the phone's own glide (needed on iPhone)
+    if (byWheel){ wheelLock = true; unlockLater(); }  // computer: hold back the rest of this swipe
+    else root.style.overflow = 'hidden';            // phone: ends the phone's own glide (needed on iPhone)
     window.scrollTo({top: from, behavior: 'instant'});
     auto = true; clearTimeout(autoT);
     if (reduced){                                   // less motion: just stop at the section
@@ -93,12 +113,13 @@
     const y = window.scrollY, vh = window.innerHeight, heroH = hero.offsetHeight;
     // on the opening page: one swipe moves a whole page
     if (y > 2 && y < heroH - 2){
-      glide(dir >= 0 ? absTop(firstSection()) : 0); return;
+      glide(dir >= 0 ? topOf(firstSection()) : 0); return;
     }
     // elsewhere: settle onto a section start that is close to the top of the screen
     const near = points().filter(p => Math.abs(p - y) < vh * .22 && Math.abs(p - y) > 2);
     if (!near.length) return;
-    const p = dir >= 0 ? near.find(q => q >= y) ?? near[near.length - 1] : [...near].reverse().find(q => q <= y) ?? near[0];
-    glide(p);
+    // only ever move on in the direction the guest was going, never pull them back (so they can read freely)
+    const p = dir >= 0 ? near.find(q => q >= y) : [...near].reverse().find(q => q <= y);
+    if (p !== undefined) glide(p);
   }
 })();
