@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#E9DAC1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Arimo:wght@400;700&family=Ballet&family=Cinzel+Decorative:wght@400;700&family=Cardo:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,500&family=Bodoni+Moda:wght@500&family=Imperial+Script&family=Luxurious+Script&family=Montserrat:wght@400;500;600;700&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Arimo:wght@400;700&family=Ballet&family=Cinzel+Decorative:wght@400;700&family=Cardo:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,500&family=Bodoni+Moda:wght@500&family=Great+Vibes&family=Imperial+Script&family=Luxurious+Script&family=Montserrat:wght@400;500;600;700&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:'Now';src:url(assets/fonts/now-regular.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Now';src:url(assets/fonts/now-medium.woff2) format('woff2');font-weight:500;font-display:swap}
@@ -286,7 +286,7 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
       <div class="env-flap l"><i data-bg="envelope"></i></div>
       <div class="env-flap r"><i data-bg="envelope"></i></div>
       <div class="env-flap t"><i data-bg="envelope"></i></div>
-      <p class="env-bism" lang="en">Bismillahir<br>Rahmanir Raheem</p>
+      <p class="env-bism" lang="en"><span class="eb-orn" aria-hidden="true"><i></i><b></b><i></i></span><span class="eb-l">Bismillahir</span><span class="eb-l">Rahmanir Raheem</span></p>
       <img class="env-mono" data-asset="monogram" width="96" height="96" alt="" decoding="async">
       <div class="env-seal" aria-hidden="true">
         <svg class="seal-ring" viewBox="0 0 236 236"><defs><path id="arcTop" d="M24,118 A94,94 0 0 1 212,118"/><path id="arcBot" d="M13.5,118 A104.5,104.5 0 0 0 222.5,118"/></defs>
@@ -311,7 +311,7 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
     <div class="hero-text">
       <div class="frame-wrap"><span class="frame-glow" aria-hidden="true"></span><img class="frame" data-asset="monogramFrame" width="604" height="780" alt="SA monogram"></div>
       <p class="caps">Together with their families</p>
-      <h1>Shahid <img class="amp" src="assets/type/hero-amp.png" width="166" height="130" alt="&amp;"> Aafreen</h1>
+      <h1><span class="cap">S</span>hahid <img class="amp" src="assets/type/hero-amp.png" width="166" height="130" alt="&amp;"> <span class="cap">A</span>afreen</h1>
       <p class="married">are getting married</p>
       <p class="caps date">24<sup>TH</sup> January 2027</p>
     </div>
@@ -464,10 +464,10 @@ function eventHTML(e){
       <p class="quote">“And among His signs is that He created for you spouses from among yourselves that you may find tranquility in them; and He placed between you affection and mercy.”</p>
       <p class="caps ref">Qur’an 30:21</p>
       <p class="caps grey">Together with their families</p>
-      <p class="script name-s">Shahid</p>
+      <p class="script name-s"><span class="cap">S</span>hahid</p>
       <p class="caps parents">Son of Shamsha Jeena &amp; Mehboob Jeena</p>
       <p class="name-s amp"><img class="type-img" src="assets/type/nikah-amp.png" width="73" height="111" alt="&amp;"></p>
-      <p class="script name-s">Aafreen</p>
+      <p class="script name-s"><span class="cap">A</span>afreen</p>
       <p class="caps parents">Daughter of Salima Merchant &amp; Amin Merchant</p>
       <p class="caps grey thin" style="margin-top:12px">Request the honour of your presence as they embark on their sacred journey of marriage.</p>
     </div>` : `<p class="caps intro">${esc(e.intro)}</p>`;
@@ -802,18 +802,21 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 <script src="assets/snap.js"></script>
 <script src="assets/rsvp.js"></script>
 <script>
-/* Keep the couple's names (62% of the picture's width) and the date (70%) inside the arch on every phone,
+/* Keep the couple's names (70% of the picture's width) and the date (70%) inside the arch on every phone,
    including phones set to larger text: if a line is wider than that, shrink it to fit. */
 (function(){
-  const items = [[document.querySelector('.hero h1'), .62], [document.querySelector('.hero .date'), .70]].filter(x => x[0]);
+  const items = [[document.querySelector('.hero h1'), .70], [document.querySelector('.hero .date'), .70]].filter(x => x[0]);
   if (!items.length) return;
   function fit(){
     items.forEach(([h, share]) => {
       h.style.fontSize = '';
       const hero = h.closest('.hero') || document.body, max = hero.clientWidth * share;
       const r = document.createRange(); r.selectNodeContents(h);
-      const w = r.getBoundingClientRect().width;
-      if (w > max){ const fs = parseFloat(getComputedStyle(h).fontSize); h.style.fontSize = (fs * max / w).toFixed(1) + 'px'; }
+      // a few passes: the picture ampersand does not shrink with the text, so one pass can fall short
+      for (let i = 0; i < 4; i++){
+        const w = r.getBoundingClientRect().width; if (w <= max + .5) break;
+        const fs = parseFloat(getComputedStyle(h).fontSize); h.style.fontSize = (fs * max / w).toFixed(1) + 'px';
+      }
     });
   }
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fit);

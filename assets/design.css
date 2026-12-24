@@ -234,12 +234,44 @@
 /* the full Bismillah (with اللَّهِ) stays on one line on narrow phones, so it still writes in as one stroke */
 #nikah .arabic{white-space:nowrap;font-size:min(32px, calc((100vw - 70px) / 10))}
 
-/* Bismillah on the envelope, before everything starts (owner, 25 Dec; architect's values): two lines of the
-   names' copperplate script inside the top flap, above the SA monogram, pressed into the paper. */
+/* Bismillah on the envelope (owner, 25 Dec; redesigned by the design architect, 25 Dec):
+   an engraved lockup in the top flap: a fine gold ornament, then two lines of copperplate (Pinyon Script,
+   the function-title font) in dark-edged gold foil, pressed into the paper. It draws in first, a single
+   foil gleam passes once, then the wand writes "Tap to open". It fades out on tap with the monogram. */
 .env-art{container-type:inline-size}
-.env-bism{position:absolute;left:50%;top:8.5%;transform:translateX(-50%);width:70%;text-align:center;white-space:nowrap;margin:0;z-index:4;
-  font-family:'Imperial Script',cursive;font-size:min(8.4cqw,40px);line-height:1.12;
-  color:#5E3A0E;-webkit-text-stroke:.4px #5E3A0E;text-shadow:0 1px 0 rgba(255,250,235,.7);
-  transition:opacity .4s ease;pointer-events:none;animation:envBismIn 1s cubic-bezier(.22,.61,.36,1) .3s backwards}
-@keyframes envBismIn{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
-@media (prefers-reduced-motion:reduce){.env-bism{animation:none}}
+.env-bism{position:absolute;left:50%;top:6%;transform:translateX(-50%);margin:0;z-index:4;
+  display:flex;flex-direction:column;align-items:center;text-align:center;white-space:nowrap;pointer-events:none;
+  transition:opacity .4s ease;font-family:'Pinyon Script',cursive;font-size:min(8.2cqw,40px);line-height:1.1;
+  /* a framed cartouche, like a printed label on the envelope: soft cream fill hides the leaf engraving behind,
+     a fine gold rule with an inner keyline, and the ornament sitting on its top edge */
+  padding:.42em .7em .34em;border:1px solid rgba(164,118,36,.62);border-radius:18px;
+  background:rgba(247,240,224,.9);box-shadow:inset 0 0 0 3px rgba(247,240,224,.9),inset 0 0 0 3.8px rgba(164,118,36,.32),0 2px 10px rgba(110,80,30,.10);
+  animation:ebBox .9s cubic-bezier(.22,.61,.36,1) .05s backwards}
+@keyframes ebBox{from{opacity:0;transform:translate(-50%,4px) scale(.97)}to{opacity:1;transform:translate(-50%,0)}}
+.env-bism .eb-orn{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);display:flex;align-items:center;gap:7px;
+  padding:0 8px;background:linear-gradient(90deg,rgba(247,240,224,0),#F3EAD6 22%,#F3EAD6 78%,rgba(247,240,224,0));margin:0;animation:ebOrn .8s cubic-bezier(.22,.61,.36,1) .25s backwards}
+.env-bism .eb-orn i{display:block;width:min(7cqw,34px);height:1px}
+.env-bism .eb-orn i:first-child{background:linear-gradient(90deg,rgba(164,118,36,0),#A47624)}
+.env-bism .eb-orn i:last-child{background:linear-gradient(90deg,#A47624,rgba(164,118,36,0))}
+.env-bism .eb-orn b{display:block;width:7px;height:7px;transform:rotate(45deg);background:#A47624;box-shadow:0 0 0 2px #F3EAD6,0 0 0 2.8px rgba(164,118,36,.6)}
+.env-bism .eb-l{display:block;padding:0 .12em;
+  background:linear-gradient(100deg,rgba(255,240,200,0) 40%,rgba(255,240,200,.55) 50%,rgba(255,240,200,0) 60%) 160% 0/300% 100% no-repeat,
+             linear-gradient(100deg,#5E3A0E 0%,#7F5A1A 28%,#A47624 46%,#B8893A 50%,#A47624 54%,#7F5A1A 72%,#5E3A0E 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1px 0 rgba(255,251,240,.9)) drop-shadow(0 -.5px 0 rgba(70,40,10,.22));
+  animation:ebIn 1s cubic-bezier(.22,.61,.36,1) backwards,ebGleam 1.3s ease-in-out 1.6s 1 both}
+.env-bism .eb-l:nth-child(2){animation-delay:.3s,1.6s}
+.env-bism .eb-l:nth-child(3){animation-delay:.5s,1.75s}
+@keyframes ebOrn{from{opacity:0;transform:translate(-50%,-50%) scaleX(.2)}to{opacity:1;transform:translate(-50%,-50%)}}
+@keyframes ebIn{from{opacity:0;transform:translateY(5px);letter-spacing:.05em}to{opacity:1;transform:none;letter-spacing:0}}
+@keyframes ebGleam{from{background-position:160% 0,0 0}to{background-position:-60% 0,0 0}}
+/* the small SA monogram scales with the envelope, so the lockup always clears it on small phones */
+.env-mono{width:min(18cqw,96px);height:min(18cqw,96px);margin:calc(min(18cqw,96px) / -2) 0 0 calc(min(18cqw,96px) / -2);top:28%}
+@media (prefers-reduced-motion:reduce){.env-bism,.env-bism .eb-orn,.env-bism .eb-l{animation:none}}
+
+/* Bride & groom names (25 Dec, legibility): Imperial Script keeps its letters, but its swash capitals
+   S and A read as other letters, so those two capitals come from Great Vibes (a clear copperplate S and A).
+   Deeper brown (5.6-6.3:1 on the sky behind the names) and a slightly larger size; the fit script allows 70%. */
+.hero h1{font-size:clamp(36px,10.4vw,42px);color:#4A2612;-webkit-text-stroke:1px #4A2612;line-height:1.08}
+.hero h1 .cap,.name-s .cap{font-family:'Great Vibes',cursive;font-size:1.08em;line-height:1;-webkit-text-stroke:inherit}
+.hero h1 .amp{filter:brightness(.6) saturate(1.1)}
