@@ -1,4 +1,6 @@
-/* Guest RSVP on the invite (personal links only, ?i=CODE).
+/* Guest RSVP on the invite. Always shown (owner, 24 Dec):
+   - personal link (?i=CODE): the number must match that invitation;
+   - plain link: the number is looked up in the family's guest list to find the guest's invitation.
    Step 1: the guest types their mobile number. It is hashed on the phone and must match the number the
            family entered (the hash is looked up, the number itself is never stored on or sent to this page).
    Step 2: Yes / No and how many people for each invited function, up to the guest's maximum.
@@ -76,7 +78,7 @@ const closed = () => Date.now() >= CLOSES;
 
 function render(){
   if (!box) return;
-  const greet = '<p class="rs-greet">Dear ' + esc(guest.name || 'friend') + '</p>';
+  const greet = guest ? '<p class="rs-greet">Dear ' + esc(guest.name || 'friend') + '</p>' : '';
   if (closed() && state.step === 2){
     box.innerHTML = greet + '<p class="rs-help">RSVPs are now closed. Changes? Call <a href="' + TEL + '">' + PHONE + '</a>.</p>';
     return;
@@ -87,7 +89,7 @@ function render(){
       <form class="rs-form" novalidate>
         <label class="rs-label" for="rsPhone">Your mobile number</label>
         <div class="rs-phone ${state.err ? 'err' : ''}"><span>+91</span><input id="rsPhone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="18" placeholder="10-digit number" value="${esc(state.typed || '')}" ${wait ? 'disabled' : ''}></div>
-        <p class="rs-help">Use the number this invitation was sent to.</p>
+        <p class="rs-help">${guest ? 'Use the number this invitation was sent to.' : 'Type the mobile number your invitation was sent to.'}</p>
         ${state.err ? '<p class="rs-err" role="alert">' + state.err + '</p>' : ''}
         <button class="rs-btn" type="submit" ${wait ? 'disabled' : ''}>${state.busy ? 'Checking…' : 'Continue'}</button>
         <p class="rs-foot">Please reply by 1st January 2027</p>
@@ -154,16 +156,28 @@ async function checkNumber(raw){
   state.busy = true; state.err = ''; render();
   try {
     const hash = await sha256((window.SA_SALT || 'SA27:') + d);
-    const id = guest.code + '_' + hash;
-    const key = await getDoc('keys/' + id);
+    let found = guest;
+    if (!found){                                   // plain link: find the invitation from the number
+      const ph = await getDoc('phones/' + hash);
+      const code = ph && ph.fields && ph.fields.code && ph.fields.code.stringValue;
+      const inv = code ? await getDoc('invites/' + code) : null;
+      if (inv && inv.fields){
+        const f = inv.fields;
+        found = {code, name: (f.name && f.name.stringValue) || '',
+          functions: ((f.functions && f.functions.arrayValue && f.functions.arrayValue.values) || []).map(v => v.stringValue)};
+      }
+    }
+    const id = found ? found.code + '_' + hash : '';
+    const key = found ? await getDoc('keys/' + id) : null;
     state.busy = false;
     if (!key){
       const o = tries(); o.n += 1; o.t = Date.now(); setTries(o);
       state.err = o.n >= 5 ? 'Please wait 10 minutes and try again.'
-        : 'We couldn\'t find this number on your invitation. Please check it, or call <a href="' + TEL + '">' + PHONE + '</a> and we\'ll help.';
+        : 'We couldn\'t find this number on ' + (guest ? 'your invitation' : 'the guest list') + '. Please check it, or call <a href="' + TEL + '">' + PHONE + '</a> and we\'ll help.';
       render(); return;
     }
     setTries({n: 0, t: 0});
+    if (!guest){ guest = found; events = allEvents.filter(e => found.functions.includes(e.id)); plainKeep(); }
     state.id = id;
     const prev = await getDoc('rsvps/' + id).catch(() => null);
     if (prev && prev.fields){
@@ -185,7 +199,7 @@ async function send(){
   state.busy = true; state.err = ''; render();
   try {
     await saveRsvp(state.id, {code: guest.code, answers, message: (state.message || '').slice(0, 300), updatedAt: new Date()});
-    state.answers = answers; state.busy = false; state.step = 3; render();
+    state.answers = answers; state.busy = false; state.step = 3; if (!(window.SA_GUEST)) plainKeep(); render();
   } catch(e){
     state.busy = false;
     state.err = closed() ? 'RSVPs are now closed. Please call <a href="' + TEL + '">' + PHONE + '</a>.' : 'We couldn\'t save your RSVP. Please try again, or call <a href="' + TEL + '">' + PHONE + '</a>.';
@@ -193,23 +207,26 @@ async function send(){
   }
 }
 
+let allEvents = [];
+const PLAIN = 'sa-rsvp-plain';
+function plainKeep(){ try { localStorage.setItem(PLAIN, JSON.stringify({code: guest.code, name: guest.name, functions: guest.functions, id: state.id})); } catch(e){} }
 function setup(ev){
   const inner = document.querySelector('#rsvp .inner');
   if (!inner) return;
-  guest = ev && ev.detail;
-  if (!guest){
-    // no personal code: the plain "call to RSVP" card, with a big call button
-    const line = document.getElementById('rsvpLine');
-    if (line && !document.getElementById('rsCall')) line.insertAdjacentHTML('afterend', '<a class="rs-btn rs-call" id="rsCall" href="' + TEL + '">Call ' + PHONE + '</a>');
-    return;
-  }
-  events = (window.SA_EVENTS || []).slice();
-  inner.querySelectorAll('.inner > p.caps:not(.w), #rsvpLine').forEach(el => el.remove());
-  inner.querySelectorAll(':scope > p.caps:not(.w), :scope > #rsvpLine').forEach(el => el.remove());
+  guest = (ev && ev.detail) || null;
+  allEvents = (window.SA_EVENTS || []).slice();
+  events = allEvents.slice();
+  // the form replaces the "RSVP on this number" line; the couple's wording above it stays
+  inner.querySelectorAll(':scope > #rsvpLine, :scope > #rsCall').forEach(el => el.remove());
   box = document.createElement('div'); box.className = 'rs-box'; box.id = 'rsBox';
   const love = inner.querySelector('.love');
   inner.insertBefore(box, love || null);
-  try { const id = localStorage.getItem('sa-rsvp-' + guest.code); if (id){ state.id = id; } } catch(e){}
+  if (!guest){
+    // plain link: this phone may have answered before
+    try { const k = JSON.parse(localStorage.getItem(PLAIN) || 'null'); if (k && k.id && k.code){ guest = {code: k.code, name: k.name, functions: k.functions || []}; events = allEvents.filter(e => guest.functions.includes(e.id)); state.id = k.id; } } catch(e){}
+  } else {
+    try { const id = localStorage.getItem('sa-rsvp-' + guest.code); if (id){ state.id = id; } } catch(e){}
+  }
   render();
   // returning on the same visit: show their saved answer
   if (state.id) getDoc('rsvps/' + state.id).then(p => { if (p && p.fields){ const d = fromFields(p.fields); state.answers = d.answers || {}; state.message = d.message || ''; state.step = 3; render(); } }).catch(() => {});

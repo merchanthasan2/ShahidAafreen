@@ -46,6 +46,13 @@ service cloud.firestore {
       allow list, create, update, delete: if isAdmin();
     }
 
+    // Number index: "<hash of the phone number>" → invitation code, so the plain invitation link can find
+    // a guest from the number they type. Only someone who knows the number can look it up.
+    match /phones/{hash} {
+      allow get: if true;
+      allow list, create, update, delete: if isAdmin();
+    }
+
     // RSVPs, stored under the same "<code>_<hash>" name, so only someone with the right number can reach theirs.
     match /rsvps/{id} {
       allow get: if true;

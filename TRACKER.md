@@ -103,3 +103,8 @@ Defect list: `docs/Defect-Tracker-Shahid-Aafreen.xlsx` (50 items: D = Canva desi
 
 ## 24 Dec 2026 — Flicks stop at each section (architect-confirmed)
 - Phone flicks no longer glide past the scratch cards or countdown: the glide is caught 140px (max 18% of screen) before the next section top and eases in over 320ms (cubic-bezier(.22,.61,.36,1)). Instant stop under reduced motion. Scratching never arms it; a new touch cancels the ease.
+
+## 24 Dec 2026 — RSVP form on every link
+- Plain link now shows the RSVP form too: the guest types their number, it's looked up in a new number index (phones/{hash} → code), and they see only their own functions.
+- Admin writes/removes the index with each guest; guests saved before today are indexed automatically the next time a family member opens /admin.
+- The couple's RSVP wording now stays above the form on personal links too. Rules: new phones/{hash} block — must be published again.

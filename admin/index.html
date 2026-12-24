@@ -233,8 +233,25 @@ async function start(user){
   if (canAdd) unsub.push(onSnapshot(collection(db, 'admins'), s => { team = []; s.forEach(d => team.push({em: d.id, canAdd: d.data().canAdd === true})); drawTeam(); }));
   const fail = () => say($('#appMsg'), 'err', 'Could not load the guest list. Please check your connection, or ask the owner to check your access.');
   unsub.push(onSnapshot(collection(db, 'invites'), s => { invites = {}; s.forEach(d => invites[d.id] = d.data()); draw(); }, fail));
-  unsub.push(onSnapshot(collection(db, 'invitePrivate'), s => { priv = {}; s.forEach(d => priv[d.id] = d.data()); draw(); }, fail));
+  unsub.push(onSnapshot(collection(db, 'invitePrivate'), s => { priv = {}; s.forEach(d => priv[d.id] = d.data()); draw(); indexOld(); }, fail));
   unsub.push(onSnapshot(collection(db, 'rsvps'), s => { rsvps = {}; s.forEach(d => { const r = d.data(); rsvps[r.code || d.id.split('_')[0]] = r; }); draw(); }, fail));
+}
+
+/* Guests added before 24 Dec have no number index yet: add it once, quietly. */
+let indexing = false;
+async function indexOld(){
+  if (indexing) return;
+  const todo = Object.entries(priv).filter(([c, p]) => !p.indexed && p.phone && invites[c]);
+  if (!todo.length) return;
+  indexing = true;
+  try {
+    for (let i = 0; i < todo.length; i += 200){
+      const b = writeBatch(db);
+      for (const [c, p] of todo.slice(i, i + 200)){ b.set(doc(db, 'phones', await sha256(SALT + p.phone)), {code: c}); b.update(doc(db, 'invitePrivate', c), {indexed: true}); }
+      await b.commit();
+    }
+  } catch(e){ /* tried again next time the list changes */ }
+  indexing = false;
 }
 
 /* ---------- Family accounts (owner, and anyone the owner lets add family) ---------- */
@@ -389,14 +406,15 @@ async function writeGuest(batch, g, old){
   const code = old ? old.code : newCode();
   const hash = await sha256(SALT + g.phone);
   batch.set(doc(db, 'invites', code), {name: g.name, functions: g.functions});
-  batch.set(doc(db, 'invitePrivate', code), {name: g.name, phone: g.phone, note: g.note || '', createdAt: old && old.created ? old.created : serverTimestamp()});
+  batch.set(doc(db, 'invitePrivate', code), {name: g.name, phone: g.phone, note: g.note || '', indexed: true, createdAt: old && old.created ? old.created : serverTimestamp()});
   if (old && old.phone !== g.phone){
-    const oldId = code + '_' + await sha256(SALT + old.phone);
-    batch.delete(doc(db, 'keys', oldId));
+    const oldHash = await sha256(SALT + old.phone), oldId = code + '_' + oldHash;
+    batch.delete(doc(db, 'keys', oldId)); batch.delete(doc(db, 'phones', oldHash));
     const prev = await getDoc(doc(db, 'rsvps', oldId));
     if (prev.exists()){ batch.set(doc(db, 'rsvps', code + '_' + hash), prev.data()); batch.delete(doc(db, 'rsvps', oldId)); }
   }
   batch.set(doc(db, 'keys', code + '_' + hash), {code});
+  batch.set(doc(db, 'phones', hash), {code});        // lets the plain invitation link find this guest by number
   return code;
 }
 function validate(g, skipCode){
@@ -419,9 +437,9 @@ $('#fGuest').addEventListener('submit', async e => {
 });
 $('#gDel').onclick = async () => {
   if (!editing || !confirm('Delete ' + editing.name + '? Their link will stop working and any RSVP is removed.')) return;
-  const b = writeBatch(db), id = editing.code + '_' + await sha256(SALT + editing.phone);
+  const h = await sha256(SALT + editing.phone), b = writeBatch(db), id = editing.code + '_' + h;
   b.delete(doc(db, 'invites', editing.code)); b.delete(doc(db, 'invitePrivate', editing.code));
-  b.delete(doc(db, 'keys', id)); b.delete(doc(db, 'rsvps', id));
+  b.delete(doc(db, 'keys', id)); b.delete(doc(db, 'rsvps', id)); b.delete(doc(db, 'phones', h));
   try { await b.commit(); $('#dGuest').close(); } catch(err){ say($('#gMsg'), 'err', 'Could not delete. Please try again.'); }
 };
 
@@ -455,8 +473,8 @@ $('#bSave').onclick = async () => {
   const good = bulkRows.filter(g => !g.bad); if (!good.length) return;
   $('#bSave').disabled = true;
   try {
-    for (let i = 0; i < good.length; i += 120){       // Firestore takes up to 500 writes per batch (3 per guest)
-      const b = writeBatch(db); for (const g of good.slice(i, i + 120)) await writeGuest(b, g, null); await b.commit();
+    for (let i = 0; i < good.length; i += 100){       // Firestore takes up to 500 writes per batch (4 per guest)
+      const b = writeBatch(db); for (const g of good.slice(i, i + 100)) await writeGuest(b, g, null); await b.commit();
     }
     $('#bPrev').innerHTML = '<div class="ok">' + good.length + ' guests saved.</div>'; bulkRows = [];
   } catch(err){ $('#bPrev').insertAdjacentHTML('beforeend', '<div class="err">Some guests could not be saved. Please try again.</div>'); $('#bSave').disabled = false; }
