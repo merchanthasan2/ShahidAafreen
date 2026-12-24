@@ -292,3 +292,9 @@
 .hero h1{font-size:clamp(36px,10.4vw,42px);color:#4A2612;-webkit-text-stroke:1px #4A2612;line-height:1.08}
 .hero h1 .cap,.name-s .cap{font-family:'Great Vibes',cursive;font-size:1.08em;line-height:1;-webkit-text-stroke:inherit}
 .hero h1 .amp{filter:brightness(.6) saturate(1.1)}
+/* Envelope Bismillah, option A (owner's choice, 25 Dec): no box — gold foil printed straight onto the paper,
+   the leaves behind it fading away softly so the words read clearly. Writing-in and glow unchanged. */
+.env-bism{background:none;border:0;box-shadow:none;animation:none}
+.env-bism{top:5.5%;padding:.85em 1.5em .75em;
+  background:radial-gradient(closest-side,rgba(243,235,217,.95) 50%,rgba(243,235,217,.75) 72%,rgba(243,235,217,0) 100%)}
+.env-bism .eb-orn{position:static;transform:none;background:none;padding:0;margin:0 0 .12em}

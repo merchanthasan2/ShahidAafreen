@@ -137,3 +137,6 @@ Defect list: `docs/Defect-Tracker-Shahid-Aafreen.xlsx` (50 items: D = Canva desi
 
 ## 25 Dec 2026 — Envelope Bismillah writes in gold and glows (architect)
 - Line 1 wipes in left to right 0.45–1.55s, line 2 1.65–3.05s, with a glowing gold pen tip; then a warm gold glow blooms and breathes slowly while waiting. Wand waits 3.1s (and for data-writing). Back to envelope writes again. Reduced motion: shown at once, no glow.
+
+## 25 Dec 2026 — Envelope Bismillah: option A chosen (no box, gold foil on the paper)
+- Framed panel removed; soft cream fade behind the words so the leaves don't fight them; diamond ornament inline above. Writing-in and glow unchanged.
