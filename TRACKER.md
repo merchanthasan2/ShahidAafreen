@@ -100,3 +100,6 @@ Defect list: `docs/Defect-Tracker-Shahid-Aafreen.xlsx` (50 items: D = Canva desi
 - Nikah sentence: "Request the honour of your presence as they embark on their sacred journey of marriage." 12px, #6B6458.
 - RSVP: two new lines (600 weight, .12em).
 - Nikah title in Imperial Script (names font), clamp(48px,14.5vw,56px); the Q alone in Cormorant Garamond italic so it reads as a Q.
+
+## 24 Dec 2026 — Flicks stop at each section (architect-confirmed)
+- Phone flicks no longer glide past the scratch cards or countdown: the glide is caught 140px (max 18% of screen) before the next section top and eases in over 320ms (cubic-bezier(.22,.61,.36,1)). Instant stop under reduced motion. Scratching never arms it; a new touch cancels the ease.
