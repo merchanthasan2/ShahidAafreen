@@ -134,3 +134,6 @@ Defect list: `docs/Defect-Tracker-Shahid-Aafreen.xlsx` (50 items: D = Canva desi
 
 ## 25 Dec 2026 — Smaller Bismillah label, no overlaps (architect)
 - Label font 6.4cqw (never under 22px), padding .46em .62em .34em, radius 14px, top 6.5%: fully inside the top flap's V with room to spare on 320–1280px screens, clear gap above the SA logo.
+
+## 25 Dec 2026 — Envelope Bismillah writes in gold and glows (architect)
+- Line 1 wipes in left to right 0.45–1.55s, line 2 1.65–3.05s, with a glowing gold pen tip; then a warm gold glow blooms and breathes slowly while waiting. Wand waits 3.1s (and for data-writing). Back to envelope writes again. Reduced motion: shown at once, no glow.

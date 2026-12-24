@@ -185,13 +185,13 @@ function stop(burst){
 }
 /* Run while the envelope is waiting; stop on the tap; start again if the guest goes back to the envelope */
 function sync(){
-  const waiting = !env.hidden && !env.classList.contains('opening') && !document.hidden;
+  const waiting = !env.hidden && !env.classList.contains('opening') && !document.hidden && !env.dataset.writing;
   if (waiting) start(); else stop(env.classList.contains('opening'));
 }
-new MutationObserver(sync).observe(env, {attributes:true, attributeFilter:['class', 'hidden']});
+new MutationObserver(sync).observe(env, {attributes:true, attributeFilter:['class', 'hidden', 'data-writing']});
 document.addEventListener('visibilitychange', sync);
-// on first load the Bismillah appears first; the wand starts writing "Tap to open" 1.2 s after the page appears
-const firstWait = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 0 : 1200, t1 = performance.now();
+// on first load the Bismillah writes itself in first (about 3.1 s, see writeBism in index.html); then the wand writes "Tap to open"
+const firstWait = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 0 : 3100, t1 = performance.now();
 const later = () => setTimeout(sync, Math.max(0, firstWait - (performance.now() - t1)));
 const go = () => { if (document.fonts && document.fonts.ready) document.fonts.ready.then(later); else later(); };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
