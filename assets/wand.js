@@ -190,6 +190,9 @@ function sync(){
 }
 new MutationObserver(sync).observe(env, {attributes:true, attributeFilter:['class', 'hidden']});
 document.addEventListener('visibilitychange', sync);
-const go = () => { if (document.fonts && document.fonts.ready) document.fonts.ready.then(sync); else sync(); };
+// on first load the Bismillah appears first; the wand starts writing "Tap to open" 1.2 s after the page appears
+const firstWait = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 0 : 1200, t1 = performance.now();
+const later = () => setTimeout(sync, Math.max(0, firstWait - (performance.now() - t1)));
+const go = () => { if (document.fonts && document.fonts.ready) document.fonts.ready.then(later); else later(); };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();

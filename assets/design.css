@@ -233,3 +233,13 @@
 @media (max-height:700px){#intro{min-height:0;padding:24px 10px 28px}}
 /* the full Bismillah (with اللَّهِ) stays on one line on narrow phones, so it still writes in as one stroke */
 #nikah .arabic{white-space:nowrap;font-size:min(32px, calc((100vw - 70px) / 10))}
+
+/* Bismillah on the envelope, before everything starts (owner, 25 Dec; architect's values): two lines of the
+   names' copperplate script inside the top flap, above the SA monogram, pressed into the paper. */
+.env-art{container-type:inline-size}
+.env-bism{position:absolute;left:50%;top:8.5%;transform:translateX(-50%);width:70%;text-align:center;white-space:nowrap;margin:0;z-index:4;
+  font-family:'Imperial Script',cursive;font-size:min(8.4cqw,40px);line-height:1.12;
+  color:#5E3A0E;-webkit-text-stroke:.4px #5E3A0E;text-shadow:0 1px 0 rgba(255,250,235,.7);
+  transition:opacity .4s ease;pointer-events:none;animation:envBismIn 1s cubic-bezier(.22,.61,.36,1) .3s backwards}
+@keyframes envBismIn{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){.env-bism{animation:none}}

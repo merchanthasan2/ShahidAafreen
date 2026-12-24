@@ -103,7 +103,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #envelope.seal-gone .env-seal{animation:none;transform:translateY(-38px) scale(1.16);opacity:0;filter:blur(1.5px);
   transition:transform .75s cubic-bezier(.22,.61,.36,1),opacity .55s ease .15s,filter .55s ease .15s}
 #envelope.pressed .seal-ring{opacity:0;transition:opacity .25s ease}
-#envelope.seal-gone .env-mono{opacity:0}
+#envelope.seal-gone .env-mono,#envelope.seal-gone .env-bism{opacity:0}
 #envelope.lit .env-light{opacity:.45}
 #envelope.fade{opacity:0}
 #envelope.fade .env-inner{opacity:0}
@@ -286,6 +286,7 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
       <div class="env-flap l"><i data-bg="envelope"></i></div>
       <div class="env-flap r"><i data-bg="envelope"></i></div>
       <div class="env-flap t"><i data-bg="envelope"></i></div>
+      <p class="env-bism" lang="en">Bismillahir<br>Rahmanir Raheem</p>
       <img class="env-mono" data-asset="monogram" width="96" height="96" alt="" decoding="async">
       <div class="env-seal" aria-hidden="true">
         <svg class="seal-ring" viewBox="0 0 236 236"><defs><path id="arcTop" d="M24,118 A94,94 0 0 1 212,118"/><path id="arcBot" d="M13.5,118 A104.5,104.5 0 0 0 222.5,118"/></defs>
