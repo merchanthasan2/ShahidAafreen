@@ -1,11 +1,19 @@
 /* Background music (D-39, M-01).
-   The same song as the Canva invite: "Saiyaara Reprise - Female" on YouTube (video ETtWBMu7x08).
+   Trying (24 Dec, client's choice): "Jahaan" by Lost Stories (video I_FOdK8C8dE), only 0:29 to 1:02, on a loop,
+   with a soft fade at each turn of the loop.
+   If YouTube won't let that video play on other sites, it falls back to the earlier song:
+   "Saiyaara Reprise - Female" (video ETtWBMu7x08), the whole song on repeat.
    It starts when the guest taps the envelope (phones only allow sound after a tap).
    A round button at the bottom right pauses it and plays it again from the same point.
    If YouTube cannot load (blocked network, video removed), the button never shows and the invite works as before. */
 (function(){
 'use strict';
-const VIDEO_ID = 'ETtWBMu7x08';
+const SONGS = [
+  {id:'I_FOdK8C8dE', from:29, to:62},      // Jahaan, 0:29–1:02
+  {id:'ETtWBMu7x08', from:0, to:0}         // earlier song (whole track), used only if the first can't play
+];
+let song = SONGS[0];
+const VOL = 70, FADE = .8;                 // seconds of fade at the end and start of each loop
 
 let player = null, ready = false, wantPlay = false, playing = false, userPaused = false, failed = false;
 
@@ -32,7 +40,7 @@ function paint(){
 function play(){
   wantPlay = true; userPaused = false;
   if (!ready) return;                 // starts as soon as the player is ready
-  try { player.unMute(); player.setVolume(70); player.playVideo(); } catch(e){}
+  try { player.unMute(); player.setVolume(VOL); player.playVideo(); } catch(e){}
 }
 function pause(){
   userPaused = true; wantPlay = false;
@@ -43,16 +51,22 @@ function pause(){
 window.onYouTubeIframeAPIReady = function(){
   try {
     player = new YT.Player('ytMusicPlayer', {
-      width:200, height:200, videoId:VIDEO_ID,
-      playerVars:{autoplay:0, controls:0, disablekb:1, fs:0, playsinline:1, rel:0, modestbranding:1, iv_load_policy:3},
+      width:200, height:200, videoId:song.id,
+      playerVars:{autoplay:0, controls:0, disablekb:1, fs:0, playsinline:1, rel:0, modestbranding:1, iv_load_policy:3, start:song.from},
       events:{
         onReady:() => { ready = true; if (wantPlay) play(); },
         onStateChange:ev => {
           if (ev.data === YT.PlayerState.PLAYING){ playing = true; paint(); }
           else if (ev.data === YT.PlayerState.PAUSED){ playing = false; paint(); }
-          else if (ev.data === YT.PlayerState.ENDED){ try { player.seekTo(0); player.playVideo(); } catch(e){} } // play on repeat
+          else if (ev.data === YT.PlayerState.ENDED){ try { player.seekTo(song.from, true); player.playVideo(); } catch(e){} } // play on repeat
         },
-        onError:() => { failed = true; btn.hidden = true; }
+        onError:() => {
+          if (song === SONGS[0]){                       // this video can't play here: use the earlier song
+            song = SONGS[1];
+            try { player.loadVideoById({videoId:song.id, startSeconds:0}); if (!wantPlay) player.pauseVideo(); return; } catch(e){}
+          }
+          failed = true; btn.hidden = true;
+        }
       }
     });
   } catch(e){ failed = true; btn.hidden = true; }
@@ -72,5 +86,14 @@ if (openBtn) openBtn.addEventListener('click', () => {
 });
 
 btn.addEventListener('click', () => { if (playing) pause(); else play(); });
+
+/* Keep the chosen part on a loop: fade out just before the end, jump back to the start, fade in again. */
+setInterval(() => {
+  if (!ready || !playing || !song.to) return;
+  let t; try { t = player.getCurrentTime(); } catch(e){ return; }
+  if (t >= song.to || t < song.from - 1){ try { player.seekTo(song.from, true); player.setVolume(0); } catch(e){} return; }
+  const v = t > song.to - FADE ? (song.to - t) / FADE : t < song.from + FADE ? (t - song.from) / FADE : 1;
+  try { player.setVolume(Math.round(VOL * Math.max(0, Math.min(1, v)))); } catch(e){}
+}, 100);
 paint();
 })();

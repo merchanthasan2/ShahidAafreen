@@ -117,3 +117,6 @@ Defect list: `docs/Defect-Tracker-Shahid-Aafreen.xlsx` (50 items: D = Canva desi
 - Bismillah corrected to the full phrase (اللَّهِ added), kept on one line on narrow phones (32px → 25px at 320px; /9.6 tried on paper — would overflow at 320px, kept /10).
 - Hero date fitted to 70% of the hero width on large-text phones, one line.
 - Haldi throw waits until 80% of the picture is on screen.
+
+## 24 Dec 2026 — Trying a new song (client's choice)
+- Music: "Jahaan" by Lost Stories (YouTube I_FOdK8C8dE), 0:29 to 1:02 on a loop with a 0.8s fade at each turn. If YouTube won't allow it on other sites, it falls back to the earlier song (ETtWBMu7x08). To go back for good: swap the two entries in SONGS in assets/music.js.
