@@ -132,6 +132,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hero-text>p.caps:first-of-type{font-size:clamp(12.5px,3.5vw,15px);letter-spacing:.26em}
 .hero .date{margin-top:8px;font-size:clamp(14px,4vw,18px);letter-spacing:.3em;font-weight:700;color:var(--hero-date)}
 .hero h1,.hero .date{text-shadow:none}   /* Canva: plain brown, no glow */
+.hero .date{white-space:nowrap}
 .hero .date sup{font-size:.65em;vertical-align:.45em;letter-spacing:.1em;margin-right:.35em}
 .hero-text>*{opacity:1;transform:none;transition:opacity .8s ease,transform .8s ease}
 .hero.pre .hero-text>*,.hero.stag .hero-text>*{opacity:0;transform:translateY(14px)}
@@ -457,7 +458,7 @@ function mapLink(e){
 function eventHTML(e){
   const extra = e.nikah ? `
     <div class="nikah-extra">
-      <p class="arabic" dir="rtl" lang="ar">بِسْمِ الرَّحْمَنِ الرَّحِيمِ</p>
+      <p class="arabic" dir="rtl" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
       <p class="caps">In the name of Allah, the most Beneficent, the most Merciful.</p>
       <p class="quote">“And among His signs is that He created for you spouses from among yourselves that you may find tranquility in them; and He placed between you affection and mercy.”</p>
       <p class="caps ref">Qur’an 30:21</p>
@@ -800,16 +801,19 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 <script src="assets/snap.js"></script>
 <script src="assets/rsvp.js"></script>
 <script>
-/* Keep the couple's names inside the arch on every phone, including phones set to larger text:
-   if the line is wider than the inside of the arch (about 62% of the picture's width), shrink it to fit. */
+/* Keep the couple's names (62% of the picture's width) and the date (70%) inside the arch on every phone,
+   including phones set to larger text: if a line is wider than that, shrink it to fit. */
 (function(){
-  const h = document.querySelector('.hero h1'); if (!h) return;
+  const items = [[document.querySelector('.hero h1'), .62], [document.querySelector('.hero .date'), .70]].filter(x => x[0]);
+  if (!items.length) return;
   function fit(){
-    h.style.fontSize = '';
-    const hero = h.closest('.hero') || document.body, max = hero.clientWidth * .62;
-    const r = document.createRange(); r.selectNodeContents(h);
-    const w = r.getBoundingClientRect().width;
-    if (w > max){ const fs = parseFloat(getComputedStyle(h).fontSize); h.style.fontSize = (fs * max / w).toFixed(1) + 'px'; }
+    items.forEach(([h, share]) => {
+      h.style.fontSize = '';
+      const hero = h.closest('.hero') || document.body, max = hero.clientWidth * share;
+      const r = document.createRange(); r.selectNodeContents(h);
+      const w = r.getBoundingClientRect().width;
+      if (w > max){ const fs = parseFloat(getComputedStyle(h).fontSize); h.style.fontSize = (fs * max / w).toFixed(1) + 'px'; }
+    });
   }
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fit);
   addEventListener('resize', fit); addEventListener('load', fit);

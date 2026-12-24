@@ -112,3 +112,8 @@ Defect list: `docs/Defect-Tracker-Shahid-Aafreen.xlsx` (50 items: D = Canva desi
 ## 24 Dec 2026 — Scratch cards + countdown as one page card (architect-confirmed)
 - #cards and #countdown wrapped in #intro: same card look as the functions, at least one screen tall (not on screens under 700px tall), divider between, "Until… Qubool Hai" balanced on two lines.
 - Snap points: hero, #intro (16px margin showing), each function, RSVP. Computer: a wheel/trackpad swipe now stops at the next section and eases in; the rest of the swipe is held back. Settle never pulls the page backwards.
+
+## 24 Dec 2026 — Open items cleared (architect-confirmed)
+- Bismillah corrected to the full phrase (اللَّهِ added), kept on one line on narrow phones (32px → 25px at 320px; /9.6 tried on paper — would overflow at 320px, kept /10).
+- Hero date fitted to 70% of the hero width on large-text phones, one line.
+- Haldi throw waits until 80% of the picture is on screen.

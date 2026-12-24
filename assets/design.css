@@ -231,3 +231,5 @@
 #intro .intro-rule{width:200px;max-width:60%;margin:30px auto 26px}
 #countdown .deco{text-wrap:balance;max-width:300px;margin-left:auto;margin-right:auto}
 @media (max-height:700px){#intro{min-height:0;padding:24px 10px 28px}}
+/* the full Bismillah (with اللَّهِ) stays on one line on narrow phones, so it still writes in as one stroke */
+#nikah .arabic{white-space:nowrap;font-size:min(32px, calc((100vw - 70px) / 10))}

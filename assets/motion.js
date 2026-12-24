@@ -419,7 +419,7 @@ function nikahSequence(){
 
 function start(){
   document.documentElement.classList.add('motion');
-  once('haldi', splash, .55, '.pic');
+  once('haldi', splash, .8, '.pic');   // only once the Haldi picture is nearly all on screen
   whileVisible('sangeet', sangeetMusic);
   once('sangeet', titleShine, .5, '.title');
   nikahSequence();
