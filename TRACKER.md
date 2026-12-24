@@ -120,3 +120,7 @@ Defect list: `docs/Defect-Tracker-Shahid-Aafreen.xlsx` (50 items: D = Canva desi
 
 ## 24 Dec 2026 — Trying a new song (client's choice)
 - Music: "Jahaan" by Lost Stories (YouTube I_FOdK8C8dE), 0:29 to 1:02 on a loop with a 0.8s fade at each turn. If YouTube won't allow it on other sites, it falls back to the earlier song (ETtWBMu7x08). To go back for good: swap the two entries in SONGS in assets/music.js.
+
+## 25 Dec 2026 — Feed-style page snapping on phones; gentle music start (architect-confirmed)
+- Phones/tablets: browser's own snapping (mandatory) on an invisible stop rail: each page 12px from the top (stop-always), in-between stops every 0.8 screen on long cards, end stop. Off on the envelope and while filling in the RSVP. Computers keep the wheel/trackpad catching. Old JS stays as the fallback for phones before iOS 16.
+- Music: starts at 0:27 rising over 2.5s (1.2s after a pause), loop 0:29–1:02 with 1.2s fades.

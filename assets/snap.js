@@ -1,18 +1,99 @@
-/* Page-by-page alignment (owner, 23 Dec).
-   - Tapping "Scroll down to see the functions" (or the arrow) glides to the next section.
-   - From the opening page, any scroll down lands exactly on the start of the next section.
-   - Further down, when the guest stops scrolling close to the start of a section, the page settles
-     so that section starts neatly at the top. Long sections can still be read freely in between.
-   - (24 Dec) On phones a flick no longer flies past a section: the glide is caught just before the next
-     section and eases in (320 ms) to its top. Scratching the cards never sets this up. */
+/* Page-by-page scrolling (owner, 23–24 Dec).
+   (25 Dec) Like a social-media feed: one swipe moves one page and it locks to the top of the screen.
+   Modern phones and computers use the browser's own snapping (smooth and never fights the finger):
+     - each page (opening page, the cards + countdown card, every function, the RSVP) starts at the top;
+     - a page taller than the screen gets a few in-between stops, so a swipe shows the rest of its details,
+       and the next swipe moves on to the next page;
+     - the stops are laid on a separate invisible rail, so the pages' fade-in movement can't shift them.
+   Computers, and older phones that can't do this, use the earlier hand-made settling below (unchanged). */
 (function(){
+  const hero = document.querySelector('.hero');
+  if (!hero || !window.CSS || !CSS.supports('overflow', 'clip') || !CSS.supports('scroll-snap-stop', 'always')) return;
+  // phones and tablets (touch screens) only; computers keep the wheel/trackpad stops below, which handle slow trackpad scrolling better
+  if (!(window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches)) return;
+  window.__nativeSnap = true;
+  const root = document.documentElement;
+  root.classList.add('page-snap');
+  const st = document.createElement('style');
+  st.textContent =
+    'html.page-snap.snap-on{scroll-snap-type:y mandatory}' +
+    'html.page-snap #app{overflow:clip}' +
+    '#snapRail{position:absolute;top:0;left:0;width:1px;height:0;pointer-events:none;visibility:hidden}' +
+    '#snapRail i{position:absolute;left:0;width:1px;height:1px;scroll-snap-align:start}' +
+    '#snapRail i.page{scroll-snap-stop:always}';
+  document.head.appendChild(st);
+  const rail = document.createElement('div'); rail.id = 'snapRail'; rail.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(rail);
+  // a steady screen height (the phone's address bar showing or hiding must not move the stops)
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;top:0;left:-9px;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none';
+  document.body.appendChild(probe);
+  const absTop = el => { let t = 0; for (let n = el; n; n = n.offsetParent) t += n.offsetTop; return t; };
+  const GAP = 12;                                   // a little of the cream page shows above each card
+
+  function build(){
+    const vh = probe.offsetHeight || innerHeight, stops = [];
+    const add = (y, page) => stops.push({y: Math.max(0, Math.round(y)), page});
+    add(0, true);
+    const pages = [document.getElementById('intro'), ...document.querySelectorAll('.event'), document.getElementById('rsvp')].filter(Boolean);
+    pages.forEach(el => {
+      const top = absTop(el) - GAP, h = el.offsetHeight + GAP * 2;
+      add(top, true);
+      if (h > vh * 1.05){                           // taller than the screen: in-between stops down to its end
+        const end = top + h - vh, step = vh * .8;
+        for (let y = top + step; y < end - vh * .25; y += step) add(y, false);
+        add(end, false);
+      }
+    });
+    add(document.documentElement.scrollHeight - vh, false);   // the very bottom of the page stays reachable
+    stops.sort((a, b) => a.y - b.y);
+    const html = stops.filter((s, i) => !i || s.y - stops[i - 1].y > 40 || s.page)
+      .map(s => '<i class="' + (s.page ? 'page' : '') + '" style="top:' + s.y + 'px"></i>').join('');
+    if (html !== rail.innerHTML) rail.innerHTML = html;
+  }
+  let t = 0; const soon = () => { clearTimeout(t); t = setTimeout(build, 120); };
+  build(); addEventListener('load', soon); addEventListener('resize', soon); document.addEventListener('sa:rendered', soon);
+  if (window.ResizeObserver){ const ro = new ResizeObserver(soon); const app = document.getElementById('app'); ro.observe(app || document.body); }
+
+  // snapping waits until the envelope has opened, and pauses while the guest is typing (the keyboard
+  // changes the screen size, and the page must not jump away from the box they are typing in)
+  const env = document.getElementById('envelope');
+  const typing = () => { const a = document.activeElement; return a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); };
+  // once the guest starts filling in the RSVP, snapping stays off until they scroll back up out of it,
+  // so the page never jumps away from the form, its messages or the buttons
+  let inForm = false;
+  const rsvp = () => document.getElementById('rsvp');
+  const sync = () => root.classList.toggle('snap-on', !(env && !env.hidden) && !typing() && !inForm);
+  sync();
+  if (env) new MutationObserver(sync).observe(env, {attributes: true, attributeFilter: ['hidden', 'class', 'style']});
+  document.addEventListener('focusin', e => { if (rsvp() && rsvp().contains(e.target)) inForm = true; sync(); });
+  document.addEventListener('focusout', () => setTimeout(sync, 300));
+  document.addEventListener('click', e => { if (rsvp() && rsvp().contains(e.target)){ inForm = true; sync(); } }, true);
+  addEventListener('scroll', () => {
+    if (inForm && rsvp() && window.scrollY + (probe.offsetHeight || innerHeight) < absTop(rsvp())){ inForm = false; sync(); }
+  }, {passive: true});
+
+  // the hint and the arrow on the opening page glide to the next page
+  const go = () => { const i = document.getElementById('intro'); if (i) window.scrollTo({top: absTop(i) - GAP, behavior: 'smooth'}); };
+  hero.querySelectorAll('.scroll-hint, .chev').forEach(el => {
+    el.style.pointerEvents = 'auto'; el.style.cursor = 'pointer';
+    el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0');
+    el.removeAttribute('aria-hidden'); el.setAttribute('aria-label', 'Scroll down to see the functions');
+    el.addEventListener('click', go);
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+  });
+})();
+
+/* ---- Computers, and older phones (before iOS 16): hand-made settling ---- */
+(function(){
+  if (window.__nativeSnap) return;
   const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hero = document.querySelector('.hero');
   if (!hero) return;
   const firstSection = () => document.getElementById('intro') || document.getElementById('cards');
   const absTop = el => { let t = 0; for (let n = el; n; n = n.offsetParent) t += n.offsetTop; return t; };
   // the intro card sits with its 16px margin showing above it; the functions start at their card edge
-  const topOf = el => el.id === 'intro' ? Math.max(0, absTop(el) - 16) : absTop(el);
+  const topOf = el => el.id === 'intro' ? Math.max(0, absTop(el) - 12) : absTop(el);
   const points = () => [hero, ...document.querySelectorAll('#intro, .event, #rsvp')]
     .map(topOf).sort((a, b) => a - b);
 
