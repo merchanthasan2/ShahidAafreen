@@ -131,3 +131,6 @@ Defect list: `docs/Defect-Tracker-Shahid-Aafreen.xlsx` (50 items: D = Canva desi
 ## 25 Dec 2026 — Styled envelope Bismillah; readable names (architect)
 - Envelope Bismillah: framed cream label with fine gold border and keyline, diamond ornament on top, two lines of Pinyon Script in dark-edged gold foil, staged entrance (panel, ornament, line 1, line 2) then one gleam; SA monogram scales and sits lower to stay clear.
 - Names: Imperial Script kept, but the S and A capitals now come from Great Vibes (Imperial's A read as "H"); deeper brown #4A2612 with a 1px stroke; clamp(36px,10.4vw,42px); fit limit 70% with multi-pass fit. Same capitals on the Nikah card names.
+
+## 25 Dec 2026 — Smaller Bismillah label, no overlaps (architect)
+- Label font 6.4cqw (never under 22px), padding .46em .62em .34em, radius 14px, top 6.5%: fully inside the top flap's V with room to spare on 320–1280px screens, clear gap above the SA logo.
