@@ -1,0 +1,9 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home1/saafl1be/public_html
+    - /bin/cp -f index.html $DEPLOYPATH/index.html
+    - test -f .htaccess && /bin/cp -f .htaccess $DEPLOYPATH/.htaccess || true
+    - /bin/mkdir -p $DEPLOYPATH/admin $DEPLOYPATH/assets
+    - /bin/cp -Rf admin/. $DEPLOYPATH/admin/
+    - /bin/cp -Rf assets/. $DEPLOYPATH/assets/
