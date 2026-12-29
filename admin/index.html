@@ -83,6 +83,31 @@ textarea.in{height:auto;min-height:132px;padding:12px 14px;font-family:ui-monosp
 .slug-prev{margin-top:8px;padding:8px 11px;border-radius:10px;background:#FBF7EE;border:1px solid var(--line);font-size:12px;color:var(--muted);word-break:break-all}
 .slug-prev b{color:var(--deep);font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
 .batch-banner{margin:10px 0 0;padding:11px 12px;border-radius:10px;background:#FBF3E2;border:1.5px solid var(--gold);color:var(--deep);font-size:13px;line-height:1.45}
+.in-select{appearance:none;-webkit-appearance:none;padding-right:38px;cursor:pointer;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238C651F' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center}
+.in-select:disabled{background-color:#F6F1E6;color:var(--muted);cursor:not-allowed}
+.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 10px;text-align:center}
+.kpi .kl{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.kpi .kv{font-size:24px;font-weight:700;color:var(--deep);line-height:1.15;margin:4px 0 2px}
+.kpi .ks{font-size:11.5px;color:var(--muted);line-height:1.35}
+.kpi.groom{border-top:3px solid #A47624}
+.kpi.bride{border-top:3px solid #B55476}
+.kpi.all{border-top:3px solid #2E6B3A}
+.side-tbl-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;overflow-x:auto}
+.side-tbl-card h3{margin:0 0 8px;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--deep)}
+table.side-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+table.side-tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;padding:6px 6px 8px;border-bottom:1.5px solid var(--line);text-align:right;white-space:nowrap}
+table.side-tbl th:first-child,table.side-tbl td:first-child{text-align:left;padding-left:0}
+table.side-tbl td{padding:8px 6px;border-bottom:1px solid #F0E6CF;text-align:right;white-space:nowrap}
+table.side-tbl tr:last-child td{border-bottom:0}
+table.side-tbl td b{color:var(--deep)}
+table.side-tbl .sub{color:var(--muted);font-size:11.5px}
+table.side-tbl .tot{font-weight:700;color:#1F5B2C}
+@media (max-width:500px){
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  .kpi.all{grid-column:1 / -1}
+}
 .dash{display:grid;gap:10px}
 .fcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
 .fcard .t{font-family:'Pinyon Script',cursive;font-size:28px;color:#8C651F;line-height:1.1}
@@ -149,6 +174,8 @@ table.prev .bad{color:#7A1F17}
     </div>
 
     <div id="tDash" class="hide">
+      <div class="kpi-grid" id="dKpis"></div>
+      <div class="side-tbl-card" id="dSideTbl"></div>
       <div class="chips" id="dSideChips" style="margin-top:0"></div>
       <div class="row" style="justify-content:space-between;margin-bottom:10px"><b id="dTotal"></b><button class="btn sm" type="button" id="bXls">Download Excel</button></div>
       <div class="dash" id="dash"></div>
@@ -173,16 +200,17 @@ table.prev .bad{color:#7A1F17}
 <dialog id="dGuest"><div class="card">
   <h2 id="gTitle">Add invitees</h2>
 
-  <label class="lbl"><span class="step-n">1</span>Select side</label>
-  <div class="side-pick" id="gSidePick">
-    <button type="button" class="pick-btn" data-side="groom"><b>Groom (Dulha)</b><small>Shahid · 5 combos</small></button>
-    <button type="button" class="pick-btn" data-side="bride"><b>Bride (Dulhan)</b><small>Aafreen · 3 combos</small></button>
-  </div>
+  <label class="lbl" for="gSide"><span class="step-n">1</span>Inviting party (side)</label>
+  <select class="in in-select" id="gSide" aria-label="Inviting party">
+    <option value="">— Select Bride or Groom —</option>
+    <option value="groom">Groom (Dulha) — Shahid · 5 combos</option>
+    <option value="bride">Bride (Dulhan) — Aafreen · 3 combos</option>
+  </select>
 
-  <label class="lbl"><span class="step-n">2</span>Select function combo</label>
-  <div id="gComboWrap" class="combo-pick">
-    <p class="help" style="margin-top:0">Select Groom or Bride first to see that side's combos.</p>
-  </div>
+  <label class="lbl" for="gCombo"><span class="step-n">2</span>Event combo</label>
+  <select class="in in-select" id="gCombo" aria-label="Event combo" disabled>
+    <option value="">Select inviting party first</option>
+  </select>
   <div class="slug-prev hide" id="gSlugPrev"></div>
 
   <div class="step-box" id="gStep3">
@@ -195,7 +223,7 @@ table.prev .bad{color:#7A1F17}
     <!-- Single guest form -->
     <form id="fGuest" novalidate>
       <label class="lbl" for="gName">Name on the invitation</label>
-      <input class="in" id="gName" required placeholder="e.g. Hasan Merchant">
+      <input class="in" id="gName" required placeholder="e.g. Rahul Shah">
       <label class="lbl" for="gPhone">Mobile number (+91)</label>
       <input class="in" id="gPhone" type="tel" inputmode="numeric" required placeholder="10-digit number">
       <label class="lbl" for="gNote">Note <span style="text-transform:none;letter-spacing:0;font-weight:500">(only the family sees this)</span></label>
@@ -212,7 +240,7 @@ table.prev .bad{color:#7A1F17}
     <!-- Bulk upload pane -->
     <div id="fBulk" class="hide">
       <p class="help">Paste rows from Excel or type one per line: <b>Name, Mobile</b> (optional 3rd column: <b>Note</b>). No need to repeat Side or Functions — every row uses Steps 1 &amp; 2 above.</p>
-      <textarea class="in" id="bText" style="margin-top:8px" placeholder="Hasan Merchant&#9;9821312220&#9;VIP table&#10;Rahul Shah&#9;9876543210"></textarea>
+      <textarea class="in" id="bText" style="margin-top:8px" placeholder="Rahul Shah&#9;9876543210&#9;VIP table&#10;Priya Mehta&#9;9812345678"></textarea>
       <div class="row" style="margin-top:12px">
         <button class="btn ghost" type="button" id="bCheck">Check rows</button>
         <button class="btn ghost" type="button" id="bCancel">Cancel</button>
@@ -501,7 +529,53 @@ function totals(all){
     return {f, coming, yes, waiting, notComing, parties: inv.length};
   });
 }
+function sideStats(list){
+  const invited = list.length;
+  const replied = list.filter(g => g.r).length;
+  const comingGuests = list.reduce((sum, g) => sum + Object.values(g.answers || {}).reduce((s, a) => s + (a && a.coming ? (a.count || 0) : 0), 0), 0);
+  const comingInv = list.filter(g => Object.values(g.answers || {}).some(a => a && a.coming)).length;
+  const waiting = invited - replied;
+  return {invited, replied, comingGuests, comingInv, waiting};
+}
 function drawDash(all){
+  const sAll = sideStats(all);
+  const gList = all.filter(g => g.side === 'groom'), bList = all.filter(g => g.side === 'bride');
+  const sG = sideStats(gList), sB = sideStats(bList);
+
+  $('#dKpis').innerHTML = `
+    <div class="kpi all">
+      <div class="kl">Total Invitations</div>
+      <div class="kv">${sAll.invited}</div>
+      <div class="ks">${sAll.replied} replied · ${sAll.waiting} waiting</div>
+    </div>
+    <div class="kpi groom">
+      <div class="kl">Groom · Shahid</div>
+      <div class="kv">${sG.invited} <span style="font-size:13px;font-weight:500;color:var(--muted)">inv</span></div>
+      <div class="ks">${sG.comingInv} coming (${sG.waiting} waiting)</div>
+    </div>
+    <div class="kpi bride">
+      <div class="kl">Bride · Aafreen</div>
+      <div class="kv">${sB.invited} <span style="font-size:13px;font-weight:500;color:var(--muted)">inv</span></div>
+      <div class="ks">${sB.comingInv} coming (${sB.waiting} waiting)</div>
+    </div>`;
+
+  const tG = totals(gList), tB = totals(bList), tA = totals(all);
+  const tblRows = FNS.map((f, i) => {
+    const xg = tG[i], xb = tB[i], xa = tA[i];
+    return `<tr>
+      <td><b>${f.name}</b></td>
+      <td><b>${xg.coming}</b> <span class="sub">/ ${xg.parties} inv</span></td>
+      <td><b>${xb.coming}</b> <span class="sub">/ ${xb.parties} inv</span></td>
+      <td class="tot">${xa.coming}</td>
+    </tr>`;
+  }).join('');
+  $('#dSideTbl').innerHTML = `<h3>Guests coming by event &amp; side</h3>
+    <table class="side-tbl">
+      <thead><tr><th>Event</th><th>Groom</th><th>Bride</th><th>Total</th></tr></thead>
+      <tbody>${tblRows}</tbody>
+    </table>
+    <p class="help" style="margin-top:6px">Format: <b>headcount coming</b> / invitations sent.</p>`;
+
   $('#dSideChips').innerHTML = [
     {id:'all', label:'All sides'},
     {id:'groom', label:'Groom'},
@@ -555,22 +629,18 @@ $('#bXls').addEventListener('click', async () => {
 let editing = null, selSide = '', selCombo = '', addMode = 'single', bulkRows = [], lastSavedBatch = null;
 
 function renderSideAndCombo(){
-  $('#gSidePick').querySelectorAll('.pick-btn').forEach(b => b.classList.toggle('on', b.dataset.side === selSide));
-  const wrap = $('#gComboWrap');
+  const sideSel = $('#gSide'), comboSel = $('#gCombo');
+  sideSel.value = selSide || '';
   if (!selSide){
-    wrap.innerHTML = '<p class="help" style="margin-top:0">Select Groom or Bride first to see that side\'s combos.</p>';
+    comboSel.innerHTML = '<option value="">Select inviting party first</option>';
+    comboSel.disabled = true;
+    comboSel.value = '';
   } else {
     const sInfo = CFG.sideInfo(selSide);
-    wrap.innerHTML = sInfo.combos.map(c => `<button type="button" class="combo-btn ${selCombo === c.key ? 'on' : ''}" data-combo="${c.key}">
-      <span class="c-left"><b>${esc(c.label)}</b><small>${esc(CFG.comboSummary(c.functions))}</small></span>
-      <span class="c-slug">/${esc(c.slug)}</span>
-    </button>`).join('');
-    wrap.querySelectorAll('.combo-btn').forEach(b => b.onclick = () => {
-      selCombo = b.dataset.combo;
-      renderSideAndCombo();
-      refreshBulkBanner();
-      refreshEditWarn();
-    });
+    comboSel.disabled = false;
+    comboSel.innerHTML = '<option value="">— Select event combo —</option>' +
+      sInfo.combos.map(c => `<option value="${c.key}">${esc(c.label)} (${esc(CFG.comboSummary(c.functions))}) · /${esc(c.slug)}</option>`).join('');
+    comboSel.value = selCombo || '';
   }
   const cObj = selSide && selCombo ? CFG.findCombo(selSide, selCombo) : null;
   const prev = $('#gSlugPrev');
@@ -613,10 +683,16 @@ function refreshBulkBanner(){
   b.innerHTML = `<div class="batch-banner">Saving <b>${good}</b> ${good === 1 ? 'guest' : 'guests'} → <b>${esc(sInfo.label)}</b> · <b>${esc(cObj.label)}</b> (/${esc(cObj.slug)})</div>`;
 }
 
-$('#gSidePick').querySelectorAll('.pick-btn').forEach(b => b.onclick = () => {
-  const next = b.dataset.side;
+$('#gSide').addEventListener('change', () => {
+  const next = $('#gSide').value;
   if (selSide !== next){ selSide = next; selCombo = ''; }
   renderSideAndCombo();
+  refreshEditWarn();
+});
+$('#gCombo').addEventListener('change', () => {
+  selCombo = $('#gCombo').value;
+  renderSideAndCombo();
+  refreshBulkBanner();
   refreshEditWarn();
 });
 $('#gModeTabs').querySelectorAll('button').forEach(b => b.onclick = () => {
