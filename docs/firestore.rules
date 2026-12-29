@@ -24,7 +24,10 @@ service cloud.firestore {
       allow get: if canAddFamily() || (signedIn() && request.auth.token.email == email);
       allow list: if canAddFamily();
       allow create: if isOwner() || (canAddFamily() && request.resource.data.get('canAdd', false) == false);
-      allow update: if isOwner();
+      allow update: if isOwner()
+        || (signedIn() && request.auth.token.email == email
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mustChangePass'])
+            && request.resource.data.mustChangePass == false);
       allow delete: if isOwner() || (canAddFamily() && resource.data.get('canAdd', false) == false
                                      && request.auth.token.email != email);
     }

@@ -156,6 +156,21 @@ table.prev .bad{color:#7A1F17}
     <div style="display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:14px"><button class="btn full" type="button" id="wDone">I've confirmed — continue</button><button class="btn ghost full" type="button" id="wResend">Send the email again</button><button class="btn ghost full" type="button" id="wOut">Sign out</button></div>
   </section>
 
+  <!-- Force password change on first login (when added with a temporary password) -->
+  <section id="vChgPass" class="card hide">
+    <h2>Choose your password</h2>
+    <p class="help">You signed in with a temporary password. Please set your own password now to continue (at least 6 characters).</p>
+    <form id="fChgPass">
+      <label class="lbl" for="cPass1">New password</label><input class="in" id="cPass1" type="password" autocomplete="new-password" minlength="6" required>
+      <label class="lbl" for="cPass2">Confirm new password</label><input class="in" id="cPass2" type="password" autocomplete="new-password" minlength="6" required>
+      <div id="cMsg"></div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn full" type="submit" id="cSave">Save password &amp; continue</button>
+        <button class="btn ghost full" type="button" id="cOut">Sign out</button>
+      </div>
+    </form>
+  </section>
+
   <!-- Signed in -->
   <section id="vApp" class="hide">
     <button class="out" id="bOut" type="button">Sign out</button>
@@ -186,9 +201,19 @@ table.prev .bad{color:#7A1F17}
         <h2>Family accounts</h2>
         <p class="help">Up to 4 people can manage the guest list: the owner and 3 family members. Add someone's email here and they'll get an email with a link to choose their password. Nobody can make an account any other way.</p>
         <div id="teamList"></div>
-        <form id="fTeam" class="row" style="margin-top:12px"><input class="in" id="tEmail" type="email" placeholder="family.member@email.com" style="flex:1;min-width:0" required><button class="btn" type="submit" id="tAdd" style="flex:none">Add</button></form>
-        <label class="lbl" id="tCanWrap" style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-weight:500;margin-top:10px"><input type="checkbox" id="tCan" style="width:18px;height:18px;accent-color:#8C651F"> They can also add family members</label>
-        <p class="help">Use the email they'll sign in with.</p>
+        <form id="fTeam" style="margin-top:12px">
+          <label class="lbl" for="tEmail">Family member email</label>
+          <input class="in" id="tEmail" type="email" placeholder="family.member@email.com" required>
+          <label class="lbl" for="tTempPass">Temporary password <span style="text-transform:none;letter-spacing:0;font-weight:500">(optional — lets them log in without waiting for email)</span></label>
+          <div class="row" style="flex-wrap:nowrap">
+            <input class="in" id="tTempPass" type="text" autocomplete="off" placeholder="Min 6 characters (or tap Generate)" style="flex:1;min-width:0">
+            <button class="btn ghost sm" type="button" id="tGenPass" style="flex:none;min-height:48px">Generate</button>
+          </div>
+          <label class="lbl" id="tCanWrap" style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-weight:500;margin-top:10px"><input type="checkbox" id="tCan" style="width:18px;height:18px;accent-color:#8C651F"> They can also add family members</label>
+          <button class="btn full" type="submit" id="tAdd" style="margin-top:12px">Add family member</button>
+        </form>
+        <p class="help">If you set a temporary password, share it with them directly (e.g. WhatsApp) — they will be asked to choose their own password on first login.</p>
+        <div id="tCreds"></div>
         <div id="tMsg"></div>
       </div>
     </div>
@@ -257,7 +282,7 @@ table.prev .bad{color:#7A1F17}
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
-import { getAuth, initializeAuth, inMemoryPersistence, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, signOut, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+import { getAuth, initializeAuth, inMemoryPersistence, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, signOut, sendPasswordResetEmail, updatePassword } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
 import { getFirestore, collection, doc, onSnapshot, writeBatch, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 
 const CFG = window.SA_CONFIG;
@@ -295,43 +320,106 @@ $('#fSign').addEventListener('submit', async e => {
   try { await signInWithEmailAndPassword(auth, $('#sEmail').value.trim(), $('#sPass').value); }
   catch(err){ say($('#sMsg'), 'err', 'That email and password didn\'t work. Please check them and try again.'); }
 });
+function resetErrText(err){
+  const code = err && err.code || '';
+  if (code === 'auth/too-many-requests') return 'Too many reset emails sent just now. Please wait a few minutes and try again.';
+  if (code === 'auth/invalid-email') return 'That email address doesn\'t look valid. Please check the spelling.';
+  if (code === 'auth/unauthorized-continue-uri' || code === 'auth/invalid-continue-uri') return 'This site domain is not yet allowed in Firebase Authorized domains (' + esc(code) + ').';
+  if (code === 'auth/network-request-failed') return 'Network error reaching Firebase. Please check your internet connection and try again.';
+  return 'Could not send the reset email (' + esc(code || 'unknown error') + '). Ask the owner to send it from Firebase Console.';
+}
 $('#sReset').addEventListener('click', async e => {
-  e.preventDefault(); const em = $('#sEmail').value.trim();
+  e.preventDefault(); const em = $('#sEmail').value.trim().toLowerCase();
   if (!em){ say($('#sMsg'), 'err', 'Type your email above first.'); return; }
-  try { await sendPasswordResetEmail(auth, em); say($('#sMsg'), 'ok', 'If this email is on the family list, a reset link is on its way.'); }
-  catch(err){ say($('#sMsg'), 'ok', 'If this email is on the family list, a reset link is on its way.'); }
+  say($('#sMsg'), 'ok', 'Sending reset link…');
+  try {
+    await sendPasswordResetEmail(auth, em);
+    say($('#sMsg'), 'ok', 'If <b>' + esc(em) + '</b> has an account, a reset link has been sent. Please check <b>Spam / Junk</b> for <i>“shahidaafreen-a1cc4”</i> (sender: <i>noreply@shahidaafreen-a1cc4.firebaseapp.com</i>).');
+  } catch(err){
+    console.error('Password reset error:', err);
+    if (err && err.code === 'auth/user-not-found'){
+      say($('#sMsg'), 'ok', 'If <b>' + esc(em) + '</b> has an account, a reset link has been sent. Please check <b>Spam / Junk</b>.');
+    } else {
+      say($('#sMsg'), 'err', resetErrText(err));
+    }
+  }
 });
 $('#bOut').addEventListener('click', () => signOut(auth));
 $('#wOut').addEventListener('click', () => signOut(auth));
+$('#cOut').addEventListener('click', () => signOut(auth));
 $('#wResend').addEventListener('click', async () => { try { await sendEmailVerification(auth.currentUser); say($('#wMsg'), 'ok', 'Sent. Please check your inbox (and spam folder).'); } catch(e){ say($('#wMsg'), 'err', 'Please wait a minute and try again.'); } });
 $('#wDone').addEventListener('click', async () => { try { await auth.currentUser.reload(); await auth.currentUser.getIdToken(true); } catch(e){} start(auth.currentUser); });
+
+$('#fChgPass').addEventListener('submit', async e => {
+  e.preventDefault(); say($('#cMsg'));
+  const p1 = $('#cPass1').value, p2 = $('#cPass2').value;
+  if (p1.length < 6){ say($('#cMsg'), 'err', 'Password must be at least 6 characters.'); return; }
+  if (p1 !== p2){ say($('#cMsg'), 'err', 'Passwords do not match. Please type them again.'); return; }
+  const user = auth.currentUser;
+  if (!user){ view('vSign'); return; }
+  const em = (user.email || '').toLowerCase();
+  $('#cSave').disabled = true;
+  try {
+    await updatePassword(user, p1);
+    try { await updateDoc(doc(db, 'admins', em), {mustChangePass: false}); }
+    catch(ruleErr){ console.warn('Could not clear mustChangePass in Firestore yet (publish updated firestore.rules):', ruleErr); }
+    try { localStorage.setItem('sa-pw-done-' + em, '1'); } catch(_){}
+    $('#cPass1').value = ''; $('#cPass2').value = '';
+    await start(user);
+  } catch(err){
+    console.error('Change password error:', err);
+    const msg = err && err.code === 'auth/requires-recent-login'
+      ? 'For security, please sign out and sign in again with your temporary password, then set your new password.'
+      : 'Could not update password (' + esc((err && err.code) || 'error') + '). Please try again.';
+    say($('#cMsg'), 'err', msg);
+  } finally { $('#cSave').disabled = false; }
+});
 
 /* ---------- Live data ---------- */
 let invites = {}, priv = {}, rsvps = {}, unsub = [];
 let sideFilter = 'all', comboFilter = 'all', stFilter = 'all', dashSide = 'all';
-function view(v){ ['vSign', 'vWait', 'vApp'].forEach(id => $('#' + id).classList.toggle('hide', id !== v)); }
+function view(v){ ['vSign', 'vWait', 'vChgPass', 'vApp'].forEach(id => $('#' + id).classList.toggle('hide', id !== v)); }
 onAuthStateChanged(auth, user => start(user));
 async function start(user){
   unsub.forEach(u => u()); unsub = [];
   if (!user){ view('vSign'); return; }
   const em = (user.email || '').toLowerCase();
-  if (!user.emailVerified){
-    view('vWait'); $('#wTitle').textContent = 'Confirm your email';
-    $('#wDone').textContent = 'I\'ve confirmed — continue'; $('#wResend').classList.remove('hide');
-    $('#wText').textContent = 'We sent a confirmation link to ' + em + '. Open it, then come back here and tap “I\'ve confirmed — continue”.';
-    return;
-  }
   const isOwner = em === OWNER;
-  let canAdd = isOwner;
+  let canAdd = isOwner, mustChangePass = false;
   if (!isOwner){
     let ok = false;
-    try { const me = await getDoc(doc(db, 'admins', em)); ok = me.exists(); canAdd = ok && me.data().canAdd === true; } catch(e){ ok = false; }
+    try {
+      const me = await getDoc(doc(db, 'admins', em));
+      ok = me.exists();
+      if (ok){
+        const md = me.data() || {};
+        canAdd = md.canAdd === true;
+        const localDone = (() => { try { return localStorage.getItem('sa-pw-done-' + em) === '1'; } catch(_){ return false; } })();
+        mustChangePass = md.mustChangePass === true && !localDone;
+      }
+    } catch(e){ ok = false; }
     if (!ok){
+      if (!user.emailVerified){
+        view('vWait'); $('#wTitle').textContent = 'Confirm your email';
+        $('#wDone').textContent = 'I\'ve confirmed — continue'; $('#wResend').classList.remove('hide');
+        $('#wText').textContent = 'We sent a confirmation link to ' + em + '. Open it, then come back here and tap “I\'ve confirmed — continue”.';
+        return;
+      }
       view('vWait'); $('#wTitle').textContent = 'Almost there';
       $('#wDone').textContent = 'Check again'; $('#wResend').classList.add('hide');
       $('#wText').textContent = em + ' isn\'t on the family list yet. Ask the owner to add it under “Family”, then tap “Check again”.';
       return;
     }
+    if (mustChangePass){
+      view('vChgPass');
+      return;
+    }
+  }
+  if (!user.emailVerified){
+    view('vWait'); $('#wTitle').textContent = 'Confirm your email';
+    $('#wDone').textContent = 'I\'ve confirmed — continue'; $('#wResend').classList.remove('hide');
+    $('#wText').textContent = 'We sent a confirmation link to ' + em + '. Open it, then come back here and tap “I\'ve confirmed — continue”.';
+    return;
   }
   view('vApp');
   ME = {em, isOwner, canAdd};
@@ -369,11 +457,23 @@ function drawTeam(){
       const mine = t.em === ME.em, role = t.canAdd ? 'Family · can add family' : 'Family member';
       const canRm = !mine && (ME.isOwner || !t.canAdd);
       const tog = ME.isOwner ? `<button class="btn ghost sm" type="button" data-can="${esc(t.em)}">${t.canAdd ? 'Stop them adding' : 'Let them add family'}</button>` : '';
+      const resend = `<button class="btn ghost sm" type="button" data-reset="${esc(t.em)}">Resend password email</button>`;
       return `<div class="g"><div class="top"><div><div class="nm">${esc(t.em)}</div><div class="ph">${role}</div></div>${mine ? '<span class="st rep">You</span>' : ''}</div>`
-        + (tog || canRm ? `<div class="row" style="margin-top:8px">${tog}${canRm ? `<button class="btn red sm" type="button" data-rm="${esc(t.em)}">Remove</button>` : ''}</div>` : '') + `</div>`;
+        + `<div class="row" style="margin-top:8px">${resend}${tog}${canRm ? `<button class="btn red sm" type="button" data-rm="${esc(t.em)}">Remove</button>` : ''}</div>` + `</div>`;
     }));
   $('#teamList').innerHTML = rows.join('');
   $('#tAdd').disabled = team.length >= MAX_ACCOUNTS - 1;
+  $('#teamList').querySelectorAll('[data-reset]').forEach(b => b.onclick = async () => {
+    const em = b.dataset.reset;
+    b.disabled = true; b.textContent = 'Sending…'; say($('#tMsg'));
+    try {
+      await sendPasswordResetEmail(auth, em);
+      say($('#tMsg'), 'ok', 'Reset email requested for <b>' + esc(em) + '</b>. Ask them to check <b>Spam / Junk</b> for <i>noreply@shahidaafreen-a1cc4.firebaseapp.com</i>.');
+    } catch(err){
+      console.error('Team reset error:', err);
+      say($('#tMsg'), 'err', resetErrText(err));
+    } finally { b.disabled = false; b.textContent = 'Resend password email'; }
+  });
   $('#teamList').querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => {
     if (!confirm('Remove ' + b.dataset.rm + '? They will no longer see the guest list.')) return;
     try { await deleteDoc(doc(db, 'admins', b.dataset.rm)); say($('#tMsg'), 'ok', 'Removed. They can no longer see the guest list.'); } catch(e){ say($('#tMsg'), 'err', 'Could not remove. Please try again.'); }
@@ -384,24 +484,49 @@ function drawTeam(){
   });
 }
 function randomPassword(){ const a = new Uint8Array(24); crypto.getRandomValues(a); return Array.from(a, x => x.toString(36)).join('') + 'Aa1!'; }
+function genTempPassword(){
+  const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const r = crypto.getRandomValues(new Uint8Array(10));
+  return [...r].map(x => chars[x % chars.length]).join('');
+}
+$('#tGenPass').addEventListener('click', () => { $('#tTempPass').value = genTempPassword(); });
 $('#fTeam').addEventListener('submit', async e => {
-  e.preventDefault(); say($('#tMsg'));
+  e.preventDefault(); say($('#tMsg')); $('#tCreds').innerHTML = '';
   const em = $('#tEmail').value.trim().toLowerCase(), can = ME.isOwner && $('#tCan').checked;
+  const tempPass = $('#tTempPass').value.trim();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ say($('#tMsg'), 'err', 'Please type a full email address.'); return; }
+  if (tempPass && tempPass.length < 6){ say($('#tMsg'), 'err', 'Temporary password must be at least 6 characters.'); return; }
   if (em === OWNER || team.some(t => t.em === em)){ say($('#tMsg'), 'err', 'This email already has access.'); return; }
   if (team.length >= MAX_ACCOUNTS - 1){ say($('#tMsg'), 'err', 'You already have 4 accounts. Remove one first.'); return; }
   $('#tAdd').disabled = true;
   try {
-    await setDoc(doc(db, 'admins', em), {addedAt: serverTimestamp(), addedBy: ME.em, canAdd: can});
+    await setDoc(doc(db, 'admins', em), {addedAt: serverTimestamp(), addedBy: ME.em, canAdd: can, mustChangePass: !!tempPass});
     let existed = false;
-    try { await createUserWithEmailAndPassword(adderAuth, em, randomPassword()); }
+    try { await createUserWithEmailAndPassword(adderAuth, em, tempPass || randomPassword()); }
     catch(err){ if (err.code === 'auth/email-already-in-use') existed = true; else throw err; }
     finally { try { await signOut(adderAuth); } catch(_){} }
-    await sendPasswordResetEmail(auth, em);
-    $('#tEmail').value = ''; $('#tCan').checked = false;
-    say($('#tMsg'), 'ok', existed
-      ? 'Added. They already had an account, so they can sign in now. We also emailed them a link in case they need a new password.'
-      : 'Added. We\'ve emailed ' + em + ' a link to choose their password (the email says “Reset your password”; check spam too). Then they sign in here.');
+    $('#tEmail').value = ''; $('#tTempPass').value = ''; $('#tCan').checked = false;
+    if (tempPass && !existed){
+      const loginUrl = location.origin + location.pathname;
+      const msgText = `Admin login for Shahid & Aafreen wedding:\nLink: ${loginUrl}\nEmail: ${em}\nTemporary password: ${tempPass}\n(You will be asked to choose your own password on first login.)`;
+      $('#tCreds').innerHTML = `<div class="ok"><b>Account created!</b> Share these details directly:<div class="slug-prev" style="margin-top:8px">Email: <b>${esc(em)}</b><br>Temp password: <b>${esc(tempPass)}</b></div><button class="btn ghost sm" type="button" id="tCopyCreds" style="margin-top:8px">Copy login details</button></div>`;
+      $('#tCopyCreds').onclick = async () => {
+        try { await navigator.clipboard.writeText(msgText); $('#tCopyCreds').textContent = 'Copied'; setTimeout(() => { $('#tCopyCreds').textContent = 'Copy login details'; }, 1500); }
+        catch(_){ prompt('Copy login details', msgText); }
+      };
+      say($('#tMsg'), 'ok', 'They can sign in right away using the temporary password — no reset email needed.');
+    } else {
+      let mailErr = null;
+      try { await sendPasswordResetEmail(auth, em); }
+      catch(err){ console.error('Initial reset email error:', err); mailErr = err; }
+      if (mailErr){
+        say($('#tMsg'), 'warn', '<b>' + esc(em) + '</b> was added, but the password email failed: ' + resetErrText(mailErr) + ' Use <b>Resend password email</b> below or reset from Firebase Console.');
+      } else {
+        say($('#tMsg'), 'ok', existed
+          ? 'Added. They already had an account, so they can sign in with their existing password (or use the reset link we sent).'
+          : 'Added. We\'ve emailed <b>' + esc(em) + '</b> a link to choose their password (check Spam / Junk for <i>noreply@shahidaafreen-a1cc4.firebaseapp.com</i>). Then they sign in here.');
+      }
+    }
   } catch(err){
     try { await deleteDoc(doc(db, 'admins', em)); } catch(_){}
     say($('#tMsg'), 'err', err.code === 'auth/invalid-email' ? 'That email address doesn\'t look right. Please check it.' : 'Could not add. Please try again.');
