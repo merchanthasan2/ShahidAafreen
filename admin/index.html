@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Imperial+Script&family=Montserrat:wght@400;500;600;700&family=Pinyon+Script&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+<script src="../assets/invites-config.js"></script>
 <script src="../assets/firebase-config.js"></script>
 <style>
 :root{--gold:#C39A3B;--ink:#8C651F;--deep:#5E3A0E;--text:#2B241D;--muted:#6B6458;--cream:#F6EFE2;--panel:#FFFAF0;--line:#E6D3A8}
@@ -21,8 +22,9 @@ button,input,textarea,select{font:inherit}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 2px 10px rgba(120,90,30,.06)}
 h2{font-family:'Pinyon Script',cursive;font-weight:400;font-size:34px;color:#8C651F;margin:0 0 6px}
 .lbl{display:block;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--deep);margin:14px 0 6px}
+.lbl .step-n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#8C651F;color:#fff;font-size:11px;margin-right:6px;letter-spacing:0;vertical-align:middle}
 .in{width:100%;height:48px;border:1.5px solid var(--gold);border-radius:12px;padding:0 14px;font-size:16px;background:#fff;color:var(--text)}
-textarea.in{height:auto;min-height:120px;padding:12px 14px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+textarea.in{height:auto;min-height:132px;padding:12px 14px;font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5}
 .help{font-size:12.5px;color:var(--muted);line-height:1.5;margin:8px 0 0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:0;cursor:pointer;
   background:linear-gradient(180deg,#A47624,#8C651F);color:#fff;font-weight:700;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;text-decoration:none}
@@ -33,8 +35,9 @@ textarea.in{height:auto;min-height:120px;padding:12px 14px;font-family:ui-monosp
 .btn:disabled{opacity:.5;cursor:default}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .full{width:100%}
-.err{margin:10px 0 0;padding:10px 12px;border:1px solid #E8B4AE;background:#FBE9E7;border-radius:10px;color:#7A1F17;font-size:13px}
-.ok{margin:10px 0 0;padding:10px 12px;border:1px solid #BFDCC4;background:#E9F5EB;border-radius:10px;color:#1F5B2C;font-size:13px}
+.err{margin:10px 0 0;padding:10px 12px;border:1px solid #E8B4AE;background:#FBE9E7;border-radius:10px;color:#7A1F17;font-size:13px;line-height:1.45}
+.ok{margin:10px 0 0;padding:10px 12px;border:1px solid #BFDCC4;background:#E9F5EB;border-radius:10px;color:#1F5B2C;font-size:13px;line-height:1.45}
+.warn{margin:10px 0 0;padding:10px 12px;border:1px solid #E6C97D;background:#FFF6DB;border-radius:10px;color:#6E4D0D;font-size:13px;line-height:1.45}
 .tabs{display:flex;gap:8px;margin:0 0 14px;position:sticky;top:0;background:var(--cream);padding:10px 0;z-index:5}
 .tabs button{flex:1;min-height:44px;border-radius:999px;border:1.5px solid var(--gold);background:#fff;color:var(--ink);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
 .tabs button.on{background:#8C651F;border-color:#8C651F;color:#fff}
@@ -45,20 +48,41 @@ textarea.in{height:auto;min-height:120px;padding:12px 14px;font-family:ui-monosp
 .g .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .g .nm{font-weight:700;font-size:15px}
 .g .ph{font-size:13px;color:var(--muted);margin-top:2px}
+.g .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
 .g .note{font-size:12.5px;color:var(--muted);font-style:italic;margin-top:4px}
 .st{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:999px;white-space:nowrap}
 .st.inv{background:#EFE7D6;color:#5C564B}.st.rep{background:#DFF0E1;color:#1F5B2C}.st.no{background:#F8E1DD;color:#7A1F17}
+.badge{font-size:11px;font-weight:700;letter-spacing:.05em;padding:3px 9px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.badge.groom{background:#F4ECDC;color:#5E3A0E;border-color:#D9C295}
+.badge.bride{background:#FCEBF0;color:#7D2C49;border-color:#E7B8C8}
+.badge.combo{background:#FBF7EE;color:var(--ink)}
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .tag{font-size:12px;padding:4px 10px;border-radius:999px;background:#FBF3E2;color:var(--deep);border:1px solid var(--line)}
 .tag.y{background:#E9F5EB;color:#1F5B2C;border-color:#BFDCC4}.tag.n{background:#FBE9E7;color:#7A1F17;border-color:#E8B4AE}
 .acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .fab{position:fixed;right:16px;bottom:18px;z-index:9;box-shadow:0 6px 18px rgba(90,60,10,.3);min-height:52px}
-.fns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.fns label{display:flex;align-items:center;gap:10px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;font-weight:600;font-size:14px;cursor:pointer}
-.fns input{width:20px;height:20px;accent-color:#8C651F}
-.step{display:flex;align-items:center;gap:10px}
-.step button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--gold);background:#fff;color:var(--ink);font-size:22px;cursor:pointer}
-.step b{min-width:28px;text-align:center;font-size:18px}
+/* 3-step selector */
+.side-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pick-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:52px;padding:10px 12px;border-radius:12px;
+  border:1.5px solid var(--line);background:#fff;color:var(--text);text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+.pick-btn b{font-size:14px;color:var(--deep)}
+.pick-btn small{font-size:11.5px;color:var(--muted)}
+.pick-btn.on{border-color:#8C651F;background:#FBF3E2;box-shadow:0 0 0 2px rgba(140,101,31,.15)}
+.pick-btn.on b{color:#5E3A0E}
+.combo-pick{display:grid;gap:8px}
+.combo-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:10px 12px;border-radius:12px;
+  border:1.5px solid var(--line);background:#fff;text-align:left;cursor:pointer}
+.combo-btn .c-left{display:flex;flex-direction:column;gap:2px}
+.combo-btn b{font-size:13.5px;color:var(--deep)}
+.combo-btn small{font-size:11.5px;color:var(--muted)}
+.combo-btn .c-slug{font-size:11px;font-family:ui-monospace,Menlo,monospace;color:var(--ink);background:#F6EFE2;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.combo-btn.on{border-color:#8C651F;background:#FBF3E2;box-shadow:0 0 0 2px rgba(140,101,31,.15)}
+.mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.mode-tabs button{min-height:42px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);cursor:pointer}
+.mode-tabs button.on{background:#8C651F;border-color:#8C651F;color:#fff}
+.slug-prev{margin-top:8px;padding:8px 11px;border-radius:10px;background:#FBF7EE;border:1px solid var(--line);font-size:12px;color:var(--muted);word-break:break-all}
+.slug-prev b{color:var(--deep);font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
+.batch-banner{margin:10px 0 0;padding:11px 12px;border-radius:10px;background:#FBF3E2;border:1.5px solid var(--gold);color:var(--deep);font-size:13px;line-height:1.45}
 .dash{display:grid;gap:10px}
 .fcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
 .fcard .t{font-family:'Pinyon Script',cursive;font-size:28px;color:#8C651F;line-height:1.1}
@@ -67,14 +91,20 @@ textarea.in{height:auto;min-height:120px;padding:12px 14px;font-family:ui-monosp
 .bar i{display:block;height:100%}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
-dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);max-height:92vh;background:var(--cream)}
+dialog{border:0;border-radius:18px;padding:0;width:min(580px,94vw);max-height:92vh;background:var(--cream)}
 dialog::backdrop{background:rgba(40,25,10,.45)}
-dialog .card{border:0;box-shadow:none;border-radius:18px}
+dialog .card{border:0;box-shadow:none;border-radius:18px;overflow:auto;max-height:92vh}
 table.prev{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}
 table.prev td,table.prev th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
 table.prev .bad{color:#7A1F17}
 .hide{display:none!important}
 .out{float:right;background:none;border:0;color:var(--ink);font-weight:600;font-size:12px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;min-height:40px}
+.step-box{transition:opacity .15s}
+.step-box.locked{opacity:.55;pointer-events:none}
+@media (max-width:420px){
+  .side-pick{grid-template-columns:1fr}
+  .combo-btn{flex-direction:column;align-items:flex-start}
+}
 </style>
 </head>
 <body>
@@ -108,17 +138,22 @@ table.prev .bad{color:#7A1F17}
     <div id="appMsg"></div>
 
     <div id="tList">
-      <input class="in" id="q" type="search" placeholder="Search name or number" aria-label="Search guests">
-      <div class="chips" id="fnChips"></div>
+      <input class="in" id="q" type="search" placeholder="Search name, number, slug or note" aria-label="Search guests">
+      <div class="chips" id="sideChips"></div>
+      <div class="chips" id="comboChips"></div>
       <div class="chips" id="stChips"></div>
-      <div class="row" style="margin:6px 0 4px"><button class="btn ghost sm" type="button" id="bBulk">Paste many from Excel</button></div>
+      <div class="row" style="margin:6px 0 4px">
+        <button class="btn ghost sm" type="button" id="bBulk">Bulk upload</button>
+      </div>
       <div id="list"></div>
     </div>
 
     <div id="tDash" class="hide">
+      <div class="chips" id="dSideChips" style="margin-top:0"></div>
       <div class="row" style="justify-content:space-between;margin-bottom:10px"><b id="dTotal"></b><button class="btn sm" type="button" id="bXls">Download Excel</button></div>
       <div class="dash" id="dash"></div>
     </div>
+
     <div id="tTeam" class="hide">
       <div class="card">
         <h2>Family accounts</h2>
@@ -134,28 +169,62 @@ table.prev .bad{color:#7A1F17}
   </section>
 </div>
 
-<!-- Add / edit guest -->
+<!-- Guided Add (Single / Bulk) & Edit dialog -->
 <dialog id="dGuest"><div class="card">
-  <h2 id="gTitle">Add a guest</h2>
-  <form id="fGuest">
-    <label class="lbl" for="gName">Name on the invitation</label><input class="in" id="gName" required placeholder="e.g. Rahul Shah">
-    <label class="lbl" for="gPhone">Mobile number (+91)</label><input class="in" id="gPhone" type="tel" inputmode="numeric" required placeholder="10-digit number">
-    <label class="lbl">Invited to</label>
-    <div class="fns" id="gFns"></div>
-    <label class="lbl" for="gNote">Note <span style="text-transform:none;letter-spacing:0;font-weight:500">(only the family sees this)</span></label><input class="in" id="gNote" placeholder="e.g. Bride's side">
-    <div id="gMsg"></div>
-    <div class="row" style="margin-top:16px"><button class="btn" type="submit" id="gSave">Save guest</button><button class="btn ghost" type="button" id="gCancel">Cancel</button><button class="btn red hide" type="button" id="gDel">Delete guest</button></div>
-  </form>
-</div></dialog>
+  <h2 id="gTitle">Add invitees</h2>
 
-<!-- Bulk add -->
-<dialog id="dBulk"><div class="card">
-  <h2>Paste many guests</h2>
-  <p class="help">Copy rows from Excel with the columns <b>Name, Mobile, Functions, Note</b> and paste them below. Functions can be letters (H S N R), names (Haldi, Sangeet…) or "All".</p>
-  <textarea class="in" id="bText" placeholder="Rahul Shah	9876543210	4	H S	Bride's side"></textarea>
-  <div class="row" style="margin-top:12px"><button class="btn ghost" type="button" id="bCheck">Check rows</button></div>
-  <div id="bPrev"></div>
-  <div class="row" style="margin-top:14px"><button class="btn" type="button" id="bSave" disabled>Save all</button><button class="btn ghost" type="button" id="bClose">Close</button></div>
+  <label class="lbl"><span class="step-n">1</span>Select side</label>
+  <div class="side-pick" id="gSidePick">
+    <button type="button" class="pick-btn" data-side="groom"><b>Groom (Dulha)</b><small>Shahid · 5 combos</small></button>
+    <button type="button" class="pick-btn" data-side="bride"><b>Bride (Dulhan)</b><small>Aafreen · 3 combos</small></button>
+  </div>
+
+  <label class="lbl"><span class="step-n">2</span>Select function combo</label>
+  <div id="gComboWrap" class="combo-pick">
+    <p class="help" style="margin-top:0">Select Groom or Bride first to see that side's combos.</p>
+  </div>
+  <div class="slug-prev hide" id="gSlugPrev"></div>
+
+  <div class="step-box" id="gStep3">
+    <label class="lbl" id="gStep3Lbl"><span class="step-n">3</span>Add invitees</label>
+    <div class="mode-tabs" id="gModeTabs">
+      <button type="button" class="on" data-mode="single">Single guest</button>
+      <button type="button" data-mode="bulk">Bulk upload</button>
+    </div>
+
+    <!-- Single guest form -->
+    <form id="fGuest" novalidate>
+      <label class="lbl" for="gName">Name on the invitation</label>
+      <input class="in" id="gName" required placeholder="e.g. Hasan Merchant">
+      <label class="lbl" for="gPhone">Mobile number (+91)</label>
+      <input class="in" id="gPhone" type="tel" inputmode="numeric" required placeholder="10-digit number">
+      <label class="lbl" for="gNote">Note <span style="text-transform:none;letter-spacing:0;font-weight:500">(only the family sees this)</span></label>
+      <input class="in" id="gNote" placeholder="e.g. Office friend">
+      <div id="gWarn"></div>
+      <div id="gMsg"></div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn" type="submit" id="gSave">Save guest</button>
+        <button class="btn ghost" type="button" id="gCancel">Cancel</button>
+        <button class="btn red hide" type="button" id="gDel">Delete guest</button>
+      </div>
+    </form>
+
+    <!-- Bulk upload pane -->
+    <div id="fBulk" class="hide">
+      <p class="help">Paste rows from Excel or type one per line: <b>Name, Mobile</b> (optional 3rd column: <b>Note</b>). No need to repeat Side or Functions — every row uses Steps 1 &amp; 2 above.</p>
+      <textarea class="in" id="bText" style="margin-top:8px" placeholder="Hasan Merchant&#9;9821312220&#9;VIP table&#10;Rahul Shah&#9;9876543210"></textarea>
+      <div class="row" style="margin-top:12px">
+        <button class="btn ghost" type="button" id="bCheck">Check rows</button>
+        <button class="btn ghost" type="button" id="bCancel">Cancel</button>
+      </div>
+      <div id="bBanner"></div>
+      <div id="bPrev"></div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn" type="button" id="bSave" disabled>Save all</button>
+        <button class="btn ghost hide" type="button" id="bViewBatch">View these guests</button>
+      </div>
+    </div>
+  </div>
 </div></dialog>
 
 <script type="module">
@@ -163,24 +232,34 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebas
 import { getAuth, initializeAuth, inMemoryPersistence, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, signOut, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
 import { getFirestore, collection, doc, onSnapshot, writeBatch, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 
+const CFG = window.SA_CONFIG;
 const FNS = [
   {id:'haldi', name:'Haldi', l:'H'}, {id:'sangeet', name:'Sangeet', l:'S'},
   {id:'nikah', name:'Nikah', l:'N'}, {id:'reception', name:'Reception', l:'R'}
 ];
 const SALT = window.SA_SALT || 'SA27:';
-const OWNER = (window.SA_OWNER || '').toLowerCase();   // set in assets/firebase-config.js
+const OWNER = (window.SA_OWNER || '').toLowerCase();
 const MAX_ACCOUNTS = 4;
 const SITE = location.origin + location.pathname.replace(/admin\/?(index\.html)?$/, '');
 const app = initializeApp(window.SA_FB), auth = getAuth(app), db = getFirestore(app);
-// A second, throw-away sign-in used only to make a new family member's account, so the person adding them stays signed in.
 const adderAuth = initializeAuth(initializeApp(window.SA_FB, 'adder'), {persistence: inMemoryPersistence});
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const digits = v => { let d = String(v).replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); if (d.length === 11 && d.startsWith('0')) d = d.slice(1); return d; };
 async function sha256(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 function newCode(){ const a = 'abcdefghjkmnpqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint8Array(8)); return [...r].map(x => a[x % a.length]).join(''); }
-const link = g => SITE + '?i=' + g.code;
 const say = (el, cls, html) => { el.innerHTML = html ? '<div class="' + cls + '">' + html + '</div>' : ''; };
+
+function guestLink(g){
+  return CFG.inviteUrl(SITE, g.side, g.combo, g.functions, g.code);
+}
+function guestComboObj(g){
+  return CFG.findCombo(g.side, g.combo) || CFG.matchComboByFunctions(g.side, g.functions);
+}
+function guestComboLabel(g){
+  const c = guestComboObj(g);
+  return c ? c.label : CFG.comboSummary(g.functions);
+}
 
 /* ---------- Sign in ---------- */
 $('#fSign').addEventListener('submit', async e => {
@@ -201,7 +280,7 @@ $('#wDone').addEventListener('click', async () => { try { await auth.currentUser
 
 /* ---------- Live data ---------- */
 let invites = {}, priv = {}, rsvps = {}, unsub = [];
-let fnFilter = 'all', stFilter = 'all';
+let sideFilter = 'all', comboFilter = 'all', stFilter = 'all', dashSide = 'all';
 function view(v){ ['vSign', 'vWait', 'vApp'].forEach(id => $('#' + id).classList.toggle('hide', id !== v)); }
 onAuthStateChanged(auth, user => start(user));
 async function start(user){
@@ -250,11 +329,11 @@ async function indexOld(){
       for (const [c, p] of todo.slice(i, i + 200)){ b.set(doc(db, 'phones', await sha256(SALT + p.phone)), {code: c}); b.update(doc(db, 'invitePrivate', c), {indexed: true}); }
       await b.commit();
     }
-  } catch(e){ /* tried again next time the list changes */ }
+  } catch(e){}
   indexing = false;
 }
 
-/* ---------- Family accounts (owner, and anyone the owner lets add family) ---------- */
+/* ---------- Family accounts ---------- */
 let team = [], ME = {};
 function drawTeam(){
   const rows = [`<div class="g"><div class="top"><div><div class="nm">${esc(OWNER)}</div><div class="ph">Owner</div></div>${ME.isOwner ? '<span class="st rep">You</span>' : ''}</div></div>`]
@@ -301,46 +380,115 @@ $('#fTeam').addEventListener('submit', async e => {
   } finally { $('#tAdd').disabled = team.length >= MAX_ACCOUNTS - 1; }
 });
 
+/* ---------- Guests model & list ---------- */
 function guests(){
   return Object.entries(invites).map(([code, i]) => {
     const p = priv[code] || {}, r = rsvps[code] || null;
     const answers = (r && r.answers) || {};
     const anyYes = Object.values(answers).some(a => a.coming);
     const status = !r ? 'inv' : (anyYes ? 'rep' : 'no');
-    return {code, name: i.name || p.name || '', functions: i.functions || [], phone: p.phone || '', note: p.note || '', created: p.createdAt, r, answers, status};
+    const side = (i.side === 'bride' || i.side === 'groom') ? i.side : (p.side === 'bride' ? 'bride' : 'groom');
+    const functions = i.functions || [];
+    const matched = CFG.findCombo(side, i.combo || p.combo) || CFG.matchComboByFunctions(side, functions);
+    return {
+      code,
+      name: i.name || p.name || '',
+      side,
+      combo: matched ? matched.key : (i.combo || p.combo || ''),
+      slug: matched ? matched.slug : '',
+      comboLabel: matched ? matched.label : CFG.comboSummary(functions),
+      functions,
+      phone: p.phone || '',
+      note: p.note || '',
+      created: p.createdAt,
+      r, answers, status
+    };
   }).sort((a, b) => a.name.localeCompare(b.name));
 }
 const stName = {inv:'Invited', rep:'Replied', no:'Not coming'};
 
+function comboFilterOptions(){
+  if (sideFilter !== 'all'){
+    return CFG.sideInfo(sideFilter).combos.map(c => ({key: c.key, label: c.label}));
+  }
+  const seen = new Map();
+  Object.values(CFG.SIDES).forEach(s => s.combos.forEach(c => { if (!seen.has(c.key)) seen.set(c.key, c.label); }));
+  return [...seen.entries()].map(([key, label]) => ({key, label}));
+}
+
 function draw(){
   const all = guests();
-  // function chips
-  const fnCount = id => id === 'all' ? all.length : all.filter(g => g.functions.includes(id)).length;
-  $('#fnChips').innerHTML = [{id:'all', name:'All'}, ...FNS].map(f => `<button type="button" class="chip ${fnFilter === f.id ? 'on' : ''}" data-f="${f.id}">${f.name} · ${fnCount(f.id)}</button>`).join('');
-  const stCount = s => all.filter(g => (fnFilter === 'all' || g.functions.includes(fnFilter)) && (s === 'all' || g.status === s)).length;
+  // Side filter chips
+  const sideCount = s => s === 'all' ? all.length : all.filter(g => g.side === s).length;
+  $('#sideChips').innerHTML = [
+    {id:'all', label:'All sides'},
+    {id:'groom', label:'Groom'},
+    {id:'bride', label:'Bride'}
+  ].map(s => `<button type="button" class="chip ${sideFilter === s.id ? 'on' : ''}" data-side="${s.id}">${s.label} · ${sideCount(s.id)}</button>`).join('');
+  $('#sideChips').querySelectorAll('.chip').forEach(c => c.onclick = () => {
+    sideFilter = c.dataset.side;
+    const valid = comboFilterOptions().some(o => o.key === comboFilter);
+    if (!valid) comboFilter = 'all';
+    draw();
+  });
+
+  // Combo filter chips (scoped to selected side)
+  const sideScoped = sideFilter === 'all' ? all : all.filter(g => g.side === sideFilter);
+  const cOpts = comboFilterOptions();
+  const cCount = k => k === 'all' ? sideScoped.length : sideScoped.filter(g => g.combo === k).length;
+  $('#comboChips').innerHTML = [{key:'all', label:'All combos'}, ...cOpts]
+    .map(c => `<button type="button" class="chip ${comboFilter === c.key ? 'on' : ''}" data-combo="${c.key}">${esc(c.label)} · ${cCount(c.key)}</button>`).join('');
+  $('#comboChips').querySelectorAll('.chip').forEach(c => c.onclick = () => { comboFilter = c.dataset.combo; draw(); });
+
+  // Status filter chips
+  const comboScoped = comboFilter === 'all' ? sideScoped : sideScoped.filter(g => g.combo === comboFilter);
+  const stCount = s => s === 'all' ? comboScoped.length : comboScoped.filter(g => g.status === s).length;
   $('#stChips').innerHTML = ['all', 'inv', 'rep', 'no'].map(s => `<button type="button" class="chip ${stFilter === s ? 'on' : ''}" data-s="${s}">${s === 'all' ? 'Any status' : stName[s]} · ${stCount(s)}</button>`).join('');
-  $('#fnChips').querySelectorAll('.chip').forEach(c => c.onclick = () => { fnFilter = c.dataset.f; draw(); });
   $('#stChips').querySelectorAll('.chip').forEach(c => c.onclick = () => { stFilter = c.dataset.s; draw(); });
+
   const q = $('#q').value.trim().toLowerCase(), qd = digits(q);
-  const shown = all.filter(g => (fnFilter === 'all' || g.functions.includes(fnFilter)) && (stFilter === 'all' || g.status === stFilter)
-    && (!q || g.name.toLowerCase().includes(q) || (qd && g.phone.includes(qd)) || g.note.toLowerCase().includes(q)));
-  $('#list').innerHTML = shown.length ? shown.map(g => `<div class="g">
-      <div class="top"><div><div class="nm">${esc(g.name)}</div><div class="ph">+91 ${esc(g.phone)}</div>${g.note ? `<div class="note">${esc(g.note)}</div>` : ''}</div>
-        <span class="st ${g.status}">${stName[g.status]}</span></div>
+  const shown = comboScoped.filter(g => (stFilter === 'all' || g.status === stFilter)
+    && (!q || g.name.toLowerCase().includes(q) || (qd && g.phone.includes(qd)) || g.note.toLowerCase().includes(q) || g.slug.toLowerCase().includes(q) || g.comboLabel.toLowerCase().includes(q)));
+
+  $('#list').innerHTML = shown.length ? shown.map(g => {
+    const sInfo = CFG.sideInfo(g.side);
+    return `<div class="g">
+      <div class="top">
+        <div>
+          <div class="nm">${esc(g.name)}</div>
+          <div class="ph">+91 ${esc(g.phone)}</div>
+          <div class="meta">
+            <span class="badge ${g.side}">${esc(sInfo.shortLabel)}</span>
+            <span class="badge combo">${esc(g.comboLabel)}${g.slug ? ' · /' + esc(g.slug) : ''}</span>
+          </div>
+          ${g.note ? `<div class="note">${esc(g.note)}</div>` : ''}
+        </div>
+        <span class="st ${g.status}">${stName[g.status]}</span>
+      </div>
       <div class="tags">${FNS.filter(f => g.functions.includes(f.id)).map(f => { const a = g.answers[f.id]; return `<span class="tag ${a ? (a.coming ? 'y' : 'n') : ''}">${f.name}${a ? (a.coming ? ' · ' + a.count : ' ✗') : ''}</span>`; }).join('')}</div>
       ${g.r && g.r.message ? `<p class="help">“${esc(g.r.message)}”</p>` : ''}
-      <div class="acts"><a class="btn wa sm" target="_blank" rel="noopener" href="${waLink(g)}">WhatsApp</a>
+      <div class="acts">
+        <a class="btn wa sm" target="_blank" rel="noopener" href="${waLink(g)}">WhatsApp</a>
         <button class="btn ghost sm" type="button" data-copy="${g.code}">Copy link</button>
-        <button class="btn ghost sm" type="button" data-edit="${g.code}">Edit</button></div>
-    </div>`).join('') : '<p class="help" style="text-align:center;margin-top:24px">No guests yet. Tap “+ Add guest” to start.</p>';
-  $('#list').querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => { const g = all.find(x => x.code === b.dataset.copy); try { await navigator.clipboard.writeText(link(g)); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy link', 1500); } catch(e){ prompt('Copy this link', link(g)); } });
-  $('#list').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openGuest(all.find(x => x.code === b.dataset.edit)));
+        <button class="btn ghost sm" type="button" data-edit="${g.code}">Edit</button>
+      </div>
+    </div>`;
+  }).join('') : '<p class="help" style="text-align:center;margin-top:24px">No guests match these filters yet. Tap “+ Add guest” to start.</p>';
+
+  $('#list').querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+    const g = all.find(x => x.code === b.dataset.copy);
+    const url = guestLink(g);
+    try { await navigator.clipboard.writeText(url); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy link', 1500); }
+    catch(e){ prompt('Copy this link', url); }
+  });
+  $('#list').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openGuest(all.find(x => x.code === b.dataset.edit), 'single'));
   drawDash(all);
 }
 $('#q').addEventListener('input', draw);
 
 function waLink(g){
-  const text = `Dear ${g.name},\n\nWith great joy, our families invite you to celebrate the wedding of Shahid & Aafreen.\n\nYour personal invitation:\n${link(g)}\n\nKindly RSVP by 1st January 2027.\nWith love, Shamsha & Mehboob Jeena`;
+  const sInfo = CFG.sideInfo(g.side);
+  const text = `Dear ${g.name},\n\nWith great joy, our families invite you to celebrate the wedding of Shahid & Aafreen.\n\nYour personal invitation:\n${guestLink(g)}\n\nKindly RSVP by 1st January 2027.\n${sInfo.loveLine}`;
   return 'https://wa.me/91' + g.phone + '?text=' + encodeURIComponent(text);
 }
 
@@ -348,14 +496,22 @@ function waLink(g){
 function totals(all){
   return FNS.map(f => {
     const inv = all.filter(g => g.functions.includes(f.id));
-    let coming = 0, yes = 0, notComing = 0, waiting = 0;   // coming = guests; the rest count invitations
+    let coming = 0, yes = 0, notComing = 0, waiting = 0;
     inv.forEach(g => { const a = g.answers[f.id]; if (!a) waiting++; else if (a.coming){ yes++; coming += a.count; } else notComing++; });
     return {f, coming, yes, waiting, notComing, parties: inv.length};
   });
 }
 function drawDash(all){
-  const t = totals(all);
-  $('#dTotal').textContent = all.length + ' invitations · ' + all.filter(g => g.r).length + ' replied';
+  $('#dSideChips').innerHTML = [
+    {id:'all', label:'All sides'},
+    {id:'groom', label:'Groom'},
+    {id:'bride', label:'Bride'}
+  ].map(s => `<button type="button" class="chip ${dashSide === s.id ? 'on' : ''}" data-ds="${s.id}">${s.label} · ${s.id === 'all' ? all.length : all.filter(g => g.side === s.id).length}</button>`).join('');
+  $('#dSideChips').querySelectorAll('.chip').forEach(c => c.onclick = () => { dashSide = c.dataset.ds; drawDash(all); });
+
+  const scoped = dashSide === 'all' ? all : all.filter(g => g.side === dashSide);
+  const t = totals(scoped);
+  $('#dTotal').textContent = scoped.length + ' invitations · ' + scoped.filter(g => g.r).length + ' replied';
   $('#dash').innerHTML = t.map(x => {
     const w = v => x.parties ? (100 * v / x.parties).toFixed(1) + '%' : '0';
     return `<div class="fcard"><div class="t">${x.f.name}</div>
@@ -366,7 +522,9 @@ function drawDash(all){
 }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
-  $('#tList').classList.toggle('hide', b.dataset.tab !== 'list'); $('#tDash').classList.toggle('hide', b.dataset.tab !== 'dash'); $('#tTeam').classList.toggle('hide', b.dataset.tab !== 'team');
+  $('#tList').classList.toggle('hide', b.dataset.tab !== 'list');
+  $('#tDash').classList.toggle('hide', b.dataset.tab !== 'dash');
+  $('#tTeam').classList.toggle('hide', b.dataset.tab !== 'team');
   $('#bAdd').classList.toggle('hide', b.dataset.tab !== 'list');
 });
 
@@ -374,39 +532,140 @@ $('#bXls').addEventListener('click', async () => {
   const XLSX = await import('https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs');
   const all = guests(), wb = XLSX.utils.book_new();
   const rows = all.map(g => {
-    const o = {Name: g.name, Mobile: '+91 ' + g.phone, Note: g.note, Status: stName[g.status]};
+    const o = {Name: g.name, Mobile: '+91 ' + g.phone, Side: CFG.sideInfo(g.side).shortLabel, Combo: g.comboLabel, Slug: g.slug ? '/' + g.slug : '', Note: g.note, Status: stName[g.status]};
     FNS.forEach(f => { const a = g.answers[f.id]; o[f.name] = !g.functions.includes(f.id) ? '' : !a ? 'Waiting' : a.coming ? a.count : 'No'; });
-    o.Message = (g.r && g.r.message) || ''; o.Link = link(g); return o;
+    o.Message = (g.r && g.r.message) || '';
+    o.Link = guestLink(g);
+    return o;
   });
   const sum = totals(all).map(x => ({Function: x.f.name, Invitations: x.parties, 'Guests coming': x.coming, 'Invitations said yes': x.yes, 'Invitations waiting': x.waiting, 'Invitations said no': x.notComing}));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sum), 'Totals');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'All guests');
   FNS.forEach(f => {
-    const fr = all.filter(g => g.functions.includes(f.id)).map(g => { const a = g.answers[f.id]; return {Name: g.name, Mobile: '+91 ' + g.phone, Answer: !a ? 'Waiting' : a.coming ? 'Coming' : 'Not coming', Guests: a && a.coming ? a.count : 0, Note: g.note}; });
+    const fr = all.filter(g => g.functions.includes(f.id)).map(g => {
+      const a = g.answers[f.id];
+      return {Name: g.name, Mobile: '+91 ' + g.phone, Side: CFG.sideInfo(g.side).shortLabel, Combo: g.comboLabel, Answer: !a ? 'Waiting' : a.coming ? 'Coming' : 'Not coming', Guests: a && a.coming ? a.count : 0, Note: g.note};
+    });
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fr.length ? fr : [{Name: 'No guests'}]), f.name);
   });
   XLSX.writeFile(wb, 'Shahid-Aafreen-RSVPs.xlsx');
 });
 
-/* ---------- Add / edit ---------- */
-let editing = null;
-$('#gFns').innerHTML = FNS.map(f => `<label><input type="checkbox" value="${f.id}" checked> ${f.name}</label>`).join('');
-function openGuest(g){
-  editing = g || null; say($('#gMsg'));
-  $('#gTitle').textContent = g ? 'Edit guest' : 'Add a guest';
-  $('#gName').value = g ? g.name : ''; $('#gPhone').value = g ? g.phone : ''; $('#gNote').value = g ? g.note : '';
-  $('#gFns').querySelectorAll('input').forEach(i => i.checked = g ? g.functions.includes(i.value) : true);
+/* ---------- Guided 3-step Add (Single / Bulk) & Edit ---------- */
+let editing = null, selSide = '', selCombo = '', addMode = 'single', bulkRows = [], lastSavedBatch = null;
+
+function renderSideAndCombo(){
+  $('#gSidePick').querySelectorAll('.pick-btn').forEach(b => b.classList.toggle('on', b.dataset.side === selSide));
+  const wrap = $('#gComboWrap');
+  if (!selSide){
+    wrap.innerHTML = '<p class="help" style="margin-top:0">Select Groom or Bride first to see that side\'s combos.</p>';
+  } else {
+    const sInfo = CFG.sideInfo(selSide);
+    wrap.innerHTML = sInfo.combos.map(c => `<button type="button" class="combo-btn ${selCombo === c.key ? 'on' : ''}" data-combo="${c.key}">
+      <span class="c-left"><b>${esc(c.label)}</b><small>${esc(CFG.comboSummary(c.functions))}</small></span>
+      <span class="c-slug">/${esc(c.slug)}</span>
+    </button>`).join('');
+    wrap.querySelectorAll('.combo-btn').forEach(b => b.onclick = () => {
+      selCombo = b.dataset.combo;
+      renderSideAndCombo();
+      refreshBulkBanner();
+      refreshEditWarn();
+    });
+  }
+  const cObj = selSide && selCombo ? CFG.findCombo(selSide, selCombo) : null;
+  const prev = $('#gSlugPrev');
+  if (cObj){
+    prev.classList.remove('hide');
+    prev.innerHTML = 'Link preview: <b>' + esc(SITE + cObj.slug + '?i=CODE') + '</b>';
+  } else {
+    prev.classList.add('hide');
+  }
+  $('#gStep3').classList.toggle('locked', !cObj);
+  $('#gModeTabs').classList.toggle('hide', !!editing);
+  $('#gStep3Lbl').innerHTML = editing
+    ? '<span class="step-n">3</span>Guest details'
+    : '<span class="step-n">3</span>Add invitees (single or bulk)';
+  const showBulk = !editing && addMode === 'bulk';
+  $('#fGuest').classList.toggle('hide', showBulk);
+  $('#fBulk').classList.toggle('hide', !showBulk);
+  $('#gModeTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.mode === addMode));
+  refreshBulkBanner();
+}
+
+function refreshEditWarn(){
+  const warn = $('#gWarn');
+  if (!editing || !selSide || !selCombo){ warn.innerHTML = ''; return; }
+  const cObj = CFG.findCombo(selSide, selCombo); if (!cObj) return;
+  const dropped = Object.keys(editing.answers || {}).filter(fn => !cObj.functions.includes(fn));
+  if (dropped.length){
+    const names = dropped.map(fn => CFG.FN_NAME[fn] || fn).join(', ');
+    say(warn, 'warn', 'Heads up: this guest already has an RSVP recorded for <b>' + esc(names) + '</b>, which is not in the new combo.');
+  } else warn.innerHTML = '';
+}
+
+function refreshBulkBanner(){
+  const b = $('#bBanner');
+  if (addMode !== 'bulk' || editing){ b.innerHTML = ''; return; }
+  const good = bulkRows.filter(r => !r.bad).length;
+  const cObj = selSide && selCombo ? CFG.findCombo(selSide, selCombo) : null;
+  if (!cObj || !good){ b.innerHTML = ''; return; }
+  const sInfo = CFG.sideInfo(selSide);
+  b.innerHTML = `<div class="batch-banner">Saving <b>${good}</b> ${good === 1 ? 'guest' : 'guests'} → <b>${esc(sInfo.label)}</b> · <b>${esc(cObj.label)}</b> (/${esc(cObj.slug)})</div>`;
+}
+
+$('#gSidePick').querySelectorAll('.pick-btn').forEach(b => b.onclick = () => {
+  const next = b.dataset.side;
+  if (selSide !== next){ selSide = next; selCombo = ''; }
+  renderSideAndCombo();
+  refreshEditWarn();
+});
+$('#gModeTabs').querySelectorAll('button').forEach(b => b.onclick = () => {
+  addMode = b.dataset.mode;
+  renderSideAndCombo();
+});
+
+function openGuest(g, mode){
+  editing = g || null;
+  addMode = editing ? 'single' : (mode || 'single');
+  bulkRows = []; lastSavedBatch = null;
+  say($('#gMsg')); say($('#gWarn')); $('#bPrev').innerHTML = ''; $('#bBanner').innerHTML = '';
+  $('#bText').value = ''; $('#bSave').disabled = true; $('#bViewBatch').classList.add('hide');
+  $('#gTitle').textContent = g ? 'Edit guest' : 'Add invitees';
+  $('#gName').value = g ? g.name : '';
+  $('#gPhone').value = g ? g.phone : '';
+  $('#gNote').value = g ? g.note : '';
+  if (g){
+    selSide = g.side || 'groom';
+    const m = CFG.findCombo(selSide, g.combo) || CFG.matchComboByFunctions(selSide, g.functions);
+    selCombo = m ? m.key : '';
+  } else {
+    selSide = '';
+    selCombo = '';
+  }
   $('#gDel').classList.toggle('hide', !g);
+  renderSideAndCombo();
   $('#dGuest').showModal();
 }
-$('#bAdd').onclick = () => openGuest(null);
+$('#bAdd').onclick = () => openGuest(null, 'single');
+$('#bBulk').onclick = () => openGuest(null, 'bulk');
 $('#gCancel').onclick = () => $('#dGuest').close();
+$('#bCancel').onclick = () => $('#dGuest').close();
+$('#bViewBatch').onclick = () => {
+  if (lastSavedBatch){
+    sideFilter = lastSavedBatch.side;
+    comboFilter = lastSavedBatch.combo;
+    stFilter = 'all';
+    $('#q').value = '';
+    draw();
+  }
+  $('#dGuest').close();
+};
 
 async function writeGuest(batch, g, old){
   const code = old ? old.code : newCode();
   const hash = await sha256(SALT + g.phone);
-  batch.set(doc(db, 'invites', code), {name: g.name, functions: g.functions});
-  batch.set(doc(db, 'invitePrivate', code), {name: g.name, phone: g.phone, note: g.note || '', indexed: true, createdAt: old && old.created ? old.created : serverTimestamp()});
+  batch.set(doc(db, 'invites', code), {name: g.name, functions: g.functions, side: g.side, combo: g.combo});
+  batch.set(doc(db, 'invitePrivate', code), {name: g.name, phone: g.phone, note: g.note || '', side: g.side, combo: g.combo, indexed: true, createdAt: old && old.created ? old.created : serverTimestamp()});
   if (old && old.phone !== g.phone){
     const oldHash = await sha256(SALT + old.phone), oldId = code + '_' + oldHash;
     batch.delete(doc(db, 'keys', oldId)); batch.delete(doc(db, 'phones', oldHash));
@@ -414,27 +673,38 @@ async function writeGuest(batch, g, old){
     if (prev.exists()){ batch.set(doc(db, 'rsvps', code + '_' + hash), prev.data()); batch.delete(doc(db, 'rsvps', oldId)); }
   }
   batch.set(doc(db, 'keys', code + '_' + hash), {code});
-  batch.set(doc(db, 'phones', hash), {code});        // lets the plain invitation link find this guest by number
+  batch.set(doc(db, 'phones', hash), {code});
   return code;
 }
+
 function validate(g, skipCode){
+  if (!g.side) return 'Select Groom or Bride first.';
+  if (!g.combo || !g.functions.length) return 'Select a function combo first.';
   if (!g.name) return 'Please type the guest\'s name.';
   if (g.phone.length !== 10) return 'The mobile number needs 10 digits.';
-  if (!g.functions.length) return 'Tick at least one function.';
   const dup = guests().find(x => x.phone === g.phone && x.code !== skipCode);
   if (dup) return 'This number is already on the list (' + esc(dup.name) + ').';
   return '';
 }
+
 $('#fGuest').addEventListener('submit', async e => {
   e.preventDefault();
-  const g = {name: $('#gName').value.trim(), phone: digits($('#gPhone').value), note: $('#gNote').value.trim(),
-    functions: [...$('#gFns').querySelectorAll('input:checked')].map(i => i.value)};
+  const cObj = selSide && selCombo ? CFG.findCombo(selSide, selCombo) : null;
+  const g = {
+    name: $('#gName').value.trim(),
+    phone: digits($('#gPhone').value),
+    note: $('#gNote').value.trim(),
+    side: selSide,
+    combo: cObj ? cObj.key : '',
+    functions: cObj ? cObj.functions.slice() : []
+  };
   const bad = validate(g, editing && editing.code); if (bad){ say($('#gMsg'), 'err', bad); return; }
   $('#gSave').disabled = true;
   try { const b = writeBatch(db); await writeGuest(b, g, editing); await b.commit(); $('#dGuest').close(); }
   catch(err){ say($('#gMsg'), 'err', 'Could not save. Please check your connection and try again.'); }
   $('#gSave').disabled = false;
 });
+
 $('#gDel').onclick = async () => {
   if (!editing || !confirm('Delete ' + editing.name + '? Their link will stop working and any RSVP is removed.')) return;
   const h = await sha256(SALT + editing.phone), b = writeBatch(db), id = editing.code + '_' + h;
@@ -443,41 +713,52 @@ $('#gDel').onclick = async () => {
   try { await b.commit(); $('#dGuest').close(); } catch(err){ say($('#gMsg'), 'err', 'Could not delete. Please try again.'); }
 };
 
-/* ---------- Bulk paste ---------- */
-let bulkRows = [];
-$('#bBulk').onclick = () => { $('#bText').value = ''; $('#bPrev').innerHTML = ''; $('#bSave').disabled = true; $('#dBulk').showModal(); };
-$('#bClose').onclick = () => $('#dBulk').close();
-function parseFns(s){
-  s = String(s || '').trim().toLowerCase(); if (!s || s === 'all') return FNS.map(f => f.id);
-  const out = new Set();
-  s.split(/[\s,;/+&]+/).forEach(w => { const f = FNS.find(f => f.l.toLowerCase() === w || f.name.toLowerCase() === w || f.id === w); if (f) out.add(f.id); });
-  return FNS.map(f => f.id).filter(id => out.has(id));
-}
+/* ---------- Bulk upload (uses Steps 1 & 2 above) ---------- */
 $('#bCheck').onclick = () => {
+  const cObj = selSide && selCombo ? CFG.findCombo(selSide, selCombo) : null;
+  if (!cObj){ $('#bPrev').innerHTML = '<div class="err">Select Groom or Bride and a function combo first.</div>'; return; }
   const lines = $('#bText').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   const seen = new Set();
   bulkRows = lines.map(l => {
     const c = l.includes('\t') ? l.split('\t') : l.split(/\s*,\s*/);
-    if (/^\s*\d+\s*$/.test(c[2] || '')) c.splice(2, 1);   // an old sheet with a guest-number column: skip that column
-    const g = {name: (c[0] || '').trim(), phone: digits(c[1] || ''), functions: parseFns(c[2]), note: (c[3] || '').trim()};
+    const name = (c[0] || '').trim();
+    const phone = digits(c[1] || '');
+    const note = c.slice(2).join(' ').trim();
+    const g = {name, phone, note, side: selSide, combo: cObj.key, functions: cObj.functions.slice()};
     let bad = validate(g);
     if (!bad && seen.has(g.phone)) bad = 'Same number twice in the pasted rows.';
     seen.add(g.phone); g.bad = bad; return g;
   }).filter(g => !/^name$/i.test(g.name));
   const good = bulkRows.filter(g => !g.bad).length;
-  $('#bPrev').innerHTML = `<p class="help">${good} of ${bulkRows.length} rows are ready${good < bulkRows.length ? '; rows with a problem will be skipped' : ''}.</p>
-    <table class="prev"><tr><th>Name</th><th>Mobile</th><th>Functions</th></tr>${bulkRows.map(g => `<tr class="${g.bad ? 'bad' : ''}"><td>${esc(g.name)}${g.bad ? '<br><small>' + g.bad + '</small>' : ''}</td><td>${esc(g.phone)}</td><td>${g.functions.map(f => FNS.find(x => x.id === f).l).join(' ')}</td></tr>`).join('')}</table>`;
+  $('#bPrev').innerHTML = bulkRows.length
+    ? `<p class="help">${good} of ${bulkRows.length} rows are ready${good < bulkRows.length ? '; rows with a problem will be skipped' : ''}.</p>
+       <table class="prev"><tr><th>Name</th><th>Mobile</th><th>Note</th></tr>${bulkRows.map(g => `<tr class="${g.bad ? 'bad' : ''}"><td>${esc(g.name)}${g.bad ? '<br><small>' + g.bad + '</small>' : ''}</td><td>${esc(g.phone)}</td><td>${esc(g.note)}</td></tr>`).join('')}</table>`
+    : '<p class="help">Paste at least one row with Name and 10-digit Mobile number.</p>';
+  refreshBulkBanner();
   $('#bSave').disabled = !good;
+  $('#bViewBatch').classList.add('hide');
 };
+
 $('#bSave').onclick = async () => {
-  const good = bulkRows.filter(g => !g.bad); if (!good.length) return;
+  const cObj = selSide && selCombo ? CFG.findCombo(selSide, selCombo) : null;
+  const good = bulkRows.filter(g => !g.bad); if (!good.length || !cObj) return;
   $('#bSave').disabled = true;
   try {
-    for (let i = 0; i < good.length; i += 100){       // Firestore takes up to 500 writes per batch (4 per guest)
-      const b = writeBatch(db); for (const g of good.slice(i, i + 100)) await writeGuest(b, g, null); await b.commit();
+    for (let i = 0; i < good.length; i += 100){
+      const b = writeBatch(db);
+      for (const g of good.slice(i, i + 100)) await writeGuest(b, g, null);
+      await b.commit();
     }
-    $('#bPrev').innerHTML = '<div class="ok">' + good.length + ' guests saved.</div>'; bulkRows = [];
-  } catch(err){ $('#bPrev').insertAdjacentHTML('beforeend', '<div class="err">Some guests could not be saved. Please try again.</div>'); $('#bSave').disabled = false; }
+    const sInfo = CFG.sideInfo(selSide);
+    lastSavedBatch = {side: selSide, combo: selCombo};
+    $('#bPrev').innerHTML = `<div class="ok"><b>${good.length}</b> ${good.length === 1 ? 'guest' : 'guests'} saved to <b>${esc(sInfo.label)} · ${esc(cObj.label)}</b> (/${esc(cObj.slug)}).</div>`;
+    $('#bBanner').innerHTML = '';
+    $('#bViewBatch').classList.remove('hide');
+    bulkRows = [];
+  } catch(err){
+    $('#bPrev').insertAdjacentHTML('beforeend', '<div class="err">Some guests could not be saved. Please try again.</div>');
+    $('#bSave').disabled = false;
+  }
 };
 </script>
 </body>

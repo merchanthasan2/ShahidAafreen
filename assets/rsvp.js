@@ -157,13 +157,14 @@ async function checkNumber(raw){
   try {
     const hash = await sha256((window.SA_SALT || 'SA27:') + d);
     let found = guest;
-    if (!found){                                   // plain link: find the invitation from the number
+    if (!found){                                   // plain/standalone link: find the invitation from the number
       const ph = await getDoc('phones/' + hash);
       const code = ph && ph.fields && ph.fields.code && ph.fields.code.stringValue;
       const inv = code ? await getDoc('invites/' + code) : null;
       if (inv && inv.fields){
         const f = inv.fields;
         found = {code, name: (f.name && f.name.stringValue) || '',
+          side: (f.side && f.side.stringValue) || 'groom',
           functions: ((f.functions && f.functions.arrayValue && f.functions.arrayValue.values) || []).map(v => v.stringValue)};
       }
     }
@@ -177,7 +178,7 @@ async function checkNumber(raw){
       render(); return;
     }
     setTries({n: 0, t: 0});
-    if (!guest){ guest = found; events = allEvents.filter(e => found.functions.includes(e.id)); plainKeep(); }
+    if (!guest){ guest = found; events = eventCatalog().filter(e => found.functions.includes(e.id)); plainKeep(); }
     state.id = id;
     const prev = await getDoc('rsvps/' + id).catch(() => null);
     if (prev && prev.fields){
@@ -208,8 +209,9 @@ async function send(){
 }
 
 let allEvents = [];
+const eventCatalog = () => (window.SA_ALL_EVENTS && window.SA_ALL_EVENTS.length ? window.SA_ALL_EVENTS : allEvents);
 const PLAIN = 'sa-rsvp-plain';
-function plainKeep(){ try { localStorage.setItem(PLAIN, JSON.stringify({code: guest.code, name: guest.name, functions: guest.functions, id: state.id})); } catch(e){} }
+function plainKeep(){ try { localStorage.setItem(PLAIN, JSON.stringify({code: guest.code, name: guest.name, side: guest.side || 'groom', functions: guest.functions, id: state.id})); } catch(e){} }
 function setup(ev){
   const inner = document.querySelector('#rsvp .inner');
   if (!inner) return;
@@ -222,8 +224,8 @@ function setup(ev){
   const love = inner.querySelector('.love');
   inner.insertBefore(box, love || null);
   if (!guest){
-    // plain link: this phone may have answered before
-    try { const k = JSON.parse(localStorage.getItem(PLAIN) || 'null'); if (k && k.id && k.code){ guest = {code: k.code, name: k.name, functions: k.functions || []}; events = allEvents.filter(e => guest.functions.includes(e.id)); state.id = k.id; } } catch(e){}
+    // plain/standalone link: this phone may have answered before
+    try { const k = JSON.parse(localStorage.getItem(PLAIN) || 'null'); if (k && k.id && k.code){ guest = {code: k.code, name: k.name, side: k.side || 'groom', functions: k.functions || []}; events = eventCatalog().filter(e => guest.functions.includes(e.id)); state.id = k.id; } } catch(e){}
   } else {
     try { const id = localStorage.getItem('sa-rsvp-' + guest.code); if (id){ state.id = id; } } catch(e){}
   }

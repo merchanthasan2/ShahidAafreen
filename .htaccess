@@ -1,0 +1,13 @@
+RewriteEngine On
+
+# Redirect legacy admin.html to /admin/
+RewriteRule ^admin\.html$ /admin/ [R=301,L]
+
+# Never serve internal files even if uploaded by mistake
+RewriteRule ^(docs|TRACKER\.md|_redirects|\.cpanel\.yml|\.git)(/|$) - [F,L,NC]
+
+# Strip trailing slash on invite combo slugs so relative assets/ paths resolve cleanly
+RewriteRule ^(GoldenLantern|StarlitArch|WarmSaffron|MidnightVelvet|RedMango|WinterWedding|SilverJasmine|AmberCourtyard)/$ /$1 [R=301,L,NC,QSA]
+
+# Route all 8 case-insensitive invite combo slugs to /index.html (preserving ?i=CODE)
+RewriteRule ^(GoldenLantern|StarlitArch|WarmSaffron|MidnightVelvet|RedMango|WinterWedding|SilverJasmine|AmberCourtyard)$ /index.html [L,NC,QSA]

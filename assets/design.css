@@ -298,3 +298,38 @@
 .env-bism{top:5.5%;padding:.85em 1.5em .75em;
   background:radial-gradient(closest-side,rgba(243,235,217,.95) 50%,rgba(243,235,217,.75) 72%,rgba(243,235,217,0) 100%)}
 .env-bism .eb-orn{position:static;transform:none;background:none;padding:0;margin:0 0 .12em}
+
+/* ---- Dynamic scratch-card grid (1, 2, 3, or 4 cards per combo) ---- */
+.cards[data-count="1"]{grid-template-columns:minmax(150px,196px);justify-content:center}
+.cards[data-count="1"] .card .under{gap:4px;padding:14% 8px}
+.cards[data-count="1"] .card .under .d{font-size:48px}
+.cards[data-count="1"] .card .under .m{font-size:11px;letter-spacing:.12em}
+.cards[data-count="1"] .card .under .n{font-size:30px;margin-top:6px}
+.cards[data-count="1"] .card .under .t{font-size:12px;letter-spacing:.1em}
+.cards[data-count="1"] .card .under .v{font-size:11px;margin-top:6px}
+
+.cards[data-count="2"]{grid-template-columns:repeat(2,minmax(0,170px));justify-content:center;gap:14px}
+.cards[data-count="2"] .card .under{gap:3px;padding:14% 6px}
+.cards[data-count="2"] .card .under .d{font-size:42px}
+.cards[data-count="2"] .card .under .m{font-size:10px;letter-spacing:.08em}
+.cards[data-count="2"] .card .under .n{font-size:27px;margin-top:5px}
+.cards[data-count="2"] .card .under .t{font-size:11px;letter-spacing:.08em}
+.cards[data-count="2"] .card .under .v{font-size:10px;margin-top:4px}
+
+.cards[data-count="3"]{grid-template-columns:repeat(3,minmax(0,126px));justify-content:center;gap:9px}
+.cards[data-count="3"] .card .under{gap:2px;padding:13% 4px}
+.cards[data-count="3"] .card .under .d{font-size:36px}
+.cards[data-count="3"] .card .under .m{font-size:8.5px;letter-spacing:.06em}
+.cards[data-count="3"] .card .under .n{font-size:23px;margin-top:4px}
+.cards[data-count="3"] .card .under .t{font-size:9.5px;letter-spacing:.06em}
+.cards[data-count="3"] .card .under .v{font-size:9.5px;margin-top:3px}
+
+/* ---- Invalid / unreachable personal invite screen ---- */
+html.inv-err-page body{background:var(--page)}
+.inv-error{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:32px 24px;text-align:center;color:var(--text)}
+.inv-err-k{font-family:var(--names);font-size:40px;color:#6B3A1E;line-height:1.1;margin-bottom:10px}
+.inv-error h2{font-family:var(--serif);font-size:24px;font-weight:600;color:var(--brown-ink);margin-bottom:10px}
+.inv-error p:last-of-type{font-family:var(--sans);font-size:13px;line-height:1.65;color:var(--grey-ink);max-width:320px;margin-bottom:22px}
+.inv-err-acts{display:flex;flex-direction:column;gap:10px;width:min(280px,100%)}
+.inv-err-acts .rs-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}

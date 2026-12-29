@@ -270,6 +270,7 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
 </style>
 <link rel="stylesheet" href="assets/motion.css">
 <link rel="stylesheet" href="assets/design.css">
+<script src="assets/invites-config.js"></script>
 <script src="assets/firebase-config.js"></script>
 </head>
 <body class="">
@@ -386,9 +387,20 @@ const ASSETS = {
   reception:'reception.jpg'
 };
 const url = k => ASSETS.base + ASSETS[k];
-const RSVP_PHONE = '+91 77210 44555';
+let RSVP_PHONE = '+91 77210 44555';
+let SIDE = (window.SA_CONFIG && window.SA_CONFIG.sideInfo('groom')) || {
+  id:'groom', loveLine:'With love, Shamsha & Mehboob Jeena', rsvpPhone:RSVP_PHONE,
+  nikah:{
+    bismillahEn:'In the name of Allah, the most Beneficent, the most Merciful.',
+    quote:'“And among His signs is that He created for you spouses from among yourselves that you may find tranquility in them; and He placed between you affection and mercy.”',
+    ref:'Qur’an 30:21', together:'Together with their families',
+    firstName:'Shahid', firstParents:'Son of Shamsha & Mehboob Jeena',
+    secondName:'Aafreen', secondParents:'Daughter of Salima & Amin Merchant',
+    request:'Request the honour of your presence as they embark on their sacred journey of marriage.'
+  }
+};
 const WEDDING = new Date('2027-01-24T11:00:00+05:30').getTime();
-let TARGET = WEDDING;               // a personal invite counts down to that guest's first function
+let TARGET = WEDDING;               // a filtered invite counts down to that guest's first function
 
 /* ---------- Data ---------- */
 const EVENTS = [
@@ -456,20 +468,25 @@ function mapLink(e){
   return apple ? 'https://maps.apple.com/?daddr=' + dest + '&dirflg=d'
                : 'https://www.google.com/maps/dir/?api=1&destination=' + dest;
 }
+function capName(name){
+  const s = String(name || '');
+  return s ? `<span class="cap">${esc(s[0])}</span>${esc(s.slice(1))}` : '';
+}
 function eventHTML(e){
+  const nk = SIDE.nikah;
   const extra = e.nikah ? `
     <div class="nikah-extra">
       <p class="arabic" dir="rtl" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
-      <p class="caps">In the name of Allah, the most Beneficent, the most Merciful.</p>
-      <p class="quote">“And among His signs is that He created for you spouses from among yourselves that you may find tranquility in them; and He placed between you affection and mercy.”</p>
-      <p class="caps ref">Qur’an 30:21</p>
-      <p class="caps grey">Together with their families</p>
-      <p class="script name-s"><span class="cap">S</span>hahid</p>
-      <p class="caps parents">Son of Shamsha Jeena &amp; Mehboob Jeena</p>
+      <p class="caps">${esc(nk.bismillahEn)}</p>
+      <p class="quote">${esc(nk.quote)}</p>
+      <p class="caps ref">${esc(nk.ref)}</p>
+      <p class="caps grey">${esc(nk.together)}</p>
+      <p class="script name-s">${capName(nk.firstName)}</p>
+      <p class="caps parents">${esc(nk.firstParents)}</p>
       <p class="name-s amp"><img class="type-img" src="assets/type/nikah-amp.png" width="73" height="111" alt="&amp;"></p>
-      <p class="script name-s"><span class="cap">A</span>afreen</p>
-      <p class="caps parents">Daughter of Salima Merchant &amp; Amin Merchant</p>
-      <p class="caps grey thin" style="margin-top:12px">Request the honour of your presence as they embark on their sacred journey of marriage.</p>
+      <p class="script name-s">${capName(nk.secondName)}</p>
+      <p class="caps parents">${esc(nk.secondParents)}</p>
+      <p class="caps grey thin" style="margin-top:12px">${esc(nk.request)}</p>
     </div>` : `<p class="caps intro">${esc(e.intro)}</p>`;
   const dots = e.dots.length ? `<div class="dots" aria-hidden="true">${e.dots.map(c => `<i style="background:${c}"></i>`).join('')}</div>` : '';
   return `<article class="event fade-in" id="${e.id}" aria-label="${esc(e.name)}">
@@ -493,6 +510,9 @@ function eventHTML(e){
 function renderEvents(){
   $('#events').innerHTML = EVENTS.map(eventHTML).join('');
   $('#rsvpLine').innerHTML = 'Please RSVP on <a class="tel" href="tel:' + esc(RSVP_PHONE.replace(/[^+\d]/g, '')) + '">' + esc(RSVP_PHONE) + '</a> by 1st January 2027';
+  const love = $('#rsvp .love'); if (love) love.textContent = SIDE.loveLine;
+  const deco = $('#countdown .deco');
+  if (deco && window.SA_CONFIG) deco.textContent = window.SA_CONFIG.countdownCaption(EVENTS.map(e => e.id));
 }
 
 /* ---------- Scroll reveal ---------- */
@@ -551,13 +571,13 @@ function paintFoil(canvas, ctx, w, h, name){
   ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1;
   for (let i = -h; i < w; i += 9){ ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i + h, h); ctx.stroke(); }
   ctx.fillStyle = 'rgba(94,68,18,.82)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const fs = Math.max(9, Math.min(12, w / 7.5));
+  const fs = Math.max(9.5, Math.min(16, w / 7.5));
   ctx.font = '600 ' + fs + 'px Montserrat, Arial, sans-serif';
   if ('letterSpacing' in ctx) ctx.letterSpacing = '1px';
-  ctx.fillText(name.toUpperCase(), w/2 + .5, h/2 - 5);
+  ctx.fillText(name.toUpperCase(), w/2 + .5, h/2 - fs * .48);
   ctx.fillStyle = 'rgba(94,68,18,.75)';
   ctx.font = '600 ' + Math.max(7.5, fs * .7) + 'px Montserrat, Arial, sans-serif';
-  ctx.fillText('SCRATCH', w/2 + .5, h/2 + 9);
+  ctx.fillText('SCRATCH', w/2 + .5, h/2 + fs * .72);
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
 }
 
@@ -663,6 +683,8 @@ function updateAllBtn(){
 }
 function initCards(){
   const grid = $('#cardGrid');
+  grid.dataset.count = String(EVENTS.length);
+  if (window.SA_CONFIG) $('#revealAll').textContent = window.SA_CONFIG.revealButtonLabel(EVENTS.length);
   EVENTS.forEach(e => { const c = makeCard(e); cards.push(c); grid.appendChild(c.box); });
   const sizeAll = () => cards.forEach(c => c.size());
   sizeAll(); window.addEventListener('resize', sizeAll);
@@ -775,22 +797,54 @@ async function closeEnvelope(){
 }
 
 /* ---------- Init ---------- */
-/* A personal invite (?i=CODE) shows only that guest's functions. A missing or unknown code shows all four. */
+const ALL_EVENTS = EVENTS.slice();
+window.SA_ALL_EVENTS = ALL_EVENTS;
+
+function showInviteError(kind){
+  const isNet = kind === 'network';
+  const tel = RSVP_PHONE.replace(/[^+\d]/g, '');
+  env.hidden = true; env.inert = true; lock(false);
+  $('#app').innerHTML = `<section class="inv-error" role="alert">
+    <p class="inv-err-k">Shahid &amp; Aafreen</p>
+    <h2>${isNet ? 'Could not load your invitation' : 'Invitation link not found'}</h2>
+    <p>${isNet
+      ? 'Please check your internet connection and try again.'
+      : 'This invitation link looks invalid or may have been updated. Please check the link you received, or give us a call and we’ll send it right over.'}</p>
+    <div class="inv-err-acts">
+      ${isNet ? '<button type="button" class="rs-btn" onclick="location.reload()">Try again</button>' : ''}
+      <a class="rs-btn ${isNet ? 'ghost' : ''}" href="tel:${esc(tel)}">Call ${esc(RSVP_PHONE)}</a>
+    </div>
+  </section>`;
+  document.documentElement.classList.add('inv-err-page');
+}
+
+/* Personal links (?i=CODE) and standalone combo slugs (/RedMango, /WinterWedding, etc.) filter events
+   and apply side-specific wording. Invalid or unreachable ?i=CODE links never leak uninvited functions. */
 function applyInvite(inv){
   window.SA_GUEST = null;
+  const cfg = window.SA_CONFIG;
+  SIDE = cfg ? cfg.sideInfo(inv && inv.side) : SIDE;
+  RSVP_PHONE = SIDE.rsvpPhone || RSVP_PHONE;
+  window.SA_SIDE = SIDE;
+  document.documentElement.dataset.side = SIDE.id;
   if (!inv || !inv.functions || !inv.functions.length) return;
-  const keep = EVENTS.filter(e => inv.functions.includes(e.id));
+  const keep = ALL_EVENTS.filter(e => inv.functions.includes(e.id));
   if (!keep.length) return;
   EVENTS.splice(0, EVENTS.length, ...keep);
   TARGET = Math.min(...keep.map(e => Date.parse(e.at)));
-  window.SA_GUEST = inv;
-  document.documentElement.classList.add('personal');
+  if (inv.mode === 'personal'){
+    window.SA_GUEST = inv;
+    document.documentElement.classList.add('personal');
+  } else {
+    document.documentElement.classList.add('combo');
+  }
 }
 function init(){
   preload();
   applyAssets();
   lock(true);
   const draw = inv => {
+    if (inv && inv.error){ showInviteError(inv.error); return; }
     applyInvite(inv);
     renderEvents();
     applyAssets();
@@ -800,7 +854,7 @@ function init(){
     window.SA_EVENTS = EVENTS;
     document.dispatchEvent(new CustomEvent('sa:rendered', {detail: window.SA_GUEST}));
   };
-  (window.SA_INVITE || Promise.resolve(null)).then(draw, () => draw(null));
+  (window.SA_INVITE || Promise.resolve(null)).then(draw, () => draw({error:'network'}));
   openBtn.addEventListener('click', openEnvelope);
   window.addEventListener('scroll', () => document.documentElement.classList.toggle('scrolled', window.scrollY > 40), {passive:true});
   $('#backBtn').addEventListener('click', closeEnvelope);
