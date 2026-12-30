@@ -293,7 +293,7 @@
 /* Bride & groom names (25 Dec, legibility): Imperial Script keeps its letters, but its swash capitals
    S and A read as other letters, so those two capitals come from Great Vibes (a clear copperplate S and A).
    Deeper brown (5.6-6.3:1 on the sky behind the names) and a slightly larger size; the fit script allows 70%. */
-.hero h1 .cap,.name-s .cap{font-family:'Great Vibes',cursive;font-size:1.08em;line-height:1;-webkit-text-stroke:inherit}
+.hero h1 .cap,.name-s .cap{font-family:'Alex Brush',cursive;font-size:1.05em;line-height:1;-webkit-text-stroke:inherit}
 .hero h1 .amp{filter:brightness(.6) saturate(1.1)}
 /* Envelope Bismillah, option A (updated 30 Dec: Arabic, 25% smaller, transparent bg, crisp contrast, LTR write-in):
    dark-gold foil printed directly onto the envelope paper with no backing box or tinted patch. */

@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#E9DAC1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Arimo:wght@400;700&family=Ballet&family=Cinzel+Decorative:wght@400;700&family=Cardo:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,500&family=Bodoni+Moda:wght@500&family=Great+Vibes&family=Imperial+Script&family=Luxurious+Script&family=Montserrat:wght@400;500;600;700&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Amiri:wght@400;700&family=Arimo:wght@400;700&family=Ballet&family=Cinzel+Decorative:wght@400;700&family=Cardo:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,500&family=Bodoni+Moda:wght@500&family=Great+Vibes&family=Imperial+Script&family=Luxurious+Script&family=Montserrat:wght@400;500;600;700&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:'Now';src:url(assets/fonts/now-regular.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Now';src:url(assets/fonts/now-medium.woff2) format('woff2');font-weight:500;font-display:swap}
@@ -87,11 +87,17 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @keyframes envBloom{0%{opacity:0;transform:scale(.32)}38%{opacity:.95;transform:scale(1.18)}100%{opacity:0;transform:scale(2.25)}}
 #envelope.bloom .env-bloom{animation:envBloom 1.15s cubic-bezier(.22,.61,.36,1) both}
 /* Soft camera glide into the hero arch on reveal */
-.hero img.comp,.hero video.comp{transition:transform 1.25s cubic-bezier(.22,.61,.36,1),opacity 1.1s ease}
+.hero img.comp,.hero video.comp{transition:transform 1.25s cubic-bezier(.22,.61,.36,1),opacity .28s ease}
 .hero video.comp{width:100%;height:100%;max-width:none;object-fit:cover;object-position:center bottom;opacity:0;pointer-events:none;z-index:1}
 .hero.vid-on video.comp{opacity:1}
 .hero.pre img.comp,.hero.pre video.comp{transform:scale(1.07)}
 @media (min-aspect-ratio:9/16){.hero video.comp{object-position:center top}}
+/* Golden sunset veil bridges the loop seam and final settle onto hero.jpg (sits behind text/petals) */
+.hero-veil{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse 85% 75% at 50% 58%,#fff5db 0%,#f5dfb1 46%,#ecd09a 100%);
+  transition:opacity .65s cubic-bezier(.45,0,.55,1)}
+.hero.veiling .hero-veil{opacity:.92}
+.hero.veil-out .hero-veil{transition:opacity 1.05s cubic-bezier(.22,.61,.36,1)}
 .env-mono{position:absolute;left:50%;top:27%;width:96px;height:96px;margin:-48px 0 0 -48px;z-index:4;transition:opacity .4s ease}
 .env-seal{position:absolute;left:50%;top:51%;width:136px;height:136px;margin:-68px 0 0 -68px;z-index:4;
   transition:transform .45s ease,opacity .45s ease;animation:pulse 2.4s ease-in-out infinite}
@@ -280,7 +286,7 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
 }
 </style>
 <link rel="stylesheet" href="assets/motion.css?v=20261230">
-<link rel="stylesheet" href="assets/design.css?v=20261230d">
+<link rel="stylesheet" href="assets/design.css?v=20261230f">
 <script src="assets/invites-config.js?v=20261230b"></script>
 <script src="assets/firebase-config.js?v=20261230"></script>
 </head>
@@ -317,6 +323,7 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
   <header class="hero pre" id="hero">
     <img class="layer comp" id="heroImg" data-asset="heroComposite" width="900" height="1600" alt="Shahid and Aafreen walk hand in hand towards a palace, seen through a golden arch" decoding="sync">
     <video class="layer comp" id="heroVid" data-asset="heroVideo" muted playsinline webkit-playsinline preload="auto" poster="assets/hero.jpg" aria-hidden="true"></video>
+    <div class="hero-veil" aria-hidden="true"></div>
     <div class="scrim"></div>
     <div class="petals" data-bg="petals"></div>
     <div class="hero-text">
@@ -769,10 +776,10 @@ function playVideo(){
   });
 }
 
-/* ---------- Hero video (plays twice, then settles cleanly on hero.jpg) ---------- */
+/* ---------- Hero video (plays twice through a golden veil dissolve, then settles cleanly on hero.jpg) ---------- */
 const heroVid = $('#heroVid');
 const HERO_VID_MAX_PLAYS = 2;
-let heroVidAllowed = false, heroVidInView = true, heroVidPlays = 0, heroVidDone = false;
+let heroVidAllowed = false, heroVidInView = true, heroVidPlays = 0, heroVidDone = false, heroVeilBusy = false;
 function syncHeroVid(){
   if (!heroVid || reduced || !heroVid.getAttribute('src') || heroVidDone) return;
   if (heroVidAllowed && heroVidInView && !document.hidden){
@@ -781,20 +788,42 @@ function syncHeroVid(){
     try { heroVid.pause(); } catch(_){}
   }
 }
+function liftVeil(){
+  hero.classList.add('veil-out');
+  hero.classList.remove('veiling');
+  setTimeout(() => hero.classList.remove('veil-out'), 1100);
+}
 if (heroVid && !reduced){
   heroVid.muted = true; heroVid.defaultMuted = true;
   heroVid.addEventListener('playing', () => { if (!heroVidDone) hero.classList.add('vid-on'); });
-  heroVid.addEventListener('ended', () => {
-    heroVidPlays += 1;
-    if (heroVidPlays < HERO_VID_MAX_PLAYS && heroVidAllowed && !document.hidden){
-      try { heroVid.currentTime = 0; } catch(_){}
-      const p = heroVid.play(); if (p && p.catch) p.catch(() => { heroVidDone = true; hero.classList.remove('vid-on'); });
-    } else {
-      heroVidDone = true;
-      hero.classList.remove('vid-on');          // smoothly cross-fade back onto assets/hero.jpg
+  // Breathe golden sunset veil in during the last ~0.65s so the couple never ghosts/jumps on cut
+  heroVid.addEventListener('timeupdate', () => {
+    if (heroVidDone || heroVeilBusy || !heroVid.duration) return;
+    if (heroVid.duration - heroVid.currentTime <= 0.68){
+      hero.classList.remove('veil-out');
+      hero.classList.add('veiling');
     }
   });
-  heroVid.addEventListener('error', () => { heroVidDone = true; hero.classList.remove('vid-on'); });
+  heroVid.addEventListener('ended', () => {
+    if (heroVeilBusy) return;
+    heroVeilBusy = true;
+    heroVidPlays += 1;
+    hero.classList.remove('veil-out');
+    hero.classList.add('veiling');
+    setTimeout(() => {
+      if (heroVidPlays < HERO_VID_MAX_PLAYS && heroVidAllowed && !document.hidden){
+        try { heroVid.currentTime = 0; } catch(_){}
+        const p = heroVid.play();
+        if (p && p.catch) p.catch(() => { heroVidDone = true; hero.classList.remove('vid-on'); });
+        setTimeout(() => { heroVeilBusy = false; liftVeil(); }, 160);
+      } else {
+        heroVidDone = true;
+        hero.classList.remove('vid-on');        // clean cut to hero.jpg hidden behind peak golden glow
+        setTimeout(() => { heroVeilBusy = false; liftVeil(); }, 180);
+      }
+    }, 300);
+  });
+  heroVid.addEventListener('error', () => { heroVidDone = true; hero.classList.remove('vid-on','veiling','veil-out'); });
   document.addEventListener('visibilitychange', syncHeroVid);
   if ('IntersectionObserver' in window){
     new IntersectionObserver(es => { heroVidInView = es[0].isIntersecting; syncHeroVid(); }, {threshold: 0.05}).observe(hero);
@@ -806,7 +835,8 @@ async function finishOpen(fromVideo){
   env.classList.add('fade');                  // cross-fade overlay out
   hero.classList.remove('stag');
   if (heroVid && !reduced){
-    heroVidPlays = 0; heroVidDone = false;
+    heroVidPlays = 0; heroVidDone = false; heroVeilBusy = false;
+    hero.classList.remove('veiling','veil-out');
     try { heroVid.currentTime = 0; } catch(_){}
     heroVidAllowed = true;
     syncHeroVid();
@@ -835,7 +865,8 @@ writeBism();
 async function closeEnvelope(){
   if (state !== 'open') return;
   state = 'closing';
-  heroVidAllowed = false; heroVidPlays = 0; heroVidDone = false; hero.classList.remove('vid-on'); syncHeroVid();
+  heroVidAllowed = false; heroVidPlays = 0; heroVidDone = false; heroVeilBusy = false;
+  hero.classList.remove('vid-on','veiling','veil-out'); syncHeroVid();
   window.scrollTo(0, 0);
   lock(true);
   hero.classList.remove('ready','stag'); hero.classList.add('pre');
