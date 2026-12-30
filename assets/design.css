@@ -13,7 +13,7 @@
 .hero-text>p.caps:first-of-type{font-size:clamp(9.5px,2.7vw,11.5px);letter-spacing:.14em;line-height:1.3;white-space:nowrap;
   max-width:100%;margin:4px auto 2px;
   text-shadow:0 1px 1px rgba(60,30,10,.55),0 0 8px rgba(60,30,10,.35)}
-.hero h1{font-size:clamp(31px,9.2vw,39px);color:#4A2612;-webkit-text-stroke:1px #4A2612;line-height:1.05;white-space:nowrap;margin:0}
+.hero h1{font-size:clamp(31px,9.2vw,39px);color:#4A2612;-webkit-text-stroke:.8px #4A2612;paint-order:stroke fill;line-height:1.05;white-space:nowrap;margin:0}
 .hero .married{font-size:clamp(16px,4.6vw,19.5px);line-height:1.15;margin-top:2px;
   text-shadow:0 1px 1px rgba(60,30,10,.55),0 0 8px rgba(60,30,10,.35)}
 .hero .date{font-size:clamp(12px,3.3vw,14px);letter-spacing:.18em;line-height:1.2;margin-top:5px}
@@ -242,7 +242,8 @@
    an engraved lockup in the top flap: a fine gold ornament, then two lines of copperplate (Pinyon Script,
    the function-title font) in dark-edged gold foil, pressed into the paper. It draws in first, a single
    foil gleam passes once, then the wand writes "Tap to open". It fades out on tap with the monogram. */
-.env-art{container-type:inline-size}
+/* Avoid container-type on .env-art: Safari 15–17 flattens 3D flap perspective inside size containers */
+.env-art{container-type:normal}
 .env-bism{position:absolute;left:50%;top:6.5%;transform:translateX(-50%);margin:0;z-index:4;
   display:flex;flex-direction:column;align-items:center;text-align:center;white-space:nowrap;pointer-events:none;
   transition:opacity .4s ease;font-family:'Pinyon Script',cursive;font-size:max(22px,6.4cqw);line-height:1.08;
@@ -288,29 +289,35 @@
 @keyframes ebGleam{from{background-position:160% 0,0 0}to{background-position:-60% 0,0 0}}
 /* the small SA monogram scales with the envelope, so the lockup always clears it on small phones */
 .env-mono{width:min(18cqw,96px);height:min(18cqw,96px);margin:calc(min(18cqw,96px) / -2) 0 0 calc(min(18cqw,96px) / -2);top:28%}
-@media (prefers-reduced-motion:reduce){.env-bism,.env-bism .eb-orn,.env-bism .eb-w .eb-l{animation:none}.env-bism .eb-w .eb-pen{display:none}}
+.env-bism .w1{animation:ebBloomCrisp 1.6s ease-out 2.55s both,ebBreatheCrisp 3.6s ease-in-out 4.15s infinite alternate}
+@media (prefers-reduced-motion:reduce){.env-bism,.env-bism .eb-orn,.env-bism .eb-w,.env-bism .eb-w .eb-l{animation:none}.env-bism .eb-w .eb-pen{display:none}}
 
 /* Bride & groom names (25 Dec, legibility): Imperial Script keeps its letters, but its swash capitals
    S and A read as other letters, so those two capitals come from Great Vibes (a clear copperplate S and A).
    Deeper brown (5.6-6.3:1 on the sky behind the names) and a slightly larger size; the fit script allows 70%. */
 .hero h1 .cap,.name-s .cap{font-family:'Alex Brush',cursive;font-size:1.05em;line-height:1;-webkit-text-stroke:inherit}
 .hero h1 .amp{filter:brightness(.6) saturate(1.1)}
-/* Envelope Bismillah, option A (updated 30 Dec: Arabic, 25% smaller, transparent bg, crisp contrast, LTR write-in):
-   dark-gold foil printed directly onto the envelope paper with no backing box or tinted patch. */
+/* Envelope Bismillah (Safari-safe: -webkit-clip-path + shadow on parent wrapper so foil text never disappears) */
 .env-bism{background:none;border:0;box-shadow:none;animation:none;
-  top:18%;transform:translate(-50%,-50%);padding:.4em .6em;
-  font-family:var(--arabic,'Amiri',serif);font-size:max(18px,4.8cqw);line-height:1.6;font-weight:700}
+  top:18%;transform:translate(-50%,-50%) translateZ(0);padding:.4em .6em;
+  font-family:var(--arabic,'Amiri',serif);font-size:clamp(18px,4.9vw,24px);line-height:1.6;font-weight:700}
+.env-bism .eb-w{filter:drop-shadow(0 1px 0 rgba(255,252,240,.98)) drop-shadow(0 0 3px rgba(255,250,235,.95)) drop-shadow(0 0 7px rgba(255,248,228,.8))}
 .env-bism .eb-orn{position:static;transform:none;background:none;padding:0;margin:0 0 .25em;
   filter:drop-shadow(0 0 2px rgba(255,250,235,.9)) drop-shadow(0 1px 1px rgba(255,250,235,.8))}
-.env-bism .eb-l{padding:.14em .2em;clip-path:inset(-18px -14px -18px -14px);
+.env-bism .eb-l{padding:.14em .2em;-webkit-clip-path:inset(-18px -14px -18px -14px);clip-path:inset(-18px -14px -18px -14px);
   background:linear-gradient(100deg,rgba(255,244,210,0) 40%,rgba(255,244,210,.65) 50%,rgba(255,244,210,0) 60%) 160% 0/300% 100% no-repeat,
              linear-gradient(100deg,#2F1804 0%,#4F2E0A 28%,#6E430E 50%,#4F2E0A 72%,#2F1804 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 1px 0 rgba(255,252,240,.98)) drop-shadow(0 0 3px rgba(255,250,235,.95)) drop-shadow(0 0 7px rgba(255,248,228,.8))}
-.env-bism .w1 .eb-l{animation:ebWriteLtr 2.1s cubic-bezier(.45,.05,.55,.95) .4s backwards,ebBloomCrisp 1.6s ease-out 2.55s both,ebBreatheCrisp 3.6s ease-in-out 4.15s infinite alternate,ebGleam 1.3s ease-in-out 2.75s 1 both}
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:none}
+.env-bism .w1 .eb-l{animation:ebWriteLtr 2.1s cubic-bezier(.45,.05,.55,.95) .4s backwards,ebGleam 1.3s ease-in-out 2.75s 1 both}
 .env-bism .w1 .eb-pen{animation:ebPenLtr 2.1s cubic-bezier(.45,.05,.55,.95) .4s both}
-@keyframes ebWriteLtr{from{clip-path:inset(-16px 100% -16px 0)}to{clip-path:inset(-16px -14px -16px -14px)}}
+@keyframes ebWriteLtr{
+  from{-webkit-clip-path:inset(-18px 100% -18px 0);clip-path:inset(-18px 100% -18px 0)}
+  to{-webkit-clip-path:inset(-18px -14px -18px -14px);clip-path:inset(-18px -14px -18px -14px)}}
 @keyframes ebPenLtr{0%{left:0;opacity:0}8%{opacity:1}92%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes ebWrite{
+  from{-webkit-clip-path:inset(-12px 100% -16px 0);clip-path:inset(-12px 100% -16px 0)}
+  to{-webkit-clip-path:inset(-12px -14px -16px -14px);clip-path:inset(-12px -14px -16px -14px)}}
 @keyframes ebBloomCrisp{
   0%{filter:drop-shadow(0 1px 0 rgba(255,250,235,.95)) drop-shadow(0 0 4px rgba(255,248,228,.85)) drop-shadow(0 0 0 rgba(232,186,90,0))}
   40%{filter:drop-shadow(0 1px 0 rgba(255,250,235,.95)) drop-shadow(0 0 5px rgba(255,248,228,.9)) drop-shadow(0 0 9px rgba(232,186,90,.85))}

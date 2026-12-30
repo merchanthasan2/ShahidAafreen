@@ -22,6 +22,7 @@ grad.setAttribute('x1', '-80'); grad.setAttribute('y1', '0'); grad.setAttribute(
 grad.setAttribute('spreadMethod', 'pad');
 defs.appendChild(grad);
 svg.classList.add('wand-ready');
+svg.style.transform = 'translateZ(0)';       // forces WebKit SVG mask repaints on iOS Safari
 if (reduced) return;                         // static, readable words
 
 const arcs = [svg.querySelector('#arcTop')].filter(Boolean);

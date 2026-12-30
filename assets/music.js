@@ -7,8 +7,8 @@
 'use strict';
 
 const SRC = 'assets/jahaan-loop.mp3';
-const VOL = 0.85;
-let audio = null, wantPlay = false, userPaused = false, failed = false, fadeRaf = 0;
+const VOL = 0.88;
+let audio = null, wantPlay = false, userPaused = false, failed = false, fadeRaf = 0, firstStart = true;
 
 /* Round mute/play button, matching the gold seal palette */
 const btn = document.createElement('button');
@@ -23,11 +23,13 @@ function initAudio(){
   audio.src = SRC;
   audio.loop = true;
   audio.preload = 'auto';
-  audio.playsInline = true;
+  audio.setAttribute('playsinline', '');
+  audio.setAttribute('webkit-playsinline', '');
   audio.volume = VOL;
   audio.addEventListener('play', paint);
   audio.addEventListener('pause', paint);
   audio.addEventListener('error', () => { failed = true; btn.hidden = true; });
+  try { audio.load(); } catch(_){}
   return audio;
 }
 initAudio();
@@ -56,12 +58,28 @@ function paint(){
 function play(){
   const a = initAudio(); if (!a || failed) return;
   wantPlay = true; userPaused = false;
-  a.volume = Math.min(a.volume, 0.05);
-  const p = a.play();
-  if (p && p.then){
-    p.then(() => { fadeTo(VOL, 900); paint(); }).catch(() => { paint(); });
+  // iOS Safari ignores programmatic audio.volume (read-only) — MP3 already has baked-in 1.5s fade-in/out!
+  const isIOS = /iP(ad|hone|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isIOS){
+    const p = a.play();
+    if (p && p.then) p.then(paint).catch(paint); else paint();
+    return;
+  }
+  if (firstStart){
+    firstStart = false;
+    a.volume = 0.18;
+    const swell = () => {
+      fadeTo(0.32, 900);                                         // whisper softly while envelope flaps part
+      setTimeout(() => { if (!audio.paused) fadeTo(VOL, 1600); }, 950);  // swell up as the couple begins walking
+      paint();
+    };
+    const p = a.play();
+    if (p && p.then) p.then(swell).catch(paint); else swell();
   } else {
-    fadeTo(VOL, 900); paint();
+    a.volume = 0.08;
+    const p = a.play();
+    if (p && p.then) p.then(() => { fadeTo(VOL, 900); paint(); }).catch(paint);
+    else { fadeTo(VOL, 900); paint(); }
   }
 }
 function pause(){
