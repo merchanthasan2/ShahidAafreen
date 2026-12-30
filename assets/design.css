@@ -326,6 +326,7 @@
   background:linear-gradient(100deg,#7F5A1A 0%,#A47624 30%,#B8893A 47%,#C9A24A 50%,#B8893A 53%,#A47624 70%,#7F5A1A 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .rs-sub{font:600 11.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#5E3A0E;text-align:center;margin:6px 0 12px}
+.rs-bless{font-family:'Pinyon Script','Snell Roundhand',cursive;font-size:28px;line-height:1.18;color:#6B3A1E;text-align:center;margin:2px auto 12px}
 .rs-sum{list-style:none;margin:0;padding:0;border-top:1px solid #E6D3A8}
 .rs-sum li{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid #E6D3A8;font:500 13px var(--sans);color:#2B241D}
 .rs-sum b.yes{color:#2E6B3A} .rs-sum b.no{color:#8A3A2E}

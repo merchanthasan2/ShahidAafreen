@@ -171,6 +171,7 @@ function render(){
   box.innerHTML = `<div class="rs-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></div>
     <p class="rs-thanks">Thank you, ${esc(first(guest.name))}</p>
     <p class="rs-sub">We can't wait to celebrate with you</p>
+    <p class="rs-bless">Please join us <br>to bless the couple</p>
     <ul class="rs-sum">${lines}</ul>
     ${closed() ? '<p class="rs-help">Changes? Call <a href="' + TEL + '">' + PHONE + '</a>.</p>' : '<button class="rs-btn ghost" type="button" id="rsEdit">Edit my RSVP</button>'}`;
   const ed = box.querySelector('#rsEdit');
