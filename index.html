@@ -104,23 +104,20 @@ video::-webkit-media-controls,video::-webkit-media-controls-start-playback-butto
 #envelope.open .env-flap.b,#envelope.open .env-flap.b i,#envelope.open .env-flap.b::after{animation-delay:.64s}
 #envelope.open .env-flap.b{animation-name:flapB}
 #envelope.open .env-card{filter:none}
-/* Cinematic golden bloom flash as the envelope opens into the hero */
+/* Soft golden sunlight reveal as the envelope opens into the hero (no harsh flash) */
 .env-bloom{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;
-  background:radial-gradient(circle at 50% 51%,#ffffff 0%,#fff6dd 30%,rgba(255,235,180,.55) 54%,rgba(255,246,221,0) 76%)}
-@keyframes envBloom{0%{opacity:0;transform:scale(.32)}38%{opacity:.95;transform:scale(1.18)}100%{opacity:0;transform:scale(2.25)}}
-#envelope.bloom .env-bloom{animation:envBloom 1.15s cubic-bezier(.22,.61,.36,1) both}
-/* Soft camera glide into the hero arch on reveal */
-.hero img.comp,.hero video.comp{transition:transform 1.25s cubic-bezier(.22,.61,.36,1),opacity .28s ease}
-.hero video.comp{width:100%;height:100%;max-width:none;object-fit:cover;object-position:center bottom;opacity:0;pointer-events:none;z-index:1}
-.hero.vid-on video.comp{opacity:1}
+  background:radial-gradient(circle at 50% 51%,rgba(255,244,214,.65) 0%,rgba(248,228,178,.32) 38%,rgba(244,220,168,0) 72%)}
+@keyframes envBloom{0%{opacity:0;transform:scale(.45)}42%{opacity:.28;transform:scale(1.12)}100%{opacity:0;transform:scale(1.85)}}
+#envelope.bloom .env-bloom{animation:envBloom 1.05s cubic-bezier(.22,.61,.36,1) both}
+/* Soft camera glide into the hero arch; video cross-dissolves directly into hero.jpg with zero flash */
+.hero img.comp{transition:transform 1.25s cubic-bezier(.22,.61,.36,1)}
+.hero video.comp{width:100%;height:100%;max-width:none;object-fit:cover;object-position:center bottom;opacity:0;pointer-events:none;z-index:1;
+  transition:transform 1.25s cubic-bezier(.22,.61,.36,1),opacity 1.15s cubic-bezier(.4,0,.2,1)}
+.hero.vid-on video.comp{opacity:1;transition:transform 1.25s cubic-bezier(.22,.61,.36,1),opacity .45s ease}
 .hero.pre img.comp,.hero.pre video.comp{transform:scale(1.07)}
 @media (min-aspect-ratio:9/16){.hero video.comp{object-position:center top}}
-/* Golden sunset veil bridges the loop seam and final settle onto hero.jpg (sits behind text/petals) */
-.hero-veil{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;
-  background:radial-gradient(ellipse 85% 75% at 50% 58%,#fff5db 0%,#f5dfb1 46%,#ecd09a 100%);
-  transition:opacity .65s cubic-bezier(.45,0,.55,1)}
-.hero.veiling .hero-veil{opacity:.92}
-.hero.veil-out .hero-veil{transition:opacity 1.05s cubic-bezier(.22,.61,.36,1)}
+/* Kept inert — direct cross-dissolve replaces the harsh golden flash */
+.hero-veil{display:none}
 .env-mono{position:absolute;left:50%;top:27%;width:96px;height:96px;margin:-48px 0 0 -48px;z-index:4;transition:opacity .4s ease}
 .env-seal{position:absolute;left:50%;top:51%;width:136px;height:136px;margin:-68px 0 0 -68px;z-index:4;
   transition:transform .45s ease,opacity .45s ease;animation:pulse 2.4s ease-in-out infinite}
@@ -309,7 +306,7 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
 }
 </style>
 <link rel="stylesheet" href="assets/motion.css?v=20261230ao">
-<link rel="stylesheet" href="assets/design.css?v=20261230be">
+<link rel="stylesheet" href="assets/design.css?v=20261230bi">
 <script src="assets/invites-config.js?v=20261230l"></script>
 <script src="assets/firebase-config.js?v=20261230h"></script>
 </head>
@@ -509,10 +506,10 @@ const EVENTS = [
    map:'https://maps.app.goo.gl/PhAjUUrtWfjujdD97'},
   {id:'sangeet', tag:'#AAFlatoonSHAadi', name:'Sangeet', day:'23', cardTime:'7:30 PM', at:'2027-01-23T19:30:00+05:30', alt:'Illustration of the Sangeet night: two couples in black and bronze outfits on a lantern-lit lawn under string lights',
    intro:'Please join us for a night of music, dance & memories', title:'Bling Soirée', t1:'Bling Soirée', t2:'',
-   date:'23RD JANUARY 2027', time:'7:30PM ONWARDS', venue:'ISTA HYATT',
+   date:'23RD JANUARY 2027', time:'7:30PM ONWARDS', venue:'HYATT',
    durH:4,
    dots:['#111111','#B9B9B9','#7A1113','#1F2A5C','#1E3B2B','#3B2352'], attire:'Glamour & Glitz',
-   vName:'ISTA HYATT PUNE', addr:'88, Pune - Nagar Rd, adjacent to Aga Khan Palace, Kalyani Nagar, Pune, Maharashtra 411006',
+   vName:'HYATT PUNE', addr:'88, Pune - Nagar Rd, adjacent to Aga Khan Palace, Kalyani Nagar, Pune, Maharashtra 411006',
    lat:18.55302, lng:73.90402,
    map:'https://www.google.com/maps/search/?api=1&query=Hyatt+Pune+Kalyani+Nagar'},
   {id:'nikah', tag:'#AAFIciallySHAHID’s', name:'Nikah', day:'24', cardTime:'11:00 AM', at:'2027-01-24T11:00:00+05:30', nikah:true, alt:'Watercolour of the Nikah: two couples in soft pastel outfits in front of a white floral stage and a fountain',
@@ -713,18 +710,7 @@ function scrollCueHTML(label, targetSel){
 function eventHTML(e, idx, arr){
   const nk = SIDE.nikah;
   const nextEv = arr && arr[idx + 1];
-  const nextLabel = nextEv ? 'Scroll down for ' + nextEv.name : 'Scroll down to RSVP';
-  const nextSel = nextEv ? '#' + nextEv.id + ' .ev-pic-slide' : '#rsvp';
-  const picNextSel = e.nikah ? '#nikah .ev-nikah-slide' : '#' + e.id + ' .ev-details-slide';
-  const picCueLabel = e.nikah ? 'Scroll down for the Nikah' : 'Scroll down for ' + e.name + ' details';
-
-  const picHead = e.id === 'haldi' ? `<div class="ev-pic-head"><p class="t-label" aria-hidden="true"><i></i>${esc(e.name.toUpperCase())}<i></i></p><h3 class="title">${esc(e.t1)}</h3></div>` : '';
-  const picSlide = `<div class="ev-slide ev-pic-slide${picHead ? ' has-head' : ''}">
-    <div class="ev-pic-wrap"><img class="pic" data-asset="${e.id}" width="900" height="1600" alt="${esc(e.alt || e.name + ' illustration')}"></div>
-    ${e.nikah ? '' : `<p class="caps intro">${esc(e.intro)}</p>`}
-    ${picHead}
-    ${scrollCueHTML(picCueLabel, picNextSel)}
-  </div>`;
+  const nextSel = nextEv ? '#' + nextEv.id : '#rsvp';
 
   const formatT2 = (e) => {
     if (!e.t2) return '';
@@ -734,68 +720,51 @@ function eventHTML(e, idx, arr){
     }
     return `<small>${esc(e.t2)}</small>`;
   };
-  const makeHead = (animated) => {
-    const cls = animated ? ' nk-step' : '';
-    const hideSub = e.id === 'haldi' || (e.nikah && animated);
-    return `<p class="t-label${cls}${animated ? ' nk-label' : ''}" aria-hidden="true"><i></i>${esc(e.name.toUpperCase())}<i></i></p>
-      <h3 class="title${cls}${animated ? ' nk-title' : ''}">${e.nikah ? `<span class="q">${esc(e.t1[0])}</span>${esc(e.t1.slice(1))}` : esc(e.t1)}${formatT2(e)}</h3>
-      ${hideSub ? '' : `<p class="caps sub${cls}${animated ? ' nk-sub' : ''}">${e.nikah && nk.subLabel ? esc(nk.subLabel) : `Shahid &amp; Aafreen's ${esc(e.name)}`}</p>`}`;
-  };
-
-  const nikahSlide = e.nikah ? `<div class="ev-slide ev-nikah-slide">
-    <div class="nk-scroll">
-      <div class="nk-roller nk-roller-top" aria-hidden="true">
-        <span class="nk-finial l"></span><span class="nk-rod"></span><span class="nk-finial r"></span>
-        <span class="nk-tassel l"><i class="nk-cord"></i><span class="nk-bell"></span><span class="nk-fringe"></span></span>
-        <span class="nk-tassel r"><i class="nk-cord"></i><span class="nk-bell"></span><span class="nk-fringe"></span></span>
-      </div>
-      <div class="nikah-extra ev-card nikah-card fade-in">
-        <p class="arabic" dir="rtl" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
-        <p class="caps nk-step nk-bism-en">${esc(nk.bismillahEn)}</p>
-        <p class="quote nk-step nk-quote">${esc(nk.quote)}</p>
-        <p class="caps ref nk-step nk-ref">${esc(nk.ref)}</p>
-        <div class="nk-flourish" aria-hidden="true"><i></i><b></b><i></i></div>
-        <p class="caps grey nk-step nk-tog">${esc(nk.together)}</p>
-        <p class="script name-s nk-step nk-n1">${capName(nk.firstName)}</p>
-        <p class="caps parents nk-step nk-p1">${esc(nk.firstParents)}</p>
-        <p class="name-s amp nk-step nk-amp"><img class="type-img" src="assets/type/nikah-amp.png" width="73" height="111" alt="&amp;"></p>
-        <p class="script name-s nk-step nk-n2">${capName(nk.secondName)}</p>
-        <p class="caps parents nk-step nk-p2">${esc(nk.secondParents)}</p>
-        <p class="caps grey thin nk-step nk-req">${esc(nk.request)}</p>
-      </div>
-      <div class="nk-roller nk-roller-bot" aria-hidden="true">
-        <span class="nk-finial l"></span><span class="nk-rod"></span><span class="nk-finial r"></span>
-      </div>
-    </div>
-    ${scrollCueHTML('Scroll down for Nikah details', '#nikah .ev-details-slide')}
-  </div>` : '';
-
+  const titleHtml = e.nikah
+    ? `<span class="q">${esc(e.t1[0])}</span>${esc(e.t1.slice(1))}`
+    : e.id === 'sangeet'
+      ? esc(e.t1).replace('S', '<span class="s-cap">S</span>')
+      : esc(e.t1);
+  const extra = e.nikah ? `
+    <div class="nikah-extra">
+      <p class="arabic" dir="rtl" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+      <p class="caps">${esc(nk.bismillahEn)}</p>
+      <p class="quote">${esc(nk.quote)}</p>
+      <p class="caps ref">${esc(nk.ref)}</p>
+      <p class="caps grey">${esc(nk.together)}</p>
+      <p class="script name-s">${capName(nk.firstName)}</p>
+      <p class="caps parents">${esc(nk.firstParents)}</p>
+      <p class="name-s amp"><img class="type-img" src="assets/type/nikah-amp.png" width="73" height="111" alt="&amp;"></p>
+      <p class="script name-s">${capName(nk.secondName)}</p>
+      <p class="caps parents">${esc(nk.secondParents)}</p>
+      <p class="caps grey thin" style="margin-top:12px">${esc(nk.request)}</p>
+    </div>` : `<p class="caps intro">${esc(e.intro)}</p>`;
   const dots = e.dots.length ? `<div class="dots" aria-hidden="true">${e.dots.map(c => `<i style="background:${c}"></i>`).join('')}</div>` : '';
-  const detailsSlide = `<div class="ev-slide ev-details-slide">
-    <div class="ev-details-body">
-      ${makeHead(false)}
-      <div class="divider"><i></i></div>
-      <div class="ev-card fade-in">
-        <div class="rows">
-          <div class="row">${ICONS.cal}<span>${esc(e.date)}</span></div>
-          <div class="row">${ICONS.clock}<span>${esc(e.time)}</span></div>
-          <a class="row loc" data-ev="${e.id}" href="${esc(mapLink(e))}" target="_blank" rel="noopener" aria-label="Directions to ${esc(e.vName)}">${ICONS.pin}<span class="where"><span>${esc(e.venue)}</span><small>${esc(e.addr)}</small></span></a>
-        </div>
-        <div class="ev-acts">
-          <button type="button" class="ev-act dir" data-ev="${e.id}">${ICONS.pin}Directions</button>
-          <button type="button" class="ev-act cal" data-cal="${e.id}">${ICONS.calPlus}Add to Calendar</button>
-        </div>
-        <div class="ev-attire-sep" aria-hidden="true"><i></i></div>
-        <p class="caps attire-h">Attire</p>
-        ${dots}
-        <p class="attire">${esc(e.attire)}</p>
+  return `<article class="event fade-in" id="${e.id}" aria-label="${esc(e.name)}">
+    <img class="pic" data-asset="${e.id}" width="900" height="1600" alt="${esc(e.alt || e.name + ' illustration')}">
+    ${extra}
+    <p class="t-label" aria-hidden="true"><i></i>${esc(e.name.toUpperCase())}<i></i></p>
+    ${e.nikah ? '' : `<h3 class="title">${titleHtml}${formatT2(e)}</h3>`}
+    <div class="divider"><i></i></div>
+    <div class="ev-card fade-in">
+      <div class="rows">
+        <div class="row">${ICONS.cal}<span>${esc(e.date)}</span></div>
+        <div class="row">${ICONS.clock}<span>${esc(e.time)}</span></div>
+        <a class="row loc" data-ev="${e.id}" href="${esc(mapLink(e))}" target="_blank" rel="noopener" aria-label="Directions to ${esc(e.vName)}">${ICONS.pin}<span class="where"><span>${esc(e.venue)}</span><small>${esc(e.addr)}</small></span></a>
       </div>
-      ${e.tag ? `<p class="hashtag">${esc(e.tag)}</p>` : ''}
+      <div class="ev-acts">
+        <button type="button" class="ev-act dir" data-ev="${e.id}">${ICONS.pin}Directions</button>
+        <button type="button" class="ev-act cal" data-cal="${e.id}">${ICONS.calPlus}Add to Calendar</button>
+      </div>
+      <div class="ev-attire-sep" aria-hidden="true"><i></i></div>
+      <p class="caps attire-h">Attire</p>
+      ${dots}
+      <p class="attire">${esc(e.attire)}</p>
     </div>
-    ${scrollCueHTML(nextLabel, nextSel)}
-  </div>`;
-
-  return `<article class="event" id="${e.id}" aria-label="${esc(e.name)}">${picSlide}${nikahSlide}${detailsSlide}</article>`;
+    ${e.nikah ? `<h3 class="title nk-closing-title">${titleHtml}${formatT2(e)}</h3>` : ''}
+    ${e.tag ? `<p class="hashtag">${esc(e.tag)}</p>` : ''}
+    ${scrollCueHTML('Tap to scroll', nextSel)}
+  </article>`;
 }
 function renderEvents(){
   $('#events').innerHTML = EVENTS.map((e, i, a) => eventHTML(e, i, a)).join('');
@@ -812,13 +781,13 @@ function renderEvents(){
     const lbl = introCue.querySelector('span');
     if (lbl) lbl.textContent = 'Scroll down for ' + firstEv.name;
     introCue.onclick = () => {
-      const t = document.querySelector('#' + firstEv.id + ' .ev-pic-slide') || document.getElementById(firstEv.id);
+      const t = document.getElementById(firstEv.id);
       if (!t) return;
       let top = 0; for (let n = t; n; n = n.offsetParent) top += n.offsetTop;
       window.scrollTo({top: Math.max(0, top - 12), behavior: reduced ? 'auto' : 'smooth'});
     };
   }
-  $('#rsvpLine').innerHTML = 'Please RSVP on <a class="tel" href="tel:' + esc(RSVP_PHONE.replace(/[^+\d]/g, '')) + '">' + esc(RSVP_PHONE) + '</a> by 1st January 2027';
+  $('#rsvpLine').innerHTML = 'Please RSVP on <a class="tel" href="tel:' + esc(RSVP_PHONE.replace(/[^+\d]/g, '')) + '">' + esc(RSVP_PHONE) + '</a>';
   const love = $('#rsvp .love'); if (love) love.textContent = SIDE.loveLine;
   const cdSay = $('#cdSay'), cdEnd = $('#cdEnd');
   if (cdEnd && window.SA_CONFIG && window.SA_CONFIG.countdownEndLine){
@@ -1143,17 +1112,7 @@ function burstPetals(){
 async function openEnvelope(){
   if (state !== 'closed') return;
   state = 'opening';
-  // Enter fullscreen by default on tap (Android/iPad/desktop browsers allow this inside a user gesture; #fsBtn lets guests exit anytime)
-  try {
-    const de = document.documentElement;
-    if (!document.fullscreenElement && !document.webkitFullscreenElement){
-      const req = de.requestFullscreen || de.webkitRequestFullscreen;
-      if (req){
-        const fp = req.call(de, {navigationUI:'hide'});
-        if (fp && fp.catch) fp.catch(() => {});
-      }
-    }
-  } catch(_){}
+  // Stay out of fullscreen by default; guests can opt in anytime using the subtle bottom-left #fsBtn toggle.
   env.classList.add('opening');
   // iOS Safari: unlock heroVid synchronously inside the user tap gesture before any await
   if (heroVid && !reduced && heroVid.getAttribute('src')){
@@ -1200,9 +1159,9 @@ function playVideo(){
   });
 }
 
-/* ---------- Hero video (plays twice through a golden veil dissolve, then settles cleanly on hero.jpg) ---------- */
+/* ---------- Hero video (plays once, then smoothly cross-dissolves directly into hero.jpg with zero flash) ---------- */
 const heroVid = $('#heroVid');
-const HERO_VID_MAX_PLAYS = 2;
+const HERO_VID_MAX_PLAYS = 1;
 let heroVidAllowed = false, heroVidInView = true, heroVidPlays = 0, heroVidDone = false, heroVeilBusy = false;
 function syncHeroVid(){
   if (!heroVid || reduced || !heroVid.getAttribute('src') || heroVidDone) return;
@@ -1212,42 +1171,26 @@ function syncHeroVid(){
     try { heroVid.pause(); } catch(_){}
   }
 }
-function liftVeil(){
-  hero.classList.add('veil-out');
-  hero.classList.remove('veiling');
-  setTimeout(() => hero.classList.remove('veil-out'), 1100);
-}
 if (heroVid && !reduced){
   heroVid.muted = true; heroVid.defaultMuted = true; heroVid.playsInline = true;
-  heroVid.addEventListener('playing', () => { if (!heroVidDone) hero.classList.add('vid-on'); });
-  // Breathe golden sunset veil in during the last ~0.72s so the couple never ghosts/jumps on cut (wider window for Safari's coarser timeupdate)
+  heroVid.addEventListener('playing', () => { if (!heroVidDone && !heroVeilBusy) hero.classList.add('vid-on'); });
+  // Start a silky 1.15s direct cross-dissolve into hero.jpg before the clip finishes (no bright veil flash)
   heroVid.addEventListener('timeupdate', () => {
     if (heroVidDone || heroVeilBusy || !heroVid.duration) return;
-    if (heroVid.duration - heroVid.currentTime <= 0.72){
-      hero.classList.remove('veil-out');
-      hero.classList.add('veiling');
+    if (heroVid.duration - heroVid.currentTime <= 1.15){
+      heroVeilBusy = true;
+      hero.classList.remove('vid-on');
     }
   });
   heroVid.addEventListener('ended', () => {
-    if (heroVeilBusy) return;
-    heroVeilBusy = true;
     heroVidPlays += 1;
-    hero.classList.remove('veil-out');
-    hero.classList.add('veiling');
-    setTimeout(() => {
-      if (heroVidPlays < HERO_VID_MAX_PLAYS && heroVidAllowed && !document.hidden){
-        try { heroVid.currentTime = 0; } catch(_){}
-        const p = heroVid.play();
-        if (p && p.catch) p.catch(() => { heroVidDone = true; hero.classList.remove('vid-on'); });
-        setTimeout(() => { heroVeilBusy = false; liftVeil(); }, 160);
-      } else {
-        heroVidDone = true;
-        hero.classList.remove('vid-on');        // clean cut to hero.jpg hidden behind peak golden glow
-        setTimeout(() => { heroVeilBusy = false; liftVeil(); }, 180);
-      }
-    }, 300);
+    if (heroVidPlays >= HERO_VID_MAX_PLAYS){
+      heroVidDone = true;
+      heroVeilBusy = false;
+      hero.classList.remove('vid-on');
+    }
   });
-  heroVid.addEventListener('error', () => { heroVidDone = true; hero.classList.remove('vid-on','veiling','veil-out'); });
+  heroVid.addEventListener('error', () => { heroVidDone = true; heroVeilBusy = false; hero.classList.remove('vid-on'); });
   document.addEventListener('visibilitychange', syncHeroVid);
   if ('IntersectionObserver' in window){
     new IntersectionObserver(es => { heroVidInView = es[0].isIntersecting; syncHeroVid(); }, {threshold: 0.05}).observe(hero);
@@ -1402,10 +1345,10 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 })();
 </script>
 <script src="assets/wand.js?v=20261230i"></script>
-<script src="assets/motion.js?v=20261230aw"></script>
+<script src="assets/motion.js?v=20261230ax"></script>
 <script src="assets/music.js?v=20261230j"></script>
-<script src="assets/snap.js?v=20261230ab"></script>
-<script src="assets/rsvp.js?v=20261230x"></script>
+<script src="assets/snap.js?v=20261230ac"></script>
+<script src="assets/rsvp.js?v=20261230y"></script>
 <script>
 /* Keep every hero line strictly inside the golden arch pillars on every phone,
    including phones set to larger text: if a line is wider than its share, shrink it to fit. */

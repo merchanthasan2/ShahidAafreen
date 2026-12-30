@@ -31,21 +31,54 @@
   const absTop = el => { let t = 0; for (let n = el; n; n = n.offsetParent) t += n.offsetTop; return t; };
   const GAP = 12;                                   // a little of the cream page shows above each card
 
-  // Compute clean full-screen snap stops: every .ev-slide (artwork, Nikah text card, event details) gets its own mandatory stop
+  // Compute clean single-card stops per event:
+  // - Each event (.event) is one scrollable card: snap to its top (scroll-snap-stop: always), allow smooth reading stops down to its bottom ("Tap to scroll"),
+  //   and the next swipe lands cleanly at the top of the next event (or RSVP).
+  function eventStops(el, vh){
+    const out = [];
+    const top = Math.max(0, Math.round(absTop(el) - GAP));
+    out.push({y: top, page: true});
+    const evBot = Math.round(absTop(el) + el.offsetHeight + GAP);
+    const nk = el.querySelector('.nikah-extra');
+    if (nk){
+      const nkH = nk.offsetHeight;
+      const nkY = Math.max(top + 60, Math.round(nkH < vh - 24 ? absTop(nk) - Math.max(16, (vh - nkH) * 0.42) : absTop(nk) - 18));
+      if (nkY > top + 80) out.push({y: nkY, page: false});
+    }
+    const lbl = el.querySelector('.t-label');
+    if (lbl){
+      const lblY = Math.round(absTop(lbl) - 14);
+      const endY = Math.round(evBot - vh);
+      const detailsY = Math.max(top + 60, Math.min(lblY, endY));
+      const prev = out[out.length - 1].y;
+      if (detailsY > prev + 60) out.push({y: detailsY, page: false});
+      if (endY > detailsY + 36) out.push({y: endY, page: false});
+    } else if (el.offsetHeight + GAP * 2 > vh * 1.05){
+      const end = evBot - vh, step = vh * .8;
+      for (let y = top + step; y < end - vh * .25; y += step) out.push({y: Math.round(y), page: false});
+      out.push({y: Math.round(end), page: false});
+    }
+    return out;
+  }
   function build(){
     const vh = probe.offsetHeight || innerHeight, stops = [];
     const add = (y, page) => stops.push({y: Math.max(0, Math.round(y)), page});
     add(0, true);
-    const pages = [document.getElementById('intro'), ...document.querySelectorAll('.ev-slide'), document.getElementById('rsvp')].filter(Boolean);
-    pages.forEach(el => {
-      const top = Math.max(0, Math.round(absTop(el) - GAP));
-      const h = el.offsetHeight + GAP * 2;
+    const intro = document.getElementById('intro');
+    if (intro){
+      const top = Math.max(0, Math.round(absTop(intro) - GAP));
       add(top, true);
-      if (h > vh * 1.08){                           // only if taller than screen: allow reaching its bottom
-        const end = top + h - vh;
-        add(end, false);
-      }
+      if (intro.offsetHeight + GAP * 2 > vh * 1.08) add(top + intro.offsetHeight + GAP * 2 - vh, false);
+    }
+    document.querySelectorAll('#events .event').forEach(el => {
+      eventStops(el, vh).forEach(s => stops.push(s));
     });
+    const rsvp = document.getElementById('rsvp');
+    if (rsvp){
+      const top = Math.max(0, Math.round(absTop(rsvp) - GAP));
+      add(top, true);
+      if (rsvp.offsetHeight + GAP * 2 > vh * 1.08) add(top + rsvp.offsetHeight + GAP * 2 - vh, false);
+    }
     add(document.documentElement.scrollHeight - vh, false);   // the very bottom of the page stays reachable
     stops.sort((a, b) => a.y - b.y);
     const html = stops.filter((s, i) => !i || s.y - stops[i - 1].y > 40 || s.page)
@@ -93,12 +126,12 @@
   if (!hero) return;
   const firstSection = () => document.getElementById('intro') || document.getElementById('cards');
   const absTop = el => { let t = 0; for (let n = el; n; n = n.offsetParent) t += n.offsetTop; return t; };
-  // every full-screen slide gets its own stop (intro, each .ev-slide, RSVP)
+  // every top-level section gets its own stop (intro, each single .event card, RSVP)
   const GAP = 12;
   const topOf = el => Math.max(0, Math.round(absTop(el) - GAP));
   const points = () => {
     const ps = [0];
-    document.querySelectorAll('#intro, .ev-slide, #rsvp').forEach(el => ps.push(topOf(el)));
+    document.querySelectorAll('#intro, #events .event, #rsvp').forEach(el => ps.push(topOf(el)));
     return [...new Set(ps)].sort((a, b) => a - b);
   };
 

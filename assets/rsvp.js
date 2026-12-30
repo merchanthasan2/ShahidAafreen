@@ -92,7 +92,6 @@ function render(){
         <p class="rs-help">${guest ? 'Use the number this invitation was sent to.' : 'Type the mobile number your invitation was sent to.'}</p>
         ${state.err ? '<p class="rs-err" role="alert">' + state.err + '</p>' : ''}
         <button class="rs-btn" type="submit" ${wait ? 'disabled' : ''}>${state.busy ? 'Checking…' : 'Continue'}</button>
-        <p class="rs-foot">Please reply by 1st January 2027</p>
       </form>`;
     const f = box.querySelector('form'), inp = box.querySelector('#rsPhone');
     f.addEventListener('submit', ev => { ev.preventDefault(); checkNumber(inp.value); });
@@ -107,7 +106,6 @@ function render(){
         ${state.err ? '<p class="rs-err" role="alert">' + state.err + '</p>' : ''}
         <button class="rs-btn" type="submit">Continue</button>
         <button class="rs-btn ghost" type="button" id="rsBackPh" style="margin-top:8px">Change mobile number</button>
-        <p class="rs-foot">Please reply by 1st January 2027</p>
       </form>`;
     const f = box.querySelector('form'), inp = box.querySelector('#rsName');
     setTimeout(() => { try { inp.focus({preventScroll:true}); } catch(_){} }, 50);

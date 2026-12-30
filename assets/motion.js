@@ -354,69 +354,62 @@ function scrollNudge(){
   }).observe(hero, {attributes:true, attributeFilter:['class']});
 }
 
-/* ---------- Nikah: Bismillah writes in right-to-left with a glowing pen tip, then the full
-   "who marries whom" choreography plays smoothly inside the Nikah card (flourish rule, names gliding
-   in from opposite sides, & blooming in center, parents & request fading softly upward). ---------- */
+/* ---------- Nikah: Bismillah writes in right-to-left with a glowing pen tip, then each line glides in left-to-right ---------- */
 function nikahSequence(){
-  const card = document.querySelector('#nikah .nikah-card'); if (!card || !('IntersectionObserver' in window)) return;
-  const scroll = card.closest('.nk-scroll') || card;
-  const bism = card.querySelector('.arabic'); if (!bism) return;
-  let pen = null, openT = 0, playT = 0;
-  function measureDist(){
-    scroll.style.setProperty('--scroll-dist', Math.max(0, Math.round(card.offsetHeight / 2 - 4)) + 'px');
-  }
-  measureDist();
-  window.addEventListener('resize', measureDist);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureDist);
-  if (window.ResizeObserver) new ResizeObserver(measureDist).observe(card);
+  const card = document.getElementById('nikah'); if (!card || !('IntersectionObserver' in window)) return;
+  const extra = card.querySelector('.nikah-extra');
+  const bism = card.querySelector('.arabic'); if (!extra || !bism) return;
+  const parts = [...extra.querySelectorAll(':scope > :not(.arabic)')];
+  parts.forEach(p => p.classList.add('seq'));
+  let pen = null, run = 0, step = 0, timer = 0;
   function penWrite(){
     if (!bism.animate) return;
-    if (!pen){ pen = document.createElement('span'); pen.className = 'bism-pen'; pen.setAttribute('aria-hidden', 'true'); bism.parentElement.appendChild(pen); }
+    if (!pen){ pen = document.createElement('span'); pen.className = 'bism-pen'; pen.setAttribute('aria-hidden', 'true'); extra.appendChild(pen); }
     const w = bism.offsetWidth, l = bism.offsetLeft;
     Object.assign(pen.style, {top: bism.offsetTop + 'px', height: bism.offsetHeight + 'px'});
     pen.getAnimations().forEach(a => a.cancel());
     pen.animate([{left: (l + w) + 'px', opacity: 0}, {left: (l + w * .97) + 'px', opacity: 1, offset: .04},
                  {left: (l + w * .03) + 'px', opacity: 1, offset: .96}, {left: l + 'px', opacity: 0}],
-                {duration: 2400, easing: 'cubic-bezier(.25,.1,.3,1)', fill: 'forwards'});
+                {duration: 3600, easing: 'cubic-bezier(.25,.1,.3,1)', fill: 'forwards'});
   }
-  let armed = true;
+  const seen = new Set();
+  const vis = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)), {rootMargin:'0px 0px -6% 0px'});
+  parts.forEach(p => vis.observe(p));
+  function next(id){
+    if (id !== run || step >= parts.length) return;
+    const p = parts[step];
+    if (!seen.has(p) && p.getBoundingClientRect().top > innerHeight * .94){ timer = setTimeout(() => next(id), 120); return; }
+    p.classList.add('on'); step++;
+    timer = setTimeout(() => next(id), 300);
+  }
   function play(){
-    if (!armed) return;
-    armed = false;
-    measureDist();
-    // Step 1: physically unroll the scroll outward (top & bottom rollers separate)
-    scroll.classList.add('nk-open');
-    // Step 2: once the scroll has opened (~1.05s), Arabic Bismillah writes in right-to-left (2.4s)
-    clearTimeout(openT); clearTimeout(playT);
-    openT = setTimeout(() => {
-      bism.classList.add('on');
-      penWrite();
-      // Step 3: wait until Bismillah finishes (2.4s), THEN reveal all remaining lines left-to-right
-      playT = setTimeout(() => { card.classList.add('nk-play'); }, 2420);
-    }, 1050);
+    const id = ++run; step = 0;
+    clearTimeout(timer);
+    bism.classList.add('on');
+    penWrite();
+    timer = setTimeout(() => next(id), 3650);
   }
   function reset(){
-    armed = true;
-    clearTimeout(openT); clearTimeout(playT);
+    run++; clearTimeout(timer);
     if (pen) pen.getAnimations().forEach(a => a.cancel());
-    scroll.classList.remove('nk-open');
     bism.classList.remove('on');
-    card.classList.remove('nk-play');
+    parts.forEach(p => p.classList.remove('on'));
   }
+  let armed = true;
   new IntersectionObserver(es => {
     const e = es[0];
-    if (e.isIntersecting) play();
-    else reset();
-  }, {threshold: 0.18}).observe(scroll);
+    if (e.isIntersecting && armed){ armed = false; play(); }
+    else if (!e.isIntersecting){ armed = true; reset(); }
+  }, {threshold: 0.15}).observe(extra);
 }
 
-/* ---------- Gentle page bounce on Intro & every event slide (same spring peek as Hero!) ---------- */
+/* ---------- Gentle page bounce on Intro when settling (matches Hero!) ---------- */
 function slideNudge(){
   const app = document.getElementById('app');
   if (!app || !app.animate || !('IntersectionObserver' in window)) return;
-  const slides = [...document.querySelectorAll('#intro, .ev-slide')];
-  if (!slides.length) return;
-  let active = null, timer = 0, anim = null;
+  const intro = document.getElementById('intro');
+  if (!intro) return;
+  let active = false, timer = 0, anim = null;
   const cancel = () => {
     clearTimeout(timer); timer = 0;
     if (anim){ try { anim.cancel(); } catch(_){} anim = null; }
@@ -424,34 +417,24 @@ function slideNudge(){
   ['touchstart','wheel','pointerdown','keydown'].forEach(ev =>
     window.addEventListener(ev, cancel, {passive:true})
   );
-  const done = new Set();
   const io = new IntersectionObserver(es => {
-    es.forEach(e => {
-      const el = e.target;
-      if (e.isIntersecting && e.intersectionRatio >= 0.72){
-        if (done.has(el)) return;
-        cancel();
-        active = el;
-        // Give guests longer on the royal Nikah scroll so the text finishes revealing before the gentle page bounce
-        const waitMs = el.classList.contains('ev-nikah-slide') ? 6600 : 1800;
-        timer = setTimeout(() => {
-          if (active !== el || done.has(el)) return;
-          done.add(el);
-          const px = 56;
-          anim = app.animate([
-            {transform:'translateY(0)'},
-            {transform:'translateY(-' + px + 'px)', offset:.45, easing:'cubic-bezier(.22,.61,.36,1)'},
-            {transform:'translateY(-' + px + 'px)', offset:.6, easing:'cubic-bezier(.34,1.56,.64,1)'},
-            {transform:'translateY(0)'}
-          ], {duration:1450});
-        }, waitMs);
-      } else if (e.intersectionRatio < 0.15){
-        done.delete(el);
-        if (active === el){ cancel(); active = null; }
-      }
-    });
+    const e = es[0];
+    if (e.isIntersecting && e.intersectionRatio >= 0.72 && !active){
+      active = true;
+      timer = setTimeout(() => {
+        if (!active) return;
+        anim = app.animate([
+          {transform:'translateY(0)'},
+          {transform:'translateY(-56px)', offset:.45, easing:'cubic-bezier(.22,.61,.36,1)'},
+          {transform:'translateY(-56px)', offset:.6, easing:'cubic-bezier(.34,1.56,.64,1)'},
+          {transform:'translateY(0)'}
+        ], {duration:1450});
+      }, 1800);
+    } else if (e.intersectionRatio < 0.15){
+      active = false; cancel();
+    }
   }, {threshold:[0, 0.15, 0.72]});
-  slides.forEach(s => io.observe(s));
+  io.observe(intro);
 }
 
 function start(){
