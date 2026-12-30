@@ -11,3 +11,10 @@ RewriteRule ^(GoldenLantern|StarlitArch|WarmSaffron|MidnightVelvet|RedMango|Wint
 
 # Route all 8 case-insensitive invite combo slugs to /index.html (preserving ?i=CODE)
 RewriteRule ^(GoldenLantern|StarlitArch|WarmSaffron|MidnightVelvet|RedMango|WinterWedding|SilverJasmine|AmberCourtyard)$ /index.html [L,NC,QSA]
+
+# Ensure mobile browsers always revalidate HTML, CSS, and JS after updates
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|css|js)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>
