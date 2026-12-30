@@ -18,7 +18,45 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--cream);color:var(--text);font-family:Montserrat,Arial,sans-serif;-webkit-text-size-adjust:100%}
 button,input,textarea,select{font:inherit}
-.wrap{max-width:760px;margin:0 auto;padding:18px 16px 110px}
+.wrap{max-width:1380px;margin:0 auto;padding:18px 20px 110px}
+.narrow{max-width:760px;margin:0 auto}
+.gtbl-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 7px;font-size:12.5px;color:var(--muted)}
+.filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin:0 0 8px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 10px;box-shadow:0 2px 8px rgba(120,90,30,.05)}
+.filter-bar .in{height:40px;font-size:14px;padding:0 12px;border-width:1.25px}
+.filter-bar #q{flex:1 1 220px;min-width:160px}
+.filter-bar select.in-select{flex:0 0 auto;width:auto;min-width:142px;max-width:210px;padding-right:30px;font-size:13px;font-weight:600;color:var(--deep)}
+.filter-bar #bBulk,.filter-bar #bClearF{flex:none;min-height:40px;padding:0 14px;white-space:nowrap}
+@media (max-width:860px){.filter-bar{flex-wrap:wrap}.filter-bar #q{flex:1 1 100%}.filter-bar select.in-select{flex:1 1 140px;max-width:none}}
+.gtbl-wrap{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:auto;box-shadow:0 2px 12px rgba(120,90,30,.07);max-height:72vh}
+table.guest-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+table.guest-tbl thead th{position:sticky;top:0;z-index:2;background:#FBF3E2;color:var(--deep);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  padding:11px 7px;border-bottom:2px solid var(--line);text-align:left;white-space:nowrap;user-select:none}
+table.guest-tbl thead th.num,table.guest-tbl tbody td.num,table.guest-tbl tfoot td.num{text-align:center}
+table.guest-tbl thead th.sortable{cursor:pointer}
+table.guest-tbl thead th.sortable:hover{background:#F5E8CA}
+table.guest-tbl thead th .arr{display:inline-block;margin-left:3px;font-size:8.5px;opacity:.45}
+table.guest-tbl thead th.on .arr{opacity:1;color:var(--ink)}
+table.guest-tbl tbody td{padding:8px 7px;border-bottom:1px solid #F0E6CF;vertical-align:middle;line-height:1.3;white-space:nowrap}
+table.guest-tbl tbody tr:nth-child(even) td{background:#FFFCF6}
+table.guest-tbl tbody tr:hover td{background:#FBF4E4}
+table.guest-tbl tbody tr:last-child td{border-bottom:0}
+table.guest-tbl .idx{color:var(--muted);font-size:11.5px;width:30px;text-align:center}
+table.guest-tbl .gnm{font-weight:700;color:var(--deep)}
+table.guest-tbl .gph{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#4B4237}
+table.guest-tbl .gnote,table.guest-tbl .gmsg{max-width:128px;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;color:var(--muted)}
+table.guest-tbl .gnote{font-style:italic}
+table.guest-tbl .badge{font-size:10.5px;padding:2px 7px}
+table.guest-tbl .st{font-size:10px;padding:4px 8px}
+table.guest-tbl .fn-cell{font-size:11.5px;font-weight:600;white-space:nowrap}
+table.guest-tbl .fn-y{display:inline-block;min-width:26px;padding:2px 7px;border-radius:999px;background:#E9F5EB;color:#1F5B2C;border:1px solid #BFDCC4;font-weight:700}
+table.guest-tbl .fn-n{display:inline-block;padding:2px 7px;border-radius:999px;background:#FBE9E7;color:#7A1F17;border:1px solid #E8B4AE;font-weight:600}
+table.guest-tbl .fn-w{color:#8A7E6B;font-size:11px;font-weight:500}
+table.guest-tbl .fn-na{color:#CBC1AE}
+table.guest-tbl .gacts{display:flex;gap:4px;flex-wrap:nowrap;white-space:nowrap}
+table.guest-tbl .btn.xs{min-height:28px;padding:0 8px;font-size:9.5px;letter-spacing:.06em;border-width:1.25px}
+table.guest-tbl tfoot td{position:sticky;bottom:0;background:#FBF3E2;border-top:2px solid var(--line);padding:9px 7px;font-size:11.5px;font-weight:700;color:var(--deep);white-space:nowrap}
+.pc-only-note{display:none;margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#FFF6DB;border:1px solid #E6C97D;color:#6E4D0D;font-size:12.5px}
+@media (max-width:780px){.pc-only-note{display:block}}
 .brand{text-align:center;margin:6px 0 16px}
 .brand .n{font-family:'Imperial Script',cursive;font-size:38px;color:#6B3A1E;line-height:1.1}
 .brand .k{font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--ink)}
@@ -90,14 +128,37 @@ textarea.in{height:auto;min-height:132px;padding:12px 14px;font-family:ui-monosp
 .in-select{appearance:none;-webkit-appearance:none;padding-right:38px;cursor:pointer;
   background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238C651F' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center}
 .in-select:disabled{background-color:#F6F1E6;color:var(--muted);cursor:not-allowed}
-.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 10px;text-align:center}
-.kpi .kl{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.kpi .kv{font-size:24px;font-weight:700;color:var(--deep);line-height:1.15;margin:4px 0 2px}
-.kpi .ks{font-size:11.5px;color:var(--muted);line-height:1.35}
-.kpi.groom{border-top:3px solid #A47624}
-.kpi.bride{border-top:3px solid #B55476}
-.kpi.all{border-top:3px solid #2E6B3A}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px 16px;text-align:left;box-shadow:0 2px 10px rgba(120,90,30,.05)}
+.kpi .kl{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.kpi .kv{font-size:30px;font-weight:700;color:var(--deep);line-height:1.15;margin:6px 0 3px;display:flex;align-items:baseline;gap:6px}
+.kpi .kv small{font-size:13px;font-weight:600;color:var(--muted)}
+.kpi .ks{font-size:12px;color:var(--muted);line-height:1.35}
+.kpi .kbar{height:5px;border-radius:99px;background:#F0E6CF;overflow:hidden;margin-top:10px;display:flex}
+.kpi .kbar i{display:block;height:100%}
+.kpi.all{border-top:3.5px solid #8C651F}
+.kpi.rate{border-top:3.5px solid #2E6B3A}
+.kpi.peak{border-top:3.5px solid #A47624}
+.kpi.split{border-top:3.5px solid #B55476}
+.chart-grid{display:grid;grid-template-columns:1fr 1.45fr 1fr;gap:12px;margin-bottom:14px}
+.chart-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 2px 10px rgba(120,90,30,.05);display:flex;flex-direction:column}
+.chart-card h3{margin:0 0 12px;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--deep)}
+.donut-wrap{display:flex;align-items:center;justify-content:center;gap:18px;flex:1;flex-wrap:wrap}
+.donut-svg{width:146px;height:146px;flex:none}
+.donut-leg{display:grid;gap:8px;font-size:12.5px;min-width:118px}
+.donut-leg div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.donut-leg b{color:var(--deep)}
+.donut-leg .pct{color:var(--muted);font-size:11.5px;margin-left:4px}
+.bar-svg{width:100%;height:190px;display:block}
+.dash{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media (max-width:1020px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .chart-grid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  .dash{grid-template-columns:1fr}
+}
 .side-tbl-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;overflow-x:auto}
 .side-tbl-card h3{margin:0 0 8px;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--deep)}
 table.side-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
@@ -112,7 +173,7 @@ table.side-tbl .tot{font-weight:700;color:#1F5B2C}
   .kpi-grid{grid-template-columns:1fr 1fr}
   .kpi.all{grid-column:1 / -1}
 }
-.dash{display:grid;gap:10px}
+.dash{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .fcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
 .fcard .t{font-family:'Pinyon Script',cursive;font-size:28px;color:#8C651F;line-height:1.1}
 .fcard .big{font-size:15px;margin:4px 0 8px}.fcard .big b{font-size:22px}
@@ -182,11 +243,12 @@ table.prev .bad{color:#7A1F17}
     <div id="appMsg"></div>
 
     <div id="tList">
-      <input class="in" id="q" type="search" placeholder="Search name, number, slug or note" aria-label="Search guests">
-      <div class="chips" id="sideChips"></div>
-      <div class="chips" id="comboChips"></div>
-      <div class="chips" id="stChips"></div>
-      <div class="row" style="margin:6px 0 4px">
+      <div class="filter-bar">
+        <input class="in" id="q" type="search" placeholder="Search name, number, slug or note…" aria-label="Search guests">
+        <select class="in in-select" id="fSide" aria-label="Filter by side"></select>
+        <select class="in in-select" id="fCombo" aria-label="Filter by combo"></select>
+        <select class="in in-select" id="fStatus" aria-label="Filter by status"></select>
+        <button class="btn ghost sm hide" type="button" id="bClearF">Clear</button>
         <button class="btn ghost sm" type="button" id="bBulk">Bulk upload</button>
       </div>
       <div id="list"></div>
@@ -194,6 +256,7 @@ table.prev .bad{color:#7A1F17}
 
     <div id="tDash" class="hide">
       <div class="kpi-grid" id="dKpis"></div>
+      <div class="chart-grid" id="dCharts"></div>
       <div class="side-tbl-card" id="dSideTbl"></div>
       <div class="chips" id="dSideChips" style="margin-top:0"></div>
       <div class="row" style="justify-content:space-between;margin-bottom:10px"><b id="dTotal"></b><button class="btn sm" type="button" id="bXls">Download Excel</button></div>
@@ -271,8 +334,15 @@ table.prev .bad{color:#7A1F17}
 
     <!-- Bulk upload pane -->
     <div id="fBulk" class="hide">
-      <p class="help">Paste rows from Excel or type one per line: <b>Name, Mobile</b> (optional 3rd column: <b>Note</b>). No need to repeat Side or Functions — every row uses Steps 1 &amp; 2 above.</p>
-      <textarea class="in" id="bText" style="margin-top:8px" placeholder="Rahul Shah&#9;9876543210&#9;VIP table&#10;Priya Mehta&#9;9812345678"></textarea>
+      <p class="help">Pick <b>Step 1 (Side)</b> &amp; <b>Step 2 (Combo)</b> above, download the Excel template, fill in your guests, and upload it right back — or paste rows directly below.</p>
+      <div class="row" style="margin-top:10px">
+        <button class="btn ghost sm" type="button" id="bTpl">Download Excel template</button>
+        <button class="btn sm" type="button" id="bUploadBtn">Upload filled file (.xlsx / .csv)</button>
+        <input type="file" id="bFile" accept=".xlsx,.xls,.csv" class="hide">
+      </div>
+      <div id="bFileMsg" class="help" style="margin-top:6px"></div>
+      <label class="lbl" for="bText" style="margin-top:10px">Or paste rows directly <span style="text-transform:none;letter-spacing:0;font-weight:500">(Name, Mobile, optional Note)</span></label>
+      <textarea class="in" id="bText" style="min-height:110px" placeholder="Rahul Shah&#9;9876543210&#9;VIP table&#10;Imran Khan&#9;+971501234567&#9;Dubai cousin"></textarea>
       <div class="row" style="margin-top:12px">
         <button class="btn ghost" type="button" id="bCheck">Check rows</button>
         <button class="btn ghost" type="button" id="bCancel">Cancel</button>
@@ -641,67 +711,135 @@ function comboFilterOptions(){
   return [...seen.entries()].map(([key, label]) => ({key, label}));
 }
 
+let sortKey = 'name', sortDir = 1;
+const fnCell = (g, fId) => {
+  if (!g.functions.includes(fId)) return '<span class="fn-na">—</span>';
+  const a = g.answers[fId];
+  if (!a) return '<span class="fn-w">Pending</span>';
+  return a.coming ? `<span class="fn-y">${a.count}</span>` : '<span class="fn-n">No</span>';
+};
+const sortVal = (g, k) => {
+  if (k === 'name') return g.name.toLowerCase();
+  if (k === 'side') return g.side;
+  if (k === 'combo') return g.comboLabel.toLowerCase();
+  if (k === 'status') return ({rep:0, inv:1, no:2})[g.status] ?? 9;
+  if (['haldi','sangeet','nikah','reception'].includes(k)){
+    if (!g.functions.includes(k)) return -2;
+    const a = g.answers[k];
+    if (!a) return -1;
+    return a.coming ? a.count : 0;
+  }
+  return g.name.toLowerCase();
+};
 function draw(){
   const all = guests();
-  // Side filter chips
+  // Single-line dropdown filters (Side, Combo, Status)
   const sideCount = s => s === 'all' ? all.length : all.filter(g => g.side === s).length;
-  $('#sideChips').innerHTML = [
+  $('#fSide').innerHTML = [
     {id:'all', label:'All sides'},
     {id:'groom', label:'Groom'},
     {id:'bride', label:'Bride'}
-  ].map(s => `<button type="button" class="chip ${sideFilter === s.id ? 'on' : ''}" data-side="${s.id}">${s.label} · ${sideCount(s.id)}</button>`).join('');
-  $('#sideChips').querySelectorAll('.chip').forEach(c => c.onclick = () => {
-    sideFilter = c.dataset.side;
-    const valid = comboFilterOptions().some(o => o.key === comboFilter);
-    if (!valid) comboFilter = 'all';
-    draw();
-  });
+  ].map(s => `<option value="${s.id}"${sideFilter === s.id ? ' selected' : ''}>${s.label} (${sideCount(s.id)})</option>`).join('');
 
-  // Combo filter chips (scoped to selected side)
   const sideScoped = sideFilter === 'all' ? all : all.filter(g => g.side === sideFilter);
   const cOpts = comboFilterOptions();
   const cCount = k => k === 'all' ? sideScoped.length : sideScoped.filter(g => g.combo === k).length;
-  $('#comboChips').innerHTML = [{key:'all', label:'All combos'}, ...cOpts]
-    .map(c => `<button type="button" class="chip ${comboFilter === c.key ? 'on' : ''}" data-combo="${c.key}">${esc(c.label)} · ${cCount(c.key)}</button>`).join('');
-  $('#comboChips').querySelectorAll('.chip').forEach(c => c.onclick = () => { comboFilter = c.dataset.combo; draw(); });
+  $('#fCombo').innerHTML = [{key:'all', label:'All combos'}, ...cOpts]
+    .map(c => `<option value="${c.key}"${comboFilter === c.key ? ' selected' : ''}>${esc(c.label)} (${cCount(c.key)})</option>`).join('');
 
-  // Status filter chips
   const comboScoped = comboFilter === 'all' ? sideScoped : sideScoped.filter(g => g.combo === comboFilter);
   const stCount = s => s === 'all' ? comboScoped.length : comboScoped.filter(g => g.status === s).length;
-  $('#stChips').innerHTML = ['all', 'inv', 'rep', 'no'].map(s => `<button type="button" class="chip ${stFilter === s ? 'on' : ''}" data-s="${s}">${s === 'all' ? 'Any status' : stName[s]} · ${stCount(s)}</button>`).join('');
-  $('#stChips').querySelectorAll('.chip').forEach(c => c.onclick = () => { stFilter = c.dataset.s; draw(); });
+  $('#fStatus').innerHTML = ['all', 'inv', 'rep', 'no']
+    .map(s => `<option value="${s}"${stFilter === s ? ' selected' : ''}>${s === 'all' ? 'Any status' : stName[s]} (${stCount(s)})</option>`).join('');
+
+  const hasFilter = sideFilter !== 'all' || comboFilter !== 'all' || stFilter !== 'all' || $('#q').value.trim() !== '';
+  $('#bClearF').classList.toggle('hide', !hasFilter);
 
   const q = $('#q').value.trim().toLowerCase(), qd = digits(q);
   const shown = comboScoped.filter(g => (stFilter === 'all' || g.status === stFilter)
-    && (!q || g.name.toLowerCase().includes(q) || (qd && g.phone.includes(qd)) || g.note.toLowerCase().includes(q) || g.slug.toLowerCase().includes(q) || g.comboLabel.toLowerCase().includes(q)));
+    && (!q || g.name.toLowerCase().includes(q) || (qd && g.phone.includes(qd)) || g.note.toLowerCase().includes(q) || g.slug.toLowerCase().includes(q) || g.comboLabel.toLowerCase().includes(q)))
+    .slice().sort((a, b) => {
+      const av = sortVal(a, sortKey), bv = sortVal(b, sortKey);
+      const cmp = typeof av === 'number' && typeof bv === 'number' ? av - bv : String(av).localeCompare(String(bv));
+      return cmp !== 0 ? cmp * sortDir : a.name.localeCompare(b.name);
+    });
 
-  $('#list').innerHTML = shown.length ? shown.map(g => {
-    const sInfo = CFG.sideInfo(g.side);
-    return `<div class="g">
-      <div class="top">
-        <div>
-          <div class="nm">${esc(g.name)}</div>
-          <div class="ph">${esc(fmtPhone(g.phone))}</div>
-          <div class="meta">
-            <span class="badge ${g.side}">${esc(sInfo.shortLabel)}</span>
-            ${g.isWalkin ? '<span class="badge walkin">Walk-in</span>' : ''}
-            <span class="badge combo">${esc(g.comboLabel)}${g.slug ? ' · /' + esc(g.slug) : ''}</span>
-          </div>
-          ${g.note ? `<div class="note">${esc(g.note)}</div>` : ''}
-        </div>
-        <span class="st ${g.status}">${stName[g.status]}</span>
-      </div>
-      <div class="tags">${FNS.filter(f => g.functions.includes(f.id)).map(f => { const a = g.answers[f.id]; return `<span class="tag ${a ? (a.coming ? 'y' : 'n') : ''}">${f.name}${a ? (a.coming ? ' · ' + a.count : ' ✗') : ''}</span>`; }).join('')}</div>
-      ${g.r && g.r.message ? `<p class="help">“${esc(g.r.message)}”</p>` : ''}
-      <div class="acts">
-        ${g.isWalkin
-          ? `<button class="btn ghost sm" type="button" data-del-walkin="${g.docId}">Remove</button>`
-          : `<a class="btn wa sm" target="_blank" rel="noopener" href="${waLink(g)}">WhatsApp</a>
-             <button class="btn ghost sm" type="button" data-copy="${g.code}">Copy link</button>
-             <button class="btn ghost sm" type="button" data-edit="${g.code}">Edit</button>`}
-      </div>
-    </div>`;
-  }).join('') : '<p class="help" style="text-align:center;margin-top:24px">No guests match these filters yet. Tap “+ Add guest” to start.</p>';
+  const fnTotals = {};
+  FNS.forEach(f => {
+    fnTotals[f.id] = shown.reduce((sum, g) => {
+      const a = g.answers[f.id];
+      return sum + (a && a.coming ? a.count : 0);
+    }, 0);
+  });
+  const th = (key, label, cls) => `<th class="sortable ${cls || ''} ${sortKey === key ? 'on' : ''}" data-sort="${key}">${label}<span class="arr">${sortKey === key ? (sortDir > 0 ? '▲' : '▼') : '▲▼'}</span></th>`;
+
+  $('#list').innerHTML = shown.length ? `
+    <div class="pc-only-note">Best viewed on a computer or laptop — scroll sideways to see all columns.</div>
+    <div class="gtbl-bar"><span>Showing <b>${shown.length}</b> of <b>${all.length}</b> guests</span><span>Click any column header to sort</span></div>
+    <div class="gtbl-wrap">
+      <table class="guest-tbl">
+        <thead>
+          <tr>
+            <th class="idx">#</th>
+            ${th('name', 'Guest Name')}
+            <th>Mobile</th>
+            ${th('side', 'Side')}
+            ${th('combo', 'Combo')}
+            ${th('status', 'Status', 'num')}
+            ${th('haldi', 'Haldi', 'num')}
+            ${th('sangeet', 'Sangeet', 'num')}
+            ${th('nikah', 'Nikah', 'num')}
+            ${th('reception', 'Reception', 'num')}
+            <th>Note</th>
+            <th>Message</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${shown.map((g, i) => {
+            const sInfo = CFG.sideInfo(g.side);
+            return `<tr>
+              <td class="idx">${i + 1}</td>
+              <td class="gnm">${esc(g.name)}</td>
+              <td class="gph">${esc(fmtPhone(g.phone))}</td>
+              <td><span class="badge ${g.side}">${esc(sInfo.shortLabel)}</span>${g.isWalkin ? ' <span class="badge walkin">Walk-in</span>' : ''}</td>
+              <td title="${g.slug ? '/' + esc(g.slug) : ''}">${esc(g.comboLabel)}</td>
+              <td class="num"><span class="st ${g.status}">${stName[g.status]}</span></td>
+              <td class="num fn-cell">${fnCell(g, 'haldi')}</td>
+              <td class="num fn-cell">${fnCell(g, 'sangeet')}</td>
+              <td class="num fn-cell">${fnCell(g, 'nikah')}</td>
+              <td class="num fn-cell">${fnCell(g, 'reception')}</td>
+              <td class="gnote" title="${esc(g.note || '')}">${g.note ? esc(g.note) : '<span class="fn-na">—</span>'}</td>
+              <td class="gmsg" title="${esc((g.r && g.r.message) || '')}">${g.r && g.r.message ? '“' + esc(g.r.message) + '”' : '<span class="fn-na">—</span>'}</td>
+              <td><div class="gacts">
+                ${g.isWalkin
+                  ? `<button class="btn red xs" type="button" data-del-walkin="${g.docId}">Remove</button>`
+                  : `<a class="btn wa xs" target="_blank" rel="noopener" href="${waLink(g)}" title="Send on WhatsApp">WA</a>
+                     <button class="btn ghost xs" type="button" data-copy="${g.code}" title="Copy invite link">Copy</button>
+                     <button class="btn ghost xs" type="button" data-edit="${g.code}">Edit</button>`}
+              </div></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="6">Totals (confirmed attending guests · ${shown.length} row${shown.length === 1 ? '' : 's'})</td>
+            <td class="num">${fnTotals.haldi}</td>
+            <td class="num">${fnTotals.sangeet}</td>
+            <td class="num">${fnTotals.nikah}</td>
+            <td class="num">${fnTotals.reception}</td>
+            <td colspan="3"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>` : '<p class="help" style="text-align:center;margin-top:24px">No guests match these filters yet. Click “+ Add guest” to start.</p>';
+
+  $('#list').querySelectorAll('th[data-sort]').forEach(h => h.onclick = () => {
+    const k = h.dataset.sort;
+    if (sortKey === k) sortDir *= -1;
+    else { sortKey = k; sortDir = ['haldi','sangeet','nikah','reception'].includes(k) ? -1 : 1; }
+    draw();
+  });
 
   $('#list').querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
     const g = all.find(x => x.code === b.dataset.copy);
@@ -719,6 +857,14 @@ function draw(){
   drawDash(all);
 }
 $('#q').addEventListener('input', draw);
+$('#fSide').addEventListener('change', () => {
+  sideFilter = $('#fSide').value;
+  if (!comboFilterOptions().some(o => o.key === comboFilter)) comboFilter = 'all';
+  draw();
+});
+$('#fCombo').addEventListener('change', () => { comboFilter = $('#fCombo').value; draw(); });
+$('#fStatus').addEventListener('change', () => { stFilter = $('#fStatus').value; draw(); });
+$('#bClearF').addEventListener('click', () => { sideFilter = 'all'; comboFilter = 'all'; stFilter = 'all'; $('#q').value = ''; draw(); });
 
 function waLink(g){
   const sInfo = CFG.sideInfo(g.side);
@@ -743,29 +889,120 @@ function sideStats(list){
   const waiting = invited - replied;
   return {invited, replied, comingGuests, comingInv, waiting};
 }
+function svgDonut(segs, centerTop, centerSub){
+  const total = segs.reduce((s, x) => s + x.val, 0);
+  const R = 52, C = 2 * Math.PI * R;
+  let off = 0;
+  const arcs = total > 0
+    ? segs.filter(x => x.val > 0).map(x => {
+        const len = (x.val / total) * C;
+        const el = `<circle cx="73" cy="73" r="${R}" fill="none" stroke="${x.color}" stroke-width="20" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 73 73)"/>`;
+        off += len; return el;
+      }).join('')
+    : `<circle cx="73" cy="73" r="${R}" fill="none" stroke="#EFE6D2" stroke-width="20"/>`;
+  const leg = segs.map(x => {
+    const pct = total ? Math.round((x.val / total) * 100) : 0;
+    return `<div><span><i class="dot" style="background:${x.color}"></i>${esc(x.label)}</span><span><b>${x.val}</b><span class="pct">${pct}%</span></span></div>`;
+  }).join('');
+  return `<div class="donut-wrap">
+    <svg class="donut-svg" viewBox="0 0 146 146" aria-hidden="true">
+      <circle cx="73" cy="73" r="${R}" fill="none" stroke="#F4ECDA" stroke-width="20"/>
+      ${arcs}
+      <text x="73" y="69" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-size="24" font-weight="700" fill="#5E3A0E">${esc(centerTop)}</text>
+      <text x="73" y="88" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.8" fill="#6B6458">${esc(centerSub)}</text>
+    </svg>
+    <div class="donut-leg">${leg}</div>
+  </div>`;
+}
+function svgStackedBars(tG, tB){
+  const W = 440, H = 190, padL = 34, padR = 14, padT = 26, padB = 34;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const totalsArr = FNS.map((f, i) => tG[i].coming + tB[i].coming);
+  const maxV = Math.max(4, ...totalsArr);
+  const ceil = maxV <= 10 ? Math.ceil(maxV / 2) * 2 : maxV <= 50 ? Math.ceil(maxV / 10) * 10 : Math.ceil(maxV / 25) * 25;
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map(k => {
+    const val = Math.round(ceil * k);
+    const y = padT + plotH - k * plotH;
+    return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="${k === 0 ? '#D8C394' : '#F2E9D5'}" stroke-width="1"/>
+      <text x="${padL - 7}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-family="Montserrat,Arial,sans-serif" font-size="10" fill="#6B6458">${val}</text>`;
+  }).join('');
+  const slot = plotW / FNS.length, bw = Math.min(54, slot * 0.56);
+  const bars = FNS.map((f, i) => {
+    const g = tG[i].coming, b = tB[i].coming, tot = g + b;
+    const x = padL + i * slot + (slot - bw) / 2;
+    const gH = (g / ceil) * plotH, bH = (b / ceil) * plotH;
+    const gY = padT + plotH - gH, bY = gY - bH;
+    return `${g > 0 ? `<rect x="${x.toFixed(1)}" y="${gY.toFixed(1)}" width="${bw.toFixed(1)}" height="${gH.toFixed(1)}" rx="${b > 0 ? 0 : 4}" fill="#A47624"/>` : ''}
+      ${b > 0 ? `<rect x="${x.toFixed(1)}" y="${bY.toFixed(1)}" width="${bw.toFixed(1)}" height="${bH.toFixed(1)}" rx="4" fill="#B55476"/>` : ''}
+      <text x="${(x + bw / 2).toFixed(1)}" y="${(Math.min(gY, bY) - 7).toFixed(1)}" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-size="12" font-weight="700" fill="#5E3A0E">${tot}</text>
+      <text x="${(x + bw / 2).toFixed(1)}" y="${H - 12}" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-size="11" font-weight="600" fill="#5E3A0E">${f.name}</text>`;
+  }).join('');
+  return `<svg class="bar-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true">${ticks}${bars}</svg>
+    <div class="legend" style="margin-top:4px;justify-content:center"><span><i class="dot" style="background:#A47624"></i>Groom side</span><span><i class="dot" style="background:#B55476"></i>Bride side</span></div>`;
+}
 function drawDash(all){
   const sAll = sideStats(all);
   const gList = all.filter(g => g.side === 'groom'), bList = all.filter(g => g.side === 'bride');
   const sG = sideStats(gList), sB = sideStats(bList);
+  const tG = totals(gList), tB = totals(bList), tA = totals(all);
+  const walkinCnt = all.filter(g => g.isWalkin).length;
+  const comingParties = all.filter(g => g.status === 'rep').length;
+  const notComingParties = all.filter(g => g.status === 'no').length;
+  const waitingParties = all.filter(g => g.status === 'inv').length;
+  const respPct = sAll.invited ? Math.round((sAll.replied / sAll.invited) * 100) : 0;
+  const gShare = sAll.invited ? Math.round((sG.invited / sAll.invited) * 100) : 0;
+  const bShare = sAll.invited ? 100 - gShare : 0;
+  const peak = tA.reduce((best, x) => x.coming > best.coming ? x : best, tA[0] || {f:{name:'—'}, coming:0});
+  const totalSeats = tA.reduce((s, x) => s + x.coming, 0);
 
   $('#dKpis').innerHTML = `
     <div class="kpi all">
       <div class="kl">Total Invitations</div>
-      <div class="kv">${sAll.invited}</div>
-      <div class="ks">${sAll.replied} replied · ${sAll.waiting} waiting</div>
+      <div class="kv">${sAll.invited}<small>${walkinCnt ? walkinCnt + ' walk-in' + (walkinCnt === 1 ? '' : 's') : 'listed'}</small></div>
+      <div class="ks">${sAll.replied} replied · ${waitingParties} waiting</div>
+      <div class="kbar"><i style="width:${respPct}%;background:#8C651F"></i></div>
     </div>
-    <div class="kpi groom">
-      <div class="kl">Groom · Shahid</div>
-      <div class="kv">${sG.invited} <span style="font-size:13px;font-weight:500;color:var(--muted)">inv</span></div>
-      <div class="ks">${sG.comingInv} coming (${sG.waiting} waiting)</div>
+    <div class="kpi rate">
+      <div class="kl">Response Rate</div>
+      <div class="kv">${respPct}%<small>${sAll.replied}/${sAll.invited}</small></div>
+      <div class="ks">${comingParties} attending · ${notComingParties} declined</div>
+      <div class="kbar"><i style="width:${sAll.invited ? (comingParties / sAll.invited * 100).toFixed(1) : 0}%;background:#2E6B3A"></i><i style="width:${sAll.invited ? (notComingParties / sAll.invited * 100).toFixed(1) : 0}%;background:#B9735F"></i></div>
     </div>
-    <div class="kpi bride">
-      <div class="kl">Bride · Aafreen</div>
-      <div class="kv">${sB.invited} <span style="font-size:13px;font-weight:500;color:var(--muted)">inv</span></div>
-      <div class="ks">${sB.comingInv} coming (${sB.waiting} waiting)</div>
+    <div class="kpi peak">
+      <div class="kl">Peak Event Headcount</div>
+      <div class="kv">${peak.coming}<small>${esc(peak.f.name)}</small></div>
+      <div class="ks">${totalSeats} total guest-event seats</div>
+      <div class="kbar"><i style="width:100%;background:linear-gradient(90deg,#C39A3B,#8C651F)"></i></div>
+    </div>
+    <div class="kpi split">
+      <div class="kl">Groom vs. Bride</div>
+      <div class="kv">${gShare}%<small>/ ${bShare}%</small></div>
+      <div class="ks">${sG.invited} Groom · ${sB.invited} Bride invites</div>
+      <div class="kbar"><i style="width:${gShare}%;background:#A47624"></i><i style="width:${bShare}%;background:#B55476"></i></div>
     </div>`;
 
-  const tG = totals(gList), tB = totals(bList), tA = totals(all);
+  const gSeats = tG.reduce((s, x) => s + x.coming, 0);
+  const bSeats = tB.reduce((s, x) => s + x.coming, 0);
+  $('#dCharts').innerHTML = `
+    <div class="chart-card">
+      <h3>RSVP Status Ratio</h3>
+      ${svgDonut([
+        {label:'Attending', val:comingParties, color:'#2E6B3A'},
+        {label:'Waiting', val:waitingParties, color:'#E2C478'},
+        {label:'Not coming', val:notComingParties, color:'#B9735F'}
+      ], respPct + '%', 'REPLIED')}
+    </div>
+    <div class="chart-card">
+      <h3>Confirmed Guests by Event</h3>
+      ${svgStackedBars(tG, tB)}
+    </div>
+    <div class="chart-card">
+      <h3>Side Split (Guest Seats)</h3>
+      ${svgDonut([
+        {label:'Groom', val:gSeats, color:'#A47624'},
+        {label:'Bride', val:bSeats, color:'#B55476'}
+      ], String(gSeats + bSeats), 'TOTAL SEATS')}
+    </div>`;
   const tblRows = FNS.map((f, i) => {
     const xg = tG[i], xb = tB[i], xa = tA[i];
     return `<tr>
@@ -912,6 +1149,8 @@ function openGuest(g, mode){
   bulkRows = []; lastSavedBatch = null;
   say($('#gMsg')); say($('#gWarn')); $('#bPrev').innerHTML = ''; $('#bBanner').innerHTML = '';
   $('#bText').value = ''; $('#bSave').disabled = true; $('#bViewBatch').classList.add('hide');
+  if ($('#bFile')) $('#bFile').value = '';
+  if ($('#bFileMsg')) $('#bFileMsg').textContent = '';
   $('#gTitle').textContent = g ? 'Edit guest' : 'Add invitees';
   $('#gName').value = g ? g.name : '';
   const sp = g ? splitPhone(g.phone) : {cc: '+91', local: ''};
@@ -998,35 +1237,140 @@ $('#gDel').onclick = async () => {
   try { await b.commit(); $('#dGuest').close(); } catch(err){ say($('#gMsg'), 'err', 'Could not delete. Please try again.'); }
 };
 
-/* ---------- Bulk upload (uses Steps 1 & 2 above) ---------- */
-$('#bCheck').onclick = () => {
-  const cObj = selSide && selCombo ? CFG.findCombo(selSide, selCombo) : null;
-  if (!cObj){ $('#bPrev').innerHTML = '<div class="err">Select Groom or Bride and a function combo first.</div>'; return; }
-  const lines = $('#bText').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+/* ---------- Bulk upload: Excel template download, file upload (.xlsx/.xls/.csv), and paste ---------- */
+function resolveRowSide(raw){
+  const v = String(raw || '').trim().toLowerCase();
+  if (!v) return '';
+  if (v.startsWith('g') || v.includes('dulha') || v.includes('shahid')) return 'groom';
+  if (v.startsWith('b') || v.includes('dulhan') || v.includes('aafreen')) return 'bride';
+  return '';
+}
+function resolveRowCombo(side, raw){
+  const v = String(raw || '').trim().toLowerCase();
+  if (!v || !side) return null;
+  const s = CFG.sideInfo(side);
+  return s.combos.find(c =>
+    c.key.toLowerCase() === v ||
+    c.label.toLowerCase() === v ||
+    c.slug.toLowerCase() === v ||
+    v === '/' + c.slug.toLowerCase()
+  ) || null;
+}
+function renderBulkPreview(rawRows, mode){
+  const defSide = selSide || '';
+  const defCombo = defSide && selCombo ? CFG.findCombo(defSide, selCombo) : null;
   const seen = new Set();
-  bulkRows = lines.map(l => {
-    const c = l.includes('\t') ? l.split('\t') : l.split(/\s*,\s*/);
-    const name = (c[0] || '').trim();
-    const phone = normPhone('+91', c[1] || '');
-    const note = c.slice(2).join(' ').trim();
-    const g = {name, phone, note, side: selSide, combo: cObj.key, functions: cObj.functions.slice()};
-    let bad = validate(g);
-    if (!bad && seen.has(g.phone)) bad = 'Same number twice in the pasted rows.';
-    seen.add(g.phone); g.bad = bad; return g;
-  }).filter(g => !/^name$/i.test(g.name));
+  bulkRows = rawRows.map(r => {
+    const name = String(r.name || '').trim();
+    const rawPhone = String(r.phone || '').trim();
+    const phone = normPhone('+91', rawPhone);
+    const note = String(r.note || '').trim();
+    const side = r.sideRaw ? resolveRowSide(r.sideRaw) : defSide;
+    const cObj = r.comboRaw ? resolveRowCombo(side, r.comboRaw) : (side === defSide ? defCombo : null);
+    const g = {name, phone, note, side, combo: cObj ? cObj.key : '', comboLabel: cObj ? cObj.label : '', functions: cObj ? cObj.functions.slice() : []};
+    let bad = '';
+    if (r.sideRaw && !side) bad = 'Unknown Side ("' + esc(r.sideRaw) + '") — use Groom or Bride.';
+    else if (r.comboRaw && !cObj) bad = 'Unknown Combo ("' + esc(r.comboRaw) + '") for ' + (side || 'side') + '. See Valid Options sheet.';
+    else bad = validate(g);
+    if (!bad && seen.has(g.phone)) bad = 'Same number twice in the upload.';
+    if (!bad) seen.add(g.phone);
+    g.bad = bad;
+    return g;
+  }).filter(g => g.name && !/^name$/i.test(g.name));
+
   const good = bulkRows.filter(g => !g.bad).length;
+  const showSC = mode === 'template' || rawRows.some(r => r.sideRaw || r.comboRaw);
   $('#bPrev').innerHTML = bulkRows.length
     ? `<p class="help">${good} of ${bulkRows.length} rows are ready${good < bulkRows.length ? '; rows with a problem will be skipped' : ''}.</p>
-       <table class="prev"><tr><th>Name</th><th>Mobile</th><th>Note</th></tr>${bulkRows.map(g => `<tr class="${g.bad ? 'bad' : ''}"><td>${esc(g.name)}${g.bad ? '<br><small>' + g.bad + '</small>' : ''}</td><td>${esc(g.phone)}</td><td>${esc(g.note)}</td></tr>`).join('')}</table>`
-    : '<p class="help">Paste at least one row with Name and 10-digit Mobile number.</p>';
+       <table class="prev"><tr><th>Name</th><th>Mobile</th>${showSC ? '<th>Side / Combo</th>' : ''}<th>Note</th></tr>${bulkRows.map(g => `<tr class="${g.bad ? 'bad' : ''}"><td>${esc(g.name)}${g.bad ? '<br><small>' + g.bad + '</small>' : ''}</td><td>${esc(fmtPhone(g.phone))}</td>${showSC ? `<td>${g.side ? esc(CFG.sideInfo(g.side).shortLabel) : '—'}${g.comboLabel ? ' · ' + esc(g.comboLabel) : ''}</td>` : ''}<td>${esc(g.note)}</td></tr>`).join('')}</table>`
+    : '<p class="help">Add at least one row with Name and Mobile number (10-digit Indian or +countrycode international).</p>';
   refreshBulkBanner();
   $('#bSave').disabled = !good;
   $('#bViewBatch').classList.add('hide');
+}
+
+$('#bTpl').onclick = async () => {
+  const s = selSide ? CFG.sideInfo(selSide) : CFG.sideInfo('groom');
+  const cObj = selCombo ? CFG.findCombo(s.id, selCombo) : s.combos[0];
+  if (!selSide || !selCombo){
+    say($('#bFileMsg'), 'warn', 'Tip: pick <b>Side</b> &amp; <b>Combo</b> above first so the template pre-fills them for you.');
+  } else {
+    $('#bFileMsg').textContent = '';
+  }
+  const XLSX = await import('https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs');
+  const wb = XLSX.utils.book_new();
+  const sampleRows = [
+    {Name: 'Rahul Shah (sample — delete)', Mobile: '9876543210', Side: s.shortLabel, Combo: cObj.label, Note: 'Optional note'},
+    {Name: 'Imran Merchant (sample — delete)', Mobile: '+971501234567', Side: s.shortLabel, Combo: cObj.label, Note: 'International example'}
+  ];
+  const ws = XLSX.utils.json_to_sheet(sampleRows);
+  ws['!cols'] = [{wch: 30}, {wch: 18}, {wch: 10}, {wch: 26}, {wch: 24}];
+  // Force Mobile column to text format hint on sample rows so Excel preserves "+" prefix
+  XLSX.utils.book_append_sheet(wb, ws, 'Guests');
+
+  const optRows = [];
+  Object.values(CFG.SIDES).forEach(sd => {
+    sd.combos.forEach(c => {
+      optRows.push({Side: sd.shortLabel, Combo: c.label, Events: c.functions.map(f => CFG.FN_NAME[f]).join(' + '), Slug: '/' + c.slug});
+    });
+  });
+  const wsOpt = XLSX.utils.json_to_sheet(optRows);
+  wsOpt['!cols'] = [{wch: 10}, {wch: 28}, {wch: 34}, {wch: 18}];
+  XLSX.utils.book_append_sheet(wb, wsOpt, 'Valid Options');
+
+  const slugName = (s.shortLabel + '-' + cObj.label).replace(/[^A-Za-z0-9]+/g, '-');
+  XLSX.writeFile(wb, 'Guests-Template-' + slugName + '.xlsx');
+  $('#bFileMsg').textContent = 'Template downloaded! Fill in the Guests sheet (delete the 2 sample rows), save, then click “Upload filled file”.';
+};
+
+$('#bUploadBtn').onclick = () => {
+  if ($('#bFile')){ $('#bFile').value = ''; $('#bFile').click(); }
+};
+$('#bFile').addEventListener('change', async ev => {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  $('#bFileMsg').textContent = 'Reading ' + file.name + '…';
+  try {
+    const XLSX = await import('https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs');
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, {type: 'array', raw: false});
+    const sheetName = wb.SheetNames.find(n => /^guests?$/i.test(n)) || wb.SheetNames[0];
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], {defval: '', raw: false});
+    const mapped = rows.map(r => {
+      const get = re => { const k = Object.keys(r).find(x => re.test(x.trim())); return k ? String(r[k] ?? '').trim() : ''; };
+      return {
+        name: get(/^name|guest/i),
+        phone: get(/^mobile|phone|number|whatsapp/i),
+        sideRaw: get(/^side|party/i),
+        comboRaw: get(/^combo|event|function|slug/i),
+        note: get(/^note|remark|comment/i)
+      };
+    }).filter(r => r.name || r.phone);
+    $('#bFileMsg').textContent = 'Loaded ' + mapped.length + ' rows from ' + file.name + '. Review below and click Save all.';
+    renderBulkPreview(mapped, 'template');
+  } catch(err){
+    console.error('File parse error:', err);
+    $('#bFileMsg').textContent = 'Could not read that file. Please upload a valid .xlsx, .xls, or .csv file.';
+  }
+});
+
+$('#bCheck').onclick = () => {
+  const cObj = selSide && selCombo ? CFG.findCombo(selSide, selCombo) : null;
+  if (!cObj){ $('#bPrev').innerHTML = '<div class="err">Select Groom or Bride and a function combo first (or upload a filled template file).</div>'; return; }
+  const lines = $('#bText').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const mapped = lines.map(l => {
+    const c = l.includes('\t') ? l.split('\t') : l.split(/\s*,\s*/);
+    if (c.length >= 4){
+      return {name: c[0] || '', phone: c[1] || '', sideRaw: c[2] || '', comboRaw: c[3] || '', note: c.slice(4).join(' ')};
+    }
+    return {name: c[0] || '', phone: c[1] || '', sideRaw: '', comboRaw: '', note: c.slice(2).join(' ')};
+  });
+  renderBulkPreview(mapped, 'paste');
 };
 
 $('#bSave').onclick = async () => {
-  const cObj = selSide && selCombo ? CFG.findCombo(selSide, selCombo) : null;
-  const good = bulkRows.filter(g => !g.bad); if (!good.length || !cObj) return;
+  const good = bulkRows.filter(g => !g.bad && g.side && g.combo && g.functions.length);
+  if (!good.length) return;
   $('#bSave').disabled = true;
   try {
     for (let i = 0; i < good.length; i += 100){
@@ -1034,9 +1378,13 @@ $('#bSave').onclick = async () => {
       for (const g of good.slice(i, i + 100)) await writeGuest(b, g, null);
       await b.commit();
     }
-    const sInfo = CFG.sideInfo(selSide);
-    lastSavedBatch = {side: selSide, combo: selCombo};
-    $('#bPrev').innerHTML = `<div class="ok"><b>${good.length}</b> ${good.length === 1 ? 'guest' : 'guests'} saved to <b>${esc(sInfo.label)} · ${esc(cObj.label)}</b> (/${esc(cObj.slug)}).</div>`;
+    const first = good[0];
+    const sameCombo = good.every(g => g.side === first.side && g.combo === first.combo);
+    lastSavedBatch = sameCombo ? {side: first.side, combo: first.combo} : {side: 'all', combo: 'all'};
+    const where = sameCombo
+      ? `<b>${esc(CFG.sideInfo(first.side).label)} · ${esc(CFG.findCombo(first.side, first.combo).label)}</b>`
+      : 'their respective Side &amp; Combo groups';
+    $('#bPrev').innerHTML = `<div class="ok"><b>${good.length}</b> ${good.length === 1 ? 'guest' : 'guests'} saved to ${where}.</div>`;
     $('#bBanner').innerHTML = '';
     $('#bViewBatch').classList.remove('hide');
     bulkRows = [];
