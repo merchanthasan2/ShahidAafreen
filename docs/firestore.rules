@@ -60,7 +60,7 @@ service cloud.firestore {
     match /rsvps/{id} {
       allow get: if true;
       allow list, delete: if isAdmin();
-      allow create, update: if isAdmin() || guestCanSave(id) || walkinCanSave(id);
+      allow create, update: if isAdmin() || walkinCanSave(id) || guestCanSave(id);
     }
 
     // Guests choose their own number of guests (up to 50, which only stops mistakes).
@@ -75,15 +75,16 @@ service cloud.firestore {
 
     function guestCanSave(id) {
       let code = id.split('_')[0];
-      let inv = get(/databases/$(database)/documents/invites/$(code)).data;
       let d = request.resource.data;
-      return exists(/databases/$(database)/documents/keys/$(id))
+      return code != 'WALKIN'
+        && exists(/databases/$(database)/documents/keys/$(id))
+        && exists(/databases/$(database)/documents/invites/$(code))
         && request.time < timestamp.date(2027, 1, 2) - duration.value(330, 'm')   // midnight India time, 1 Jan → 2 Jan
         && d.keys().hasOnly(['code', 'answers', 'message', 'updatedAt'])
         && d.code == code
         && d.updatedAt is timestamp
         && d.answers is map
-        && d.answers.keys().hasOnly(inv.functions)
+        && d.answers.keys().hasOnly(get(/databases/$(database)/documents/invites/$(code)).data.functions)
         && fnOk(d.answers, 'haldi')
         && fnOk(d.answers, 'sangeet')
         && fnOk(d.answers, 'nikah')

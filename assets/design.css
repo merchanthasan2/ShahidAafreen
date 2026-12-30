@@ -353,13 +353,13 @@
 /* Nikah "Qubool hai..." + "Yes": same size, Alex Brush, bolder rich antique gold; "the sacred" in Now/Montserrat (same as QUR'AN 30:21) at 40% */
 #nikah .title{font-family:'Alex Brush',cursive;font-size:clamp(40px,12vw,48px);line-height:1.15;letter-spacing:0;padding:2px 10px;
   background:none;color:#825713;-webkit-text-fill-color:#825713;-webkit-text-stroke:.8px #825713;paint-order:stroke fill}
-#nikah .title small{font-size:1em;line-height:1.08;margin-top:2px;display:flex;align-items:baseline;justify-content:center;gap:8px;white-space:nowrap}
+#nikah .title small{font-size:1em;line-height:1.05;margin-top:0;display:flex;align-items:baseline;justify-content:center;gap:9px;white-space:nowrap}
 #nikah .title .q{font-family:'Alex Brush',cursive;font-style:normal;font-weight:400;font-size:1.06em;margin-right:-.02em;
   color:#825713;-webkit-text-fill-color:#825713;-webkit-text-stroke:.8px #825713}
 #nikah .title .nk-sacred{font-family:var(--round);font-weight:500;font-size:.34em;letter-spacing:.18em;text-transform:uppercase;
   color:#6A4B1C;-webkit-text-fill-color:#6A4B1C;-webkit-text-stroke:0;vertical-align:middle}
-#nikah .title .nk-yes{font-family:'Alex Brush',cursive;font-weight:400;font-size:1em;line-height:1;
-  color:#825713;-webkit-text-fill-color:#825713;-webkit-text-stroke:.9px #825713;paint-order:stroke fill}
+#nikah .title .nk-yes{font-family:'Alex Brush',cursive;font-weight:400;font-size:1.45em;line-height:.95;
+  color:#825713;-webkit-text-fill-color:#825713;-webkit-text-stroke:1.05px #825713;paint-order:stroke fill}
 /* "QUBOOL" in the countdown: switch off the decorative OO joined letter so it reads plainly */
 #countdown .deco{font-kerning:none;font-variant-ligatures:none;font-feature-settings:"kern" 0,"liga" 0,"dlig" 0,"clig" 0,"calt" 0}
 
