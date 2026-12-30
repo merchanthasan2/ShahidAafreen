@@ -438,7 +438,7 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
       </a>
       <a class="map-btn amap" id="mapApple" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21 3 6"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
-        <span>Apple Maps <small>Pinned coordinates</small></span>
+        <span>Apple Maps <small>Direct place link</small></span>
       </a>
       <a class="map-btn waze" id="mapWaze" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8 8 0 0 1 8 7.5c0 4.5-3.4 8-8 8H7.2c-1.8 0-3.2-1.1-3.2-2.6 0-.7.3-1.4.8-1.9A7.8 7.8 0 0 1 12 3z"/><circle cx="9.5" cy="10" r="1"/><circle cx="14.5" cy="10" r="1"/><circle cx="8" cy="19.5" r="1.5"/><circle cx="16" cy="19.5" r="1.5"/></svg>
@@ -503,6 +503,7 @@ const EVENTS = [
    dots:['#F66C0F','#F9B861','#F58A56','#FB5C3F','#FE95AB','#F55A78','#CF1561','#E61F68'], attire:'A splash of Sunshine',
    vName:'THE POONA CLUB, AMPHITHEATER', addr:'Colonel Tarapore Rd, Camp, Pune, Maharashtra 411001',
    lat:18.5214276, lng:73.8784304,
+   appleMap:'https://maps.apple/p/rrUk4XckGPuArk',
    map:'https://maps.app.goo.gl/PhAjUUrtWfjujdD97'},
   {id:'sangeet', tag:'#AAFlatoonSHAadi', name:'Sangeet', day:'23', cardTime:'7:30 PM', at:'2027-01-23T19:30:00+05:30', alt:'Illustration of the Sangeet night: two couples in black and bronze outfits on a lantern-lit lawn under string lights',
    intro:'Please join us for a night of music, dance & memories', title:'Bling Soirée', t1:'Bling Soirée', t2:'',
@@ -511,6 +512,7 @@ const EVENTS = [
    dots:['#111111','#B9B9B9','#7A1113','#1F2A5C','#1E3B2B','#3B2352'], attire:'Glamour & Glitz',
    vName:'HYATT PUNE', addr:'88, Pune - Nagar Rd, adjacent to Aga Khan Palace, Kalyani Nagar, Pune, Maharashtra 411006',
    lat:18.55302, lng:73.90402,
+   appleMap:'https://maps.apple/p/o3Q8KTT1DtvvFD',
    map:'https://www.google.com/maps/search/?api=1&query=Hyatt+Pune+Kalyani+Nagar'},
   {id:'nikah', tag:'#AAFIciallySHAHID’s', name:'Nikah', day:'24', cardTime:'11:00 AM', at:'2027-01-24T11:00:00+05:30', nikah:true, alt:'Watercolour of the Nikah: two couples in soft pastel outfits in front of a white floral stage and a fountain',
    intro:'', title:'Qubool hai… the sacred Yes', t1:'Qubool hai…', t2:'the sacred Yes',
@@ -519,6 +521,7 @@ const EVENTS = [
    dots:['#E9D3F0','#F7CFE0','#FBE6B5','#DDE8C4','#BFE3D6','#BFD9EE','#F6C9C9'], attire:'Timeless Elegance',
    vName:'THE RESIDENCY CLUB', addr:'No 3, Gen AK Vaidya Marg, Camp, Pune, Maharashtra 411001',
    lat:18.5285, lng:73.8765,
+   appleMap:'https://maps.apple/p/y4ywB3nm3vmHCi',
    map:'https://share.google/rfTICyWQJwk0nxNEG'},
   {id:'reception', tag:'#AAFIciallySHAHID’s', name:'Reception', day:'24', cardTime:'8:00 PM', at:'2027-01-24T20:00:00+05:30', alt:'Illustration of the Reception: a grand white estate at night, with a glowing flower-lined walkway leading to a floral arch',
    intro:'Please join us for a night of forever', title:'Royal Reception', t1:'Royal Reception', t2:'',
@@ -527,7 +530,8 @@ const EVENTS = [
    dots:[], attire:'Dress to celebrate in an outfit that makes you feel your best. No set colour palette – let your personal style shine!',
    vName:'MAYFIELD ESTATE', addr:'Dholepatil Farms Rd, opp MIO Palazzo, Tulaja Bhawani Nagar, Kharadi, Pune, Maharashtra 411014',
    lat:18.5520, lng:73.9505,
-   map:'https://share.google/zMewQGfAlBKROQ9al'}
+   appleMap:'https://maps.apple/p/DH0LWHd6DgA2iX',
+   map:'https://maps.app.goo.gl/fJErGd57AQ4seXAy6?g_st=iw'}
 ];
 
 const $ = (s, r) => (r || document).querySelector(s);
@@ -664,7 +668,8 @@ function googleMapUrl(e){
   return 'https://www.google.com/maps/dir/?api=1&destination=' + e.lat + ',' + e.lng;
 }
 function appleMapUrl(e){
-  return 'https://maps.apple.com/?ll=' + e.lat + ',' + e.lng + '&daddr=' + e.lat + ',' + e.lng + '&q=' + encodeURIComponent(e.vName) + '&dirflg=d';
+  if (e.appleMap) return e.appleMap;
+  return 'https://maps.apple.com/?daddr=' + e.lat + ',' + e.lng + '&dirflg=d';
 }
 function wazeMapUrl(e){
   return 'https://waze.com/ul?ll=' + e.lat + ',' + e.lng + '&navigate=yes';
