@@ -34,26 +34,42 @@ const lines = arcs.map((arc, i) => {
   const L = arc.getTotalLength();
   const m = document.createElementNS(NS, 'mask');
   m.id = 'tapMask' + i; m.setAttribute('maskUnits', 'userSpaceOnUse');
-  m.setAttribute('x', '-40'); m.setAttribute('y', '-40'); m.setAttribute('width', '316'); m.setAttribute('height', '316');
+  m.setAttribute('x', '-60'); m.setAttribute('y', '-60'); m.setAttribute('width', '356'); m.setAttribute('height', '356');
   const p = document.createElementNS(NS, 'path');
   p.setAttribute('d', arc.getAttribute('d')); p.setAttribute('fill', 'none'); p.setAttribute('stroke', '#fff');
-  p.setAttribute('stroke-width', '34'); p.setAttribute('stroke-linecap', 'butt');
+  p.setAttribute('stroke-width', '46'); p.setAttribute('stroke-linecap', 'round');
   m.appendChild(p); defs.appendChild(m);
   texts[i].setAttribute('mask', 'url(#tapMask' + i + ')');
-  return {arc, L, p, text:texts[i], start:0, len:0};
+  return {arc, L, p, text:texts[i], start:0, len:0, mStart:0, mLen:L};
 });
 function measure(){
   lines.forEach(l => {
     let w = 0; try { w = l.text.getComputedTextLength(); } catch(e){}
-    if (!w) w = l.L * .55;
-    l.len = Math.min(l.L, w + 10); l.start = (l.L - l.len) / 2;
+    // WebKit (iOS Safari) often under-reports getComputedTextLength() on <textPath> with letter-spacing,
+    // which clipped the outer "T" and "N". Add generous padding on both ends AND open the full arc once written.
+    if (!w || w < l.L * .45) w = l.L * .64;
+    l.len = Math.min(l.L, Math.max(w + 28, l.L * .66));
+    l.start = (l.L - l.len) / 2;
+    l.mStart = Math.max(0, l.start - 26);
+    l.mLen = Math.min(l.L - l.mStart, l.len + 52);
   });
 }
 function reveal(l, f){                       // show the line from its start to f (0..1)
-  const shown = Math.max(0, Math.min(1, f)) * l.len;
-  l.p.style.visibility = shown > .5 ? 'visible' : 'hidden';
+  const k = Math.max(0, Math.min(1, f));
+  if (k <= .001){
+    l.p.style.visibility = 'hidden';
+    l.p.setAttribute('stroke-dasharray', '0 ' + (l.L * 2));
+    return;
+  }
+  l.p.style.visibility = 'visible';
+  if (k >= .98){                             // fully written: open the entire arc so NO letter can ever clip on any browser
+    l.p.setAttribute('stroke-dasharray', (l.L * 2) + ' ' + (l.L * 2));
+    l.p.setAttribute('stroke-dashoffset', '0');
+    return;
+  }
+  const shown = k * l.mLen;
   l.p.setAttribute('stroke-dasharray', shown + ' ' + (l.L * 2));
-  l.p.setAttribute('stroke-dashoffset', String(-l.start));
+  l.p.setAttribute('stroke-dashoffset', String(-l.mStart));
 }
 function pointOn(l, f){ return l.arc.getPointAtLength(l.start + Math.max(0, Math.min(1, f)) * l.len); }
 
@@ -181,6 +197,9 @@ document.addEventListener('visibilitychange', sync);
 // on first load the Bismillah writes itself in first (about 2.7 s, see writeBism in index.html); then "Tap to open" appears
 const firstWait = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 0 : 2700, t1 = performance.now();
 const later = () => setTimeout(sync, Math.max(0, firstWait - (performance.now() - t1)));
-const go = () => { if (document.fonts && document.fonts.ready) document.fonts.ready.then(later); else later(); };
+const go = () => {
+  if (document.fonts && document.fonts.load) document.fonts.load('700 14.5px "Cinzel Decorative"').catch(() => {});
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(later); else later();
+};
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
