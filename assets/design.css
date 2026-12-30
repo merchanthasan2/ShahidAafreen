@@ -589,10 +589,15 @@ dialog.map-dlg::backdrop{background:rgba(40,25,10,.52);-webkit-backdrop-filter:b
 .rs-phone input,.rs-box textarea{-webkit-appearance:none;appearance:none}
 .rs-name input::placeholder{color:#9C8A6A;font-weight:400}
 /* ---- Single scrollable card per event (with one clean "Tap to scroll" cue at the end) ---- */
-#events .event{padding:16px 16px 20px;scroll-margin-top:12px}
-#events .event .pic{border-radius:12px;margin-bottom:16px}
-#events .event .nikah-extra{margin:6px 0 20px;padding:4px 4px 8px}
-#events .event .divider{margin:16px auto}
+#events .event{padding:14px 16px 20px;scroll-margin-top:12px}
+#events .event .pic{width:100%;height:auto;max-height:calc(100vh - 205px);height:min(calc((100vw - 64px) * 1.7778),calc(100svh - 205px),580px);
+  aspect-ratio:auto;object-fit:cover;object-position:center 55%;margin:0 auto 12px;border-radius:12px}
+#events #nikah .pic{max-height:calc(100vh - 165px);height:min(calc((100vw - 64px) * 1.7778),calc(100svh - 165px),580px)}
+#events .event .intro{margin:0 4px 2px;font-size:11.5px;line-height:1.5}
+#events .event .t-label{margin:8px 0 2px}
+#events .event .title{margin:0 auto 4px}
+#events .event .nikah-extra{margin:6px 0 18px;padding:4px 4px 6px}
+#events .event .divider{margin:14px auto}
 #events .event .hashtag{margin:18px 0 8px}
 /* Plain, clean text + chevron scroll cue matching the Hero (no pill/bullet, calm static text) */
 .ev-cue{

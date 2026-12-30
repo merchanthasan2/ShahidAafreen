@@ -306,7 +306,7 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
 }
 </style>
 <link rel="stylesheet" href="assets/motion.css?v=20261230ao">
-<link rel="stylesheet" href="assets/design.css?v=20261230bi">
+<link rel="stylesheet" href="assets/design.css?v=20261230bk">
 <script src="assets/invites-config.js?v=20261230l"></script>
 <script src="assets/firebase-config.js?v=20261230h"></script>
 </head>
@@ -723,7 +723,7 @@ function eventHTML(e, idx, arr){
   const titleHtml = e.nikah
     ? `<span class="q">${esc(e.t1[0])}</span>${esc(e.t1.slice(1))}`
     : e.id === 'sangeet'
-      ? esc(e.t1).replace('S', '<span class="s-cap">S</span>')
+      ? esc(e.t1).replace('B', '<span class="s-cap">B</span>').replace('S', '<span class="s-cap">S</span>')
       : esc(e.t1);
   const extra = e.nikah ? `
     <div class="nikah-extra">
