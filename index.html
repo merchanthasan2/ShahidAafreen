@@ -381,7 +381,7 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
     <p class="cd-say" id="cdSay">Say</p>
     <p class="deco gold cd-end" id="cdEnd"><span class="q">Q</span>ubool Hai</p>
   </div>
-  <button type="button" class="ev-cue" id="introCue" data-cue="#events"><span>Scroll down for the celebrations</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+  <button type="button" class="ev-cue" id="introCue" data-cue="#events"><span>Scroll down</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
   </section>
 
   <section aria-labelledby="celebH">
@@ -779,7 +779,7 @@ function renderEvents(){
   if (introCue && EVENTS.length){
     const firstEv = EVENTS[0];
     const lbl = introCue.querySelector('span');
-    if (lbl) lbl.textContent = 'Scroll down for ' + firstEv.name;
+    if (lbl) lbl.textContent = 'Scroll down';
     introCue.onclick = () => {
       const t = document.getElementById(firstEv.id);
       if (!t) return;
