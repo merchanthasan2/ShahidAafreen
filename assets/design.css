@@ -79,18 +79,18 @@
 .cd-couple{font-family:var(--names);font-size:clamp(42px,12.2vw,52px);line-height:1.12;color:#6B3A1E;
   margin:0 0 12px;white-space:nowrap}
 .cd-couple .cap{font-family:'Alex Brush',cursive;font-size:1.06em;line-height:1}
-.cd-couple .amp{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:.58em;
-  margin:0 5px;color:var(--gold-large)}
+.cd-couple .amp{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:.86em;
+  margin:0 4px;vertical-align:-.02em;color:var(--gold-large)}
 .cd-say{font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.34em;text-transform:uppercase;
   color:var(--gold-ink);margin:0 0 4px;padding-left:.34em;opacity:.9}
 .deco{font-size:16px;color:var(--gold-ink)}
-.cd-end{display:inline-block;font-family:'Alex Brush',cursive;font-weight:400;font-size:clamp(46px,13.5vw,58px);letter-spacing:0;line-height:1.18;
+.cd-end{display:inline-block;font-family:'Pinyon Script','Snell Roundhand',cursive;font-weight:400;font-size:clamp(46px,13.5vw,58px);letter-spacing:0;line-height:1.18;
   margin:0;padding:2px 10px 6px;white-space:nowrap;font-kerning:normal;font-variant-ligatures:normal;font-feature-settings:normal;
   background:linear-gradient(100deg,#7F5A1A 0%,#A47624 30%,#C9A24A 50%,#A47624 70%,#7F5A1A 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
   -webkit-box-decoration-break:clone;box-decoration-break:clone}
 .cd-end .q{font-family:'Alex Brush',cursive;font-weight:400;font-size:1.12em;
-  display:inline;margin-right:-.02em;line-height:1;
+  display:inline;margin-right:-.04em;line-height:1;
   background:linear-gradient(100deg,#7F5A1A 0%,#A47624 30%,#C9A24A 50%,#A47624 70%,#7F5A1A 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 @media (max-width:360px){
@@ -352,15 +352,15 @@
 .rsvp .caps + .caps{margin-top:8px}
 .rsvp .inner > p.caps:not(.w){font-weight:600;letter-spacing:.12em}
 #nikah .caps.grey.thin{font-size:12px;letter-spacing:.1em;line-height:1.7;color:#6B6458;text-wrap:balance}
-/* Nikah "Qubool hai..." + "Yes": same size, Alex Brush, bolder rich antique gold; "the sacred" in Now/Montserrat (same as QUR'AN 30:21) at 40% */
-#nikah .title{font-family:'Alex Brush',cursive;font-size:clamp(40px,12vw,48px);line-height:1.15;letter-spacing:0;padding:2px 10px;
+/* Nikah "Qubool hai..." + "Yes": keep the Q in Alex Brush, rest in Pinyon Script (matching countdown); "the sacred" in Now/Montserrat at 34% */
+#nikah .title{font-family:'Pinyon Script','Snell Roundhand',cursive;font-size:clamp(42px,12.2vw,50px);line-height:1.15;letter-spacing:0;padding:2px 10px;
   background:none;color:#825713;-webkit-text-fill-color:#825713;-webkit-text-stroke:.8px #825713;paint-order:stroke fill}
 #nikah .title small{font-size:1em;line-height:1.05;margin-top:0;display:flex;align-items:baseline;justify-content:center;gap:9px;white-space:nowrap}
-#nikah .title .q{font-family:'Alex Brush',cursive;font-style:normal;font-weight:400;font-size:1.06em;margin-right:-.02em;
+#nikah .title .q{font-family:'Alex Brush',cursive;font-style:normal;font-weight:400;font-size:1.06em;margin-right:-.04em;
   color:#825713;-webkit-text-fill-color:#825713;-webkit-text-stroke:.8px #825713}
-#nikah .title .nk-sacred{font-family:var(--round);font-weight:500;font-size:.34em;letter-spacing:.18em;text-transform:uppercase;
+#nikah .title .nk-sacred{font-family:var(--round);font-weight:500;font-size:.27em;letter-spacing:.18em;text-transform:uppercase;
   color:#6A4B1C;-webkit-text-fill-color:#6A4B1C;-webkit-text-stroke:0;vertical-align:middle}
-#nikah .title .nk-yes{font-family:'Alex Brush',cursive;font-weight:400;font-size:1.45em;line-height:.95;
+#nikah .title .nk-yes{font-family:'Pinyon Script','Snell Roundhand',cursive;font-weight:400;font-size:1.45em;line-height:.95;
   color:#825713;-webkit-text-fill-color:#825713;-webkit-text-stroke:1.05px #825713;paint-order:stroke fill}
 /* "QUBOOL" in the countdown: switch off the decorative OO joined letter so it reads plainly */
 #countdown .deco{font-kerning:none;font-variant-ligatures:none;font-feature-settings:"kern" 0,"liga" 0,"dlig" 0,"clig" 0,"calt" 0}
