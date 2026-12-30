@@ -56,11 +56,11 @@ service cloud.firestore {
       allow list, create, update, delete: if isAdmin();
     }
 
-    // RSVPs, stored under the same "<code>_<hash>" name, so only someone with the right number can reach theirs.
+    // RSVPs, stored under "<code>_<hash>" (invited guest) or "WALKIN_<hash>" (unlisted guest who shared their name).
     match /rsvps/{id} {
       allow get: if true;
       allow list, delete: if isAdmin();
-      allow create, update: if isAdmin() || guestCanSave(id);
+      allow create, update: if isAdmin() || guestCanSave(id) || walkinCanSave(id);
     }
 
     // Guests choose their own number of guests (up to 50, which only stops mistakes).
@@ -84,6 +84,28 @@ service cloud.firestore {
         && d.updatedAt is timestamp
         && d.answers is map
         && d.answers.keys().hasOnly(inv.functions)
+        && fnOk(d.answers, 'haldi')
+        && fnOk(d.answers, 'sangeet')
+        && fnOk(d.answers, 'nikah')
+        && fnOk(d.answers, 'reception')
+        && (!('message' in d) || (d.message is string && d.message.size() <= 300));
+    }
+
+    // Walk-in RSVPs: when an unlisted mobile number RSVPs, they provide their name and RSVP for the shown events.
+    function walkinCanSave(id) {
+      let d = request.resource.data;
+      return id.matches('^WALKIN_[0-9a-f]{64}$')
+        && request.time < timestamp.date(2027, 1, 2) - duration.value(330, 'm')
+        && d.keys().hasOnly(['code', 'walkin', 'name', 'phone', 'side', 'combo', 'answers', 'message', 'updatedAt'])
+        && d.code == 'WALKIN'
+        && d.walkin == true
+        && d.name is string && d.name.size() >= 2 && d.name.size() <= 100
+        && d.phone is string && d.phone.matches('^[0-9]{10}$')
+        && (d.side == 'groom' || d.side == 'bride')
+        && d.combo is string && d.combo.size() <= 30
+        && d.updatedAt is timestamp
+        && d.answers is map
+        && d.answers.keys().hasOnly(['haldi', 'sangeet', 'nikah', 'reception'])
         && fnOk(d.answers, 'haldi')
         && fnOk(d.answers, 'sangeet')
         && fnOk(d.answers, 'nikah')

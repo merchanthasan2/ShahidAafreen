@@ -31,53 +31,18 @@
   const absTop = el => { let t = 0; for (let n = el; n; n = n.offsetParent) t += n.offsetTop; return t; };
   const GAP = 12;                                   // a little of the cream page shows above each card
 
-  // Compute clean editorial snap stops for each section:
-  // - Events (Haldi, Sangeet, Reception): (1) top of card/artwork, (2) details block ending cleanly at hashtag/card bottom.
-  // - Nikah (has Bismillah + parents block): (1) top of card/artwork, (2) sacred text block, (3) NIKAH title + details ending at hashtag.
-  function eventStops(el, vh){
-    const out = [];
-    const top = Math.max(0, Math.round(absTop(el) - GAP));
-    out.push({y: top, page: true});
-    const evBot = Math.round(absTop(el) + el.offsetHeight + GAP);
-    const nk = el.querySelector('.nikah-extra');
-    if (nk){
-      const nkH = nk.offsetHeight;
-      const nkY = Math.max(top + 60, Math.round(nkH < vh - 24 ? absTop(nk) - Math.max(16, (vh - nkH) * 0.42) : absTop(nk) - 18));
-      if (nkY > top + 80) out.push({y: nkY, page: true});
-    }
-    const lbl = el.querySelector('.t-label');
-    if (lbl){
-      const lblY = Math.round(absTop(lbl) - 14);
-      const endY = Math.round(evBot - vh);
-      // Prefer ending right at the hashtag / card bottom when the label+title+card+hashtag all fit inside vh;
-      // on very short screens, anchor just above the label so the heading is never clipped, then allow reaching the bottom.
-      const detailsY = Math.max(top + 60, Math.min(lblY, endY));
-      const prev = out[out.length - 1].y;
-      if (detailsY > prev + 60) out.push({y: detailsY, page: true});
-      if (endY > detailsY + 36) out.push({y: endY, page: false});
-    } else if (el.offsetHeight + GAP * 2 > vh * 1.05){
-      const end = evBot - vh, step = vh * .8;
-      for (let y = top + step; y < end - vh * .25; y += step) out.push({y: Math.round(y), page: false});
-      out.push({y: Math.round(end), page: false});
-    }
-    return out;
-  }
-
+  // Compute clean full-screen snap stops: every .ev-slide (artwork, Nikah text card, event details) gets its own mandatory stop
   function build(){
     const vh = probe.offsetHeight || innerHeight, stops = [];
     const add = (y, page) => stops.push({y: Math.max(0, Math.round(y)), page});
     add(0, true);
-    const pages = [document.getElementById('intro'), ...document.querySelectorAll('.event'), document.getElementById('rsvp')].filter(Boolean);
+    const pages = [document.getElementById('intro'), ...document.querySelectorAll('.ev-slide'), document.getElementById('rsvp')].filter(Boolean);
     pages.forEach(el => {
-      if (el.classList.contains('event')){
-        eventStops(el, vh).forEach(s => add(s.y, s.page));
-        return;
-      }
-      const top = absTop(el) - GAP, h = el.offsetHeight + GAP * 2;
+      const top = Math.max(0, Math.round(absTop(el) - GAP));
+      const h = el.offsetHeight + GAP * 2;
       add(top, true);
-      if (h > vh * 1.05){                           // taller than the screen: in-between stops down to its end
-        const end = top + h - vh, step = vh * .8;
-        for (let y = top + step; y < end - vh * .25; y += step) add(y, false);
+      if (h > vh * 1.08){                           // only if taller than screen: allow reaching its bottom
+        const end = top + h - vh;
         add(end, false);
       }
     });
@@ -128,33 +93,13 @@
   if (!hero) return;
   const firstSection = () => document.getElementById('intro') || document.getElementById('cards');
   const absTop = el => { let t = 0; for (let n = el; n; n = n.offsetParent) t += n.offsetTop; return t; };
-  // the intro card sits with its 16px margin showing above it; events get (1) top of card, (2) Nikah sacred block if present, (3) details block ending at hashtag
+  // every full-screen slide gets its own stop (intro, each .ev-slide, RSVP)
   const GAP = 12;
-  const topOf = el => el.id === 'intro' ? Math.max(0, absTop(el) - GAP) : Math.max(0, absTop(el) - GAP);
+  const topOf = el => Math.max(0, Math.round(absTop(el) - GAP));
   const points = () => {
-    const vh = window.innerHeight, ps = [0];
-    document.querySelectorAll('#intro, .event, #rsvp').forEach(el => {
-      const top = topOf(el);
-      ps.push(top);
-      if (el.classList.contains('event')){
-        const evBot = Math.round(absTop(el) + el.offsetHeight + GAP);
-        const nk = el.querySelector('.nikah-extra');
-        if (nk){
-          const nkH = nk.offsetHeight;
-          const nkY = Math.max(top + 60, Math.round(nkH < vh - 24 ? absTop(nk) - Math.max(16, (vh - nkH) * 0.42) : absTop(nk) - 18));
-          if (nkY > top + 80) ps.push(nkY);
-        }
-        const lbl = el.querySelector('.t-label');
-        if (lbl){
-          const lblY = Math.round(absTop(lbl) - 14);
-          const endY = Math.round(evBot - vh);
-          const detailsY = Math.max(top + 60, Math.min(lblY, endY));
-          if (detailsY > ps[ps.length - 1] + 60) ps.push(detailsY);
-          if (endY > detailsY + 36) ps.push(endY);
-        }
-      }
-    });
-    return [...new Set(ps.map(y => Math.max(0, Math.round(y))))].sort((a, b) => a - b);
+    const ps = [0];
+    document.querySelectorAll('#intro, .ev-slide, #rsvp').forEach(el => ps.push(topOf(el)));
+    return [...new Set(ps)].sort((a, b) => a - b);
   };
 
   let auto = false, autoT = 0;                    // true while we are scrolling the page ourselves

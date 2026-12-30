@@ -64,7 +64,7 @@ function setTries(o){ try { localStorage.setItem(LOCK, JSON.stringify(o)); } cat
 const MAX_GUESTS = 50;   // guests choose their own number; 50 only stops a mistaken tap-storm
 function lockedFor(){ const o = tries(); return o.n >= 5 ? Math.max(0, o.t + 600000 - Date.now()) : 0; }
 
-let guest = null, events = [], state = {step: 1, id: '', answers: {}, message: '', saved: null};
+let guest = null, events = [], state = {step: 1, id: '', answers: {}, message: '', saved: null, walkin: null, walkinName: ''};
 let box = null;
 
 function shortWhen(e){
@@ -96,6 +96,37 @@ function render(){
       </form>`;
     const f = box.querySelector('form'), inp = box.querySelector('#rsPhone');
     f.addEventListener('submit', ev => { ev.preventDefault(); checkNumber(inp.value); });
+    return;
+  }
+  if (state.step === 'name'){
+    box.innerHTML = progress(1) + `
+      <form class="rs-form" novalidate>
+        <p class="rs-help" style="margin-top:0;margin-bottom:10px">We don't have +91 ${esc(state.walkin.phone)} on our list yet — please share your name so we can record your RSVP.</p>
+        <label class="rs-label" for="rsName">Your full name</label>
+        <div class="rs-name ${state.err ? 'err' : ''}"><input id="rsName" type="text" maxlength="100" autocomplete="name" placeholder="Enter your full name" value="${esc(state.walkinName || '')}"></div>
+        ${state.err ? '<p class="rs-err" role="alert">' + state.err + '</p>' : ''}
+        <button class="rs-btn" type="submit">Continue</button>
+        <button class="rs-btn ghost" type="button" id="rsBackPh" style="margin-top:8px">Change mobile number</button>
+        <p class="rs-foot">Please reply by 1st January 2027</p>
+      </form>`;
+    const f = box.querySelector('form'), inp = box.querySelector('#rsName');
+    setTimeout(() => { try { inp.focus({preventScroll:true}); } catch(_){} }, 50);
+    f.addEventListener('submit', ev => {
+      ev.preventDefault();
+      const nm = inp.value.trim().slice(0, 100);
+      state.walkinName = nm;
+      if (nm.length < 2){ state.err = 'Please enter your name.'; render(); return; }
+      const side = (window.SA_SIDE && window.SA_SIDE.id) || 'groom';
+      const fns = events.map(e => e.id);
+      const matched = (window.SA_CONFIG && window.SA_CONFIG.matchComboByFunctions) ? window.SA_CONFIG.matchComboByFunctions(side, fns) : null;
+      const combo = matched ? matched.key : 'all';
+      guest = {code: 'WALKIN', walkin: true, name: nm, phone: state.walkin.phone, side, combo, functions: fns};
+      state.id = 'WALKIN_' + state.walkin.hash;
+      state.err = '';
+      state.step = 2;
+      render();
+    });
+    box.querySelector('#rsBackPh').addEventListener('click', () => { state.step = 1; state.err = ''; render(); });
     return;
   }
   if (state.step === 2){
@@ -172,11 +203,29 @@ async function checkNumber(raw){
     const key = found ? await getDoc('keys/' + id) : null;
     state.busy = false;
     if (!key){
-      const o = tries(); o.n += 1; o.t = Date.now(); setTries(o);
-      state.err = o.n >= 5 ? 'Please wait 10 minutes and try again.'
-        : 'We couldn\'t find this number on ' + (guest ? 'your invitation' : 'the guest list') + '. Please check it, or call <a href="' + TEL + '">' + PHONE + '</a> and we\'ll help.';
+      // Unknown number: never decline — check if they previously submitted a walk-in RSVP, otherwise ask for their name
+      setTries({n: 0, t: 0});
+      const wid = 'WALKIN_' + hash;
+      const prevW = await getDoc('rsvps/' + wid).catch(() => null);
+      state.walkin = {hash, phone: d};
+      if (prevW && prevW.fields){
+        const p = fromFields(prevW.fields);
+        const side = p.side || (window.SA_SIDE && window.SA_SIDE.id) || 'groom';
+        const fns = Object.keys(p.answers || {});
+        const useEvents = events.length ? events : eventCatalog().filter(e => fns.includes(e.id));
+        guest = {code: 'WALKIN', walkin: true, name: p.name || 'Guest', phone: d, side, combo: p.combo || 'all', functions: useEvents.map(e => e.id)};
+        events = useEvents;
+        state.id = wid;
+        state.answers = p.answers || {}; state.message = p.message || '';
+        state.step = 3;
+        plainKeep();
+        render(); return;
+      }
+      state.err = '';
+      state.step = 'name';
       render(); return;
     }
+    state.walkin = null;
     setTries({n: 0, t: 0});
     if (!guest){ guest = found; events = eventCatalog().filter(e => found.functions.includes(e.id)); plainKeep(); }
     state.id = id;
@@ -199,8 +248,14 @@ async function send(){
   events.forEach(e => { const a = state.answers[e.id]; answers[e.id] = {coming: !!a.coming, count: a.coming ? Math.min(MAX_GUESTS, Math.max(1, a.count || 1)) : 0}; });
   state.busy = true; state.err = ''; render();
   try {
-    await saveRsvp(state.id, {code: guest.code, answers, message: (state.message || '').slice(0, 300), updatedAt: new Date()});
-    state.answers = answers; state.busy = false; state.step = 3; if (!(window.SA_GUEST)) plainKeep(); render();
+    const isWalkin = !!(guest && guest.walkin);
+    const payload = isWalkin
+      ? {code: 'WALKIN', walkin: true, name: guest.name, phone: (state.walkin && state.walkin.phone) || guest.phone || '', side: guest.side || 'groom', combo: guest.combo || 'all', answers, message: (state.message || '').slice(0, 300), updatedAt: new Date()}
+      : {code: guest.code, answers, message: (state.message || '').slice(0, 300), updatedAt: new Date()};
+    await saveRsvp(state.id, payload);
+    state.answers = answers; state.busy = false; state.step = 3;
+    if (isWalkin || !(window.SA_GUEST)) plainKeep();
+    render();
   } catch(e){
     state.busy = false;
     state.err = closed() ? 'RSVPs are now closed. Please call <a href="' + TEL + '">' + PHONE + '</a>.' : 'We couldn\'t save your RSVP. Please try again, or call <a href="' + TEL + '">' + PHONE + '</a>.';
@@ -211,7 +266,7 @@ async function send(){
 let allEvents = [];
 const eventCatalog = () => (window.SA_ALL_EVENTS && window.SA_ALL_EVENTS.length ? window.SA_ALL_EVENTS : allEvents);
 const PLAIN = 'sa-rsvp-plain';
-function plainKeep(){ try { localStorage.setItem(PLAIN, JSON.stringify({code: guest.code, name: guest.name, side: guest.side || 'groom', functions: guest.functions, id: state.id})); } catch(e){} }
+function plainKeep(){ try { localStorage.setItem(PLAIN, JSON.stringify({code: guest.code, walkin: !!guest.walkin, name: guest.name, phone: guest.phone || '', side: guest.side || 'groom', combo: guest.combo || '', functions: guest.functions, id: state.id})); } catch(e){} }
 function setup(ev){
   const inner = document.querySelector('#rsvp .inner');
   if (!inner) return;
@@ -224,8 +279,16 @@ function setup(ev){
   const love = inner.querySelector('.love');
   inner.insertBefore(box, love || null);
   if (!guest){
-    // plain/standalone link: this phone may have answered before
-    try { const k = JSON.parse(localStorage.getItem(PLAIN) || 'null'); if (k && k.id && k.code){ guest = {code: k.code, name: k.name, side: k.side || 'groom', functions: k.functions || []}; events = eventCatalog().filter(e => guest.functions.includes(e.id)); state.id = k.id; } } catch(e){}
+    // plain/standalone link: this phone may have answered before (including as a walk-in)
+    try {
+      const k = JSON.parse(localStorage.getItem(PLAIN) || 'null');
+      if (k && k.id && k.code){
+        guest = {code: k.code, walkin: !!k.walkin, name: k.name, phone: k.phone || '', side: k.side || 'groom', combo: k.combo || '', functions: k.functions || []};
+        events = eventCatalog().filter(e => guest.functions.includes(e.id));
+        state.id = k.id;
+        if (k.walkin && k.id.startsWith('WALKIN_')) state.walkin = {hash: k.id.slice(7), phone: k.phone || ''};
+      }
+    } catch(e){}
   } else {
     try { const id = localStorage.getItem('sa-rsvp-' + guest.code); if (id){ state.id = id; } } catch(e){}
   }

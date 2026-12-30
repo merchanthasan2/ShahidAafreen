@@ -360,61 +360,42 @@ function scrollNudge(){
   }).observe(hero, {attributes:true, attributeFilter:['class']});
 }
 
-/* ---------- Nikah: the Bismillah writes in from right to left (its reading order), then the rest of the card
-   follows one part at a time, each sliding in from the right. Plays again on every return. ---------- */
+/* ---------- Nikah: Bismillah writes in right-to-left with a glowing pen tip, then the full
+   "who marries whom" choreography plays smoothly inside the Nikah card (flourish rule, names gliding
+   in from opposite sides, & blooming in center, parents & request fading softly upward). ---------- */
 function nikahSequence(){
-  const card = document.getElementById('nikah'); if (!card || !('IntersectionObserver' in window)) return;
-  const bism = card.querySelector('.arabic');
-  const parts = [...card.querySelectorAll('.nikah-extra > :not(.arabic), :scope > .t-label, :scope > .title, :scope > .sub, :scope > .divider, :scope > .rows .row, :scope > .attire-h, :scope > .dots, :scope > .attire, :scope > .hashtag')];
-  parts.forEach(p => p.classList.add('seq'));
-  const seen = new Set();                                  // parts currently on screen
-  const vis = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)),
-    {rootMargin:'0px 0px -6% 0px'});
-  parts.forEach(p => vis.observe(p));
-  let run = 0, step = 0, timer = 0;
-  function next(id){
-    if (id !== run || step >= parts.length) return;
-    const p = parts[step];
-    if (!seen.has(p) && p.getBoundingClientRect().top > innerHeight * .94){ timer = setTimeout(() => next(id), 120); return; }   // wait until the guest scrolls to it (parts already scrolled past show straight away)
-    p.classList.add('on'); step++;
-    timer = setTimeout(() => next(id), 380);
-  }
-  function play(){
-    const id = ++run; step = 0;
-    bism.classList.add('on');                              // Bismillah writes in, right to left (3.6 s)
-    penWrite();
-    timer = setTimeout(() => next(id), 3800);
-  }
-  // a glowing pen tip that moves with the edge of the writing, from right to left
+  const card = document.querySelector('#nikah .nikah-card'); if (!card || !('IntersectionObserver' in window)) return;
+  const bism = card.querySelector('.arabic'); if (!bism) return;
   let pen = null;
   function penWrite(){
     if (!bism.animate) return;
-    // the pen sits outside the clipped line (in its block) so its glow is never cut off
     if (!pen){ pen = document.createElement('span'); pen.className = 'bism-pen'; pen.setAttribute('aria-hidden', 'true'); bism.parentElement.appendChild(pen); }
     const w = bism.offsetWidth, l = bism.offsetLeft;
     Object.assign(pen.style, {top: bism.offsetTop + 'px', height: bism.offsetHeight + 'px'});
     pen.getAnimations().forEach(a => a.cancel());
     pen.animate([{left: (l + w) + 'px', opacity: 0}, {left: (l + w * .97) + 'px', opacity: 1, offset: .04},
                  {left: (l + w * .03) + 'px', opacity: 1, offset: .96}, {left: l + 'px', opacity: 0}],
-                {duration: 3600, easing: 'cubic-bezier(.25,.1,.3,1)', fill: 'forwards'});
-  }
-  function reset(){
-    run++; clearTimeout(timer);
-    if (pen) pen.getAnimations().forEach(a => a.cancel());
-    bism.classList.remove('on'); parts.forEach(p => p.classList.remove('on'));
+                {duration: 2400, easing: 'cubic-bezier(.25,.1,.3,1)', fill: 'forwards'});
   }
   let armed = true;
-  // start when the Bismillah line reaches the lower third of the screen (it is clipped while hidden,
-  // so the observer watches its block instead)
-  new IntersectionObserver(es => { const e = es[0];
-    if (e.isIntersecting && armed){ armed = false; play(); }
-  }, {threshold:0, rootMargin:'0px 0px -35% 0px'}).observe(bism.parentElement);
-
+  function play(){
+    if (!armed) return;
+    armed = false;
+    bism.classList.add('on');
+    penWrite();
+    card.classList.add('nk-play');
+  }
+  function reset(){
+    armed = true;
+    if (pen) pen.getAnimations().forEach(a => a.cancel());
+    bism.classList.remove('on');
+    card.classList.remove('nk-play');
+  }
   new IntersectionObserver(es => {
-    if (!es[0].isIntersecting){ armed = true; reset(); return; }
-    // a guest who lands lower down the card, already past the Bismillah, still gets the sequence
-    if (armed && bism.parentElement.getBoundingClientRect().bottom < innerHeight * .65){ armed = false; play(); }
-  }, {threshold:[0, .1, .2, .3, .4, .5]}).observe(card);
+    const e = es[0];
+    if (e.isIntersecting) play();
+    else reset();
+  }, {threshold: 0.25}).observe(card);
 }
 
 function start(){

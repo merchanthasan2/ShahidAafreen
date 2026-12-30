@@ -56,6 +56,7 @@ textarea.in{height:auto;min-height:132px;padding:12px 14px;font-family:ui-monosp
 .badge.groom{background:#F4ECDC;color:#5E3A0E;border-color:#D9C295}
 .badge.bride{background:#FCEBF0;color:#7D2C49;border-color:#E7B8C8}
 .badge.combo{background:#FBF7EE;color:var(--ink)}
+.badge.walkin{background:#FFF2D6;color:#7A4A06;border-color:#E0B253}
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .tag{font-size:12px;padding:4px 10px;border-radius:999px;background:#FBF3E2;color:var(--deep);border:1px solid var(--line)}
 .tag.y{background:#E9F5EB;color:#1F5B2C;border-color:#BFDCC4}.tag.n{background:#FBE9E7;color:#7A1F17;border-color:#E8B4AE}
@@ -376,7 +377,7 @@ $('#fChgPass').addEventListener('submit', async e => {
 });
 
 /* ---------- Live data ---------- */
-let invites = {}, priv = {}, rsvps = {}, unsub = [];
+let invites = {}, priv = {}, rsvps = {}, walkins = {}, unsub = [];
 let sideFilter = 'all', comboFilter = 'all', stFilter = 'all', dashSide = 'all';
 function view(v){ ['vSign', 'vWait', 'vChgPass', 'vApp'].forEach(id => $('#' + id).classList.toggle('hide', id !== v)); }
 onAuthStateChanged(auth, user => start(user));
@@ -429,7 +430,18 @@ async function start(user){
   const fail = () => say($('#appMsg'), 'err', 'Could not load the guest list. Please check your connection, or ask the owner to check your access.');
   unsub.push(onSnapshot(collection(db, 'invites'), s => { invites = {}; s.forEach(d => invites[d.id] = d.data()); draw(); }, fail));
   unsub.push(onSnapshot(collection(db, 'invitePrivate'), s => { priv = {}; s.forEach(d => priv[d.id] = d.data()); draw(); indexOld(); }, fail));
-  unsub.push(onSnapshot(collection(db, 'rsvps'), s => { rsvps = {}; s.forEach(d => { const r = d.data(); rsvps[r.code || d.id.split('_')[0]] = r; }); draw(); }, fail));
+  unsub.push(onSnapshot(collection(db, 'rsvps'), s => {
+    rsvps = {}; walkins = {};
+    s.forEach(d => {
+      const r = d.data();
+      if (r.walkin === true || r.code === 'WALKIN' || d.id.startsWith('WALKIN_')){
+        walkins[d.id] = Object.assign({docId: d.id}, r);
+      } else {
+        rsvps[r.code || d.id.split('_')[0]] = r;
+      }
+    });
+    draw();
+  }, fail));
 }
 
 /* Guests added before 24 Dec have no number index yet: add it once, quietly. */
@@ -535,7 +547,7 @@ $('#fTeam').addEventListener('submit', async e => {
 
 /* ---------- Guests model & list ---------- */
 function guests(){
-  return Object.entries(invites).map(([code, i]) => {
+  const invited = Object.entries(invites).map(([code, i]) => {
     const p = priv[code] || {}, r = rsvps[code] || null;
     const answers = (r && r.answers) || {};
     const anyYes = Object.values(answers).some(a => a.coming);
@@ -545,6 +557,7 @@ function guests(){
     const matched = CFG.findCombo(side, i.combo || p.combo) || CFG.matchComboByFunctions(side, functions);
     return {
       code,
+      isWalkin: false,
       name: i.name || p.name || '',
       side,
       combo: matched ? matched.key : (i.combo || p.combo || ''),
@@ -556,7 +569,31 @@ function guests(){
       created: p.createdAt,
       r, answers, status
     };
-  }).sort((a, b) => a.name.localeCompare(b.name));
+  });
+  const extras = Object.values(walkins).map(r => {
+    const answers = r.answers || {};
+    const anyYes = Object.values(answers).some(a => a.coming);
+    const status = anyYes ? 'rep' : 'no';
+    const side = (r.side === 'bride' || r.side === 'groom') ? r.side : 'groom';
+    const functions = Object.keys(answers);
+    const matched = CFG.findCombo(side, r.combo) || CFG.matchComboByFunctions(side, functions);
+    return {
+      code: r.docId,
+      docId: r.docId,
+      isWalkin: true,
+      name: r.name || 'Guest',
+      side,
+      combo: matched ? matched.key : (r.combo || ''),
+      slug: matched ? matched.slug : '',
+      comboLabel: matched ? matched.label : CFG.comboSummary(functions),
+      functions,
+      phone: r.phone || '',
+      note: '',
+      created: r.updatedAt,
+      r, answers, status
+    };
+  });
+  return [...invited, ...extras].sort((a, b) => a.name.localeCompare(b.name));
 }
 const stName = {inv:'Invited', rep:'Replied', no:'Not coming'};
 
@@ -612,6 +649,7 @@ function draw(){
           <div class="ph">+91 ${esc(g.phone)}</div>
           <div class="meta">
             <span class="badge ${g.side}">${esc(sInfo.shortLabel)}</span>
+            ${g.isWalkin ? '<span class="badge walkin">Walk-in</span>' : ''}
             <span class="badge combo">${esc(g.comboLabel)}${g.slug ? ' · /' + esc(g.slug) : ''}</span>
           </div>
           ${g.note ? `<div class="note">${esc(g.note)}</div>` : ''}
@@ -621,9 +659,11 @@ function draw(){
       <div class="tags">${FNS.filter(f => g.functions.includes(f.id)).map(f => { const a = g.answers[f.id]; return `<span class="tag ${a ? (a.coming ? 'y' : 'n') : ''}">${f.name}${a ? (a.coming ? ' · ' + a.count : ' ✗') : ''}</span>`; }).join('')}</div>
       ${g.r && g.r.message ? `<p class="help">“${esc(g.r.message)}”</p>` : ''}
       <div class="acts">
-        <a class="btn wa sm" target="_blank" rel="noopener" href="${waLink(g)}">WhatsApp</a>
-        <button class="btn ghost sm" type="button" data-copy="${g.code}">Copy link</button>
-        <button class="btn ghost sm" type="button" data-edit="${g.code}">Edit</button>
+        ${g.isWalkin
+          ? `<button class="btn ghost sm" type="button" data-del-walkin="${g.docId}">Remove</button>`
+          : `<a class="btn wa sm" target="_blank" rel="noopener" href="${waLink(g)}">WhatsApp</a>
+             <button class="btn ghost sm" type="button" data-copy="${g.code}">Copy link</button>
+             <button class="btn ghost sm" type="button" data-edit="${g.code}">Edit</button>`}
       </div>
     </div>`;
   }).join('') : '<p class="help" style="text-align:center;margin-top:24px">No guests match these filters yet. Tap “+ Add guest” to start.</p>';
@@ -635,6 +675,12 @@ function draw(){
     catch(e){ prompt('Copy this link', url); }
   });
   $('#list').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openGuest(all.find(x => x.code === b.dataset.edit), 'single'));
+  $('#list').querySelectorAll('[data-del-walkin]').forEach(b => b.onclick = async () => {
+    const g = all.find(x => x.docId === b.dataset.delWalkin);
+    if (!g || !confirm('Remove walk-in RSVP from ' + g.name + '?')) return;
+    try { await deleteDoc(doc(db, 'rsvps', g.docId)); }
+    catch(e){ say($('#appMsg'), 'err', 'Could not remove RSVP. Please try again.'); }
+  });
   drawDash(all);
 }
 $('#q').addEventListener('input', draw);

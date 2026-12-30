@@ -1,0 +1,16 @@
+{
+  "name": "Shahid & Aafreen — Wedding Invitation",
+  "short_name": "Shahid & Aafreen",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4EDDE",
+  "theme_color": "#E9DAC1",
+  "start_url": "/",
+  "icons": [
+    {
+      "src": "seal.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}
