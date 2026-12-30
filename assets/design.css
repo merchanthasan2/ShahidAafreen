@@ -224,10 +224,13 @@
   background:linear-gradient(100deg,#7F5A1A 0%,#A47624 30%,#B8893A 47%,#C9A24A 50%,#B8893A 53%,#A47624 70%,#7F5A1A 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .event .title small{display:block;font-size:.7em;line-height:1.1}
-/* Haldi (Option 3): prominent deep-brown Bodoni Moda label + larger Pinyon Script title */
-#haldi .t-label{font-family:'Bodoni Moda',Georgia,serif;font-weight:600;font-size:19px;letter-spacing:.34em;
-  padding-left:.34em;color:#6B3A1E;margin:16px 0 4px;line-height:1.3}
-#haldi .title{font-size:44px;margin:2px auto 6px}
+/* All 4 events (Option 3): prominent deep-brown Bodoni Moda label + larger Pinyon Script foil title */
+.event .t-label{font-family:'Bodoni Moda',Georgia,serif;font-weight:600;font-size:clamp(14.5px,4.8vw,19px);letter-spacing:clamp(.16em,2vw,.3em);
+  padding-left:clamp(.16em,2vw,.3em);color:#6B3A1E;margin:16px 0 4px;line-height:1.3;white-space:nowrap}
+.event .t-label i{width:clamp(16px,5.5vw,28px);flex:none}
+.event .title{font-size:clamp(36px,11.4vw,44px);margin:2px auto 6px}
+#nikah .title{font-size:clamp(36px,11vw,42px);line-height:1.22}
+#reception .title{font-size:clamp(34px,10.6vw,42px)}
 
 /* the opening-page "&" picture deepened to match the darker names */
 .hero h1 .amp{filter:brightness(.78) saturate(1.05)}
@@ -313,11 +316,10 @@
 .rsvp .caps + .caps{margin-top:8px}
 .rsvp .inner > p.caps:not(.w){font-weight:600;letter-spacing:.12em}
 #nikah .caps.grey.thin{font-size:12px;letter-spacing:.1em;line-height:1.7;color:#6B6458;text-wrap:balance}
-/* Nikah title in the bride & groom font (owner, 24 Dec). Its own script "Q" reads like a "2",
-   so the Q alone comes from Cormorant Garamond italic, which has the same slant. */
-#nikah .title{font-family:'Imperial Script','Pinyon Script',cursive;font-size:clamp(48px,14.5vw,56px);line-height:1.2}
+/* Nikah title matches all 4 events (Option 3: Pinyon Script copperplate in gold foil); keep subtle Q accent */
+#nikah .title{font-family:'Pinyon Script','Snell Roundhand',cursive;font-size:clamp(36px,11vw,42px);line-height:1.22}
 #nikah .title small{font-size:.7em;line-height:1.15}
-#nikah .title .q{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600;font-size:.9em;margin-right:-.04em}
+#nikah .title .q{font-family:'Pinyon Script','Snell Roundhand',cursive;font-style:normal;font-weight:400;font-size:1.08em;margin-right:0}
 /* "QUBOOL" in the countdown: switch off the decorative OO joined letter so it reads plainly */
 #countdown .deco{font-kerning:none;font-variant-ligatures:none;font-feature-settings:"kern" 0,"liga" 0,"dlig" 0,"clig" 0,"calt" 0}
 
@@ -479,24 +481,26 @@ dialog.map-dlg::backdrop{background:rgba(40,25,10,.52);-webkit-backdrop-filter:b
 .map-close{margin-top:12px;width:100%;min-height:44px;border:0;background:none;cursor:pointer;
   font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-ink)}
 /* ---- Side-by-side action bar: Directions + Add to Calendar ---- */
-.ev-acts{display:grid;grid-template-columns:1fr 1.25fr;gap:8px;margin:16px 0 4px}
-.ev-act{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;padding:0 10px;
+.ev-acts{display:flex;gap:7px;margin:14px 0 4px;width:100%}
+.ev-act{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:42px;padding:0 10px;
   border:1.5px solid var(--gold);border-radius:999px;background:#fff;cursor:pointer;white-space:nowrap;
-  font-family:var(--sans);font-size:10.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--gold-ink);
+  font-family:var(--sans);font-size:clamp(8.5px,2.55vw,10px);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--gold-ink);
   transition:transform .12s ease,background .15s ease,box-shadow .15s ease}
-.ev-act svg{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.ev-act.dir{background:linear-gradient(135deg,#D9B45A 0%,#B8893A 48%,#8C611B 100%);border-color:#F0D68E;color:#fff;
+.ev-act svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ev-act.dir{flex:1 1 0;background:linear-gradient(135deg,#D9B45A 0%,#B8893A 48%,#8C611B 100%);border-color:#F0D68E;color:#fff;
   box-shadow:0 3px 10px rgba(140,101,31,.22)}
+.ev-act.cal{flex:1.42 1 0}
 .ev-act:active{transform:scale(.97)}
 .ev-act.cal:active{background:#FBF3E2}
 @media (max-width:340px){
-  .ev-act{font-size:9.5px;letter-spacing:.07em;padding:0 7px;gap:5px}
-  .ev-act svg{width:13.5px;height:13.5px}
+  .ev-acts{gap:5px}
+  .ev-act{font-size:8.2px;letter-spacing:.04em;padding:0 6px;gap:4px;min-height:40px}
+  .ev-act svg{width:12.5px;height:12.5px}
 }
 /* ---- Special double-framed printed Details Card on all 4 events ---- */
 .ev-card{
   --ev-accent:#C39A3B;
-  position:relative;overflow:hidden;margin:14px 2px 10px;padding:18px 16px 22px;border-radius:16px;
+  position:relative;overflow:hidden;margin:14px 0 10px;padding:18px 13px 22px;border-radius:16px;
   background:linear-gradient(180deg,#FFFDF8 0%,#F8F0DF 100%);
   border:1.5px solid var(--ev-accent);
   box-shadow:inset 0 0 0 4px #FFFDF8,inset 0 0 0 5px rgba(195,154,59,.3),0 8px 24px rgba(110,80,25,.12);
