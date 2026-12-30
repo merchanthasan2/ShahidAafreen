@@ -307,7 +307,7 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
 </style>
 <link rel="stylesheet" href="assets/motion.css?v=20261230ao">
 <link rel="stylesheet" href="assets/design.css?v=20261230bq">
-<script src="assets/invites-config.js?v=20261230l"></script>
+<script src="assets/invites-config.js?v=20261230m"></script>
 <script src="assets/firebase-config.js?v=20261230h"></script>
 </head>
 <body class="">
@@ -570,7 +570,7 @@ const ICONS = {
 
 /* ---------- Add to Calendar (Google Calendar + Apple/Outlook .ics with 2-hr reminder) ---------- */
 function calTitle(e){
-  const couple = (e.nikah && SIDE && SIDE.id === 'bride') ? 'Aafreen & Shahid’s ' : 'Shahid & Aafreen’s ';
+  const couple = (SIDE && SIDE.id === 'bride') ? 'Aafreen & Shahid’s ' : 'Shahid & Aafreen’s ';
   return couple + e.name + ' — ' + e.title;
 }
 function icsUtc(ms){
@@ -622,13 +622,15 @@ function buildIcs(list){
       'END:VEVENT'
     ].join('\r\n');
   }).join('\r\n');
+  const isBride = SIDE && SIDE.id === 'bride';
+  const calName = isBride ? 'Aafreen & Shahid' : 'Shahid & Aafreen';
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Shahid & Aafreen//Wedding Invitation//EN',
+    'PRODID:-//' + calName + '//Wedding Invitation//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
-    'X-WR-CALNAME:Shahid & Aafreen Wedding',
+    'X-WR-CALNAME:' + calName + ' Wedding',
     vevents,
     'END:VCALENDAR'
   ].join('\r\n') + '\r\n';
@@ -658,7 +660,7 @@ if (calDlg){
   calDlg.addEventListener('click', ev => { if (ev.target === calDlg) closeCal(); });
   $('#calGoogle').addEventListener('click', () => setTimeout(closeCal, 180));
   $('#calApple').addEventListener('click', () => {
-    if (calCurrent) downloadIcs([calCurrent], 'shahid-aafreen-' + calCurrent.id + '.ics');
+    if (calCurrent) downloadIcs([calCurrent], ((SIDE && SIDE.id === 'bride') ? 'aafreen-shahid-' : 'shahid-aafreen-') + calCurrent.id + '.ics');
     setTimeout(closeCal, 180);
   });
 }
@@ -1287,6 +1289,14 @@ function applyInvite(inv){
   RSVP_PHONE = SIDE.rsvpPhone || RSVP_PHONE;
   window.SA_SIDE = SIDE;
   document.documentElement.dataset.side = SIDE.id;
+  if (SIDE && SIDE.id === 'bride'){
+    document.title = 'Aafreen & Shahid — Wedding Invitation';
+    const h1 = document.querySelector('.hero h1');
+    if (h1) h1.innerHTML = '<span class="cap">A</span>afreen <img class="amp" src="assets/type/hero-amp.png" width="166" height="130" alt="&amp;"> <span class="cap">S</span>hahid';
+    const hi = document.getElementById('heroImg');
+    if (hi) hi.alt = 'Aafreen and Shahid walk hand in hand towards a palace, seen through a golden arch';
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 60);
+  }
   if (!inv || !inv.functions || !inv.functions.length) return;
   const keep = ALL_EVENTS.filter(e => inv.functions.includes(e.id));
   if (!keep.length) return;

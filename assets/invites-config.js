@@ -101,11 +101,12 @@ function inviteUrl(baseUrl, side, comboKey, functions, code){
   const path = c ? c.slug : '';
   return base + path + (code ? '?i=' + encodeURIComponent(code) : '');
 }
-function countdownCaption(functions){
+function countdownCaption(functions, side){
   const fns = normFns(functions);
-  if (fns.includes('nikah')) return 'Until Shahid & Aafreen Say Qubool Hai';
-  if (fns.length === 1 && fns[0] === 'reception') return 'Until Shahid & Aafreen’s Royal Reception';
-  return 'Until Shahid & Aafreen’s Celebrations Begin';
+  const couple = side === 'bride' ? 'Aafreen & Shahid' : 'Shahid & Aafreen';
+  if (fns.includes('nikah')) return 'Until ' + couple + ' Say Qubool Hai';
+  if (fns.length === 1 && fns[0] === 'reception') return 'Until ' + couple + '’s Royal Reception';
+  return 'Until ' + couple + '’s Celebrations Begin';
 }
 function countdownEndLine(functions){
   const fns = normFns(functions);
