@@ -73,7 +73,7 @@ function shortWhen(e){
   const time = d.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata'}).toUpperCase();
   return day + ' · ' + time;
 }
-function progress(n){ return '<div class="rs-steps" aria-hidden="true">' + [1,2,3].map(i => '<i class="' + (i <= n ? 'on' : '') + '"></i>').join('') + '</div>'; }
+function progress(){ return ''; }
 const closed = () => Date.now() >= CLOSES;
 
 function render(){
