@@ -44,33 +44,17 @@
   to{filter:drop-shadow(0 0 10px rgba(217,180,90,.42))}}
 .count-sub{color:var(--gold-ink);font-size:21px;margin-bottom:22px}
 .hashtag{color:var(--gold-ink);font-size:18px}
-.clock{display:flex;justify-content:center;align-items:center;gap:5px;margin:0 0 30px;color:var(--gold-large)}
+.clock{display:flex;justify-content:center;align-items:flex-start;gap:6px;margin:0 0 30px;color:var(--gold-large)}
 .clock .u{
-  position:relative;overflow:hidden;isolation:isolate;-webkit-transform:translateZ(0);transform:translateZ(0);min-width:60px;padding:12px 6px 10px;border-radius:14px;
-  background:linear-gradient(180deg,#FFFEFA 0%,#F7EFE0 100%);
-  border:1.25px solid rgba(195,154,59,.45);
-  box-shadow:0 4px 12px rgba(140,101,31,.12),inset 0 1px 0 rgba(255,255,255,.95);
-  transition:border-color .25s ease,box-shadow .25s ease;
+  position:relative;min-width:58px;padding:2px 2px;border-radius:0;
+  background:none;border:0;box-shadow:none;
 }
-.clock .u::after{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(110deg,rgba(255,248,220,0) 30%,rgba(255,248,220,.65) 50%,rgba(255,248,220,0) 70%);
-  transform:translateX(-140%);
-  animation:cdTileSheen 5.6s ease-in-out infinite;
-}
-.clock .u:nth-child(3)::after{animation-delay:.35s}
-.clock .u:nth-child(5)::after{animation-delay:.7s}
-.clock .u:nth-child(7)::after{animation-delay:1.05s}
-.clock .u.tick{animation:cdTick .46s cubic-bezier(.22,.61,.36,1)}
-@keyframes cdTileSheen{0%,72%{transform:translateX(-140%)}92%,100%{transform:translateX(140%)}}
-@keyframes cdTick{
-  0%{transform:scale(1);border-color:rgba(195,154,59,.45);box-shadow:0 4px 12px rgba(140,101,31,.12),inset 0 1px 0 rgba(255,255,255,.95)}
-  35%{transform:scale(1.055);border-color:rgba(195,154,59,.95);box-shadow:0 6px 16px rgba(195,154,59,.3),0 0 12px rgba(232,186,90,.35),inset 0 1px 0 #fff}
-  100%{transform:scale(1);border-color:rgba(195,154,59,.45);box-shadow:0 4px 12px rgba(140,101,31,.12),inset 0 1px 0 rgba(255,255,255,.95)}}
-.clock .num{font-family:var(--serif);font-weight:600;font-size:clamp(36px,10.2vw,44px);
-  line-height:1.1;height:1.1em;font-variant-numeric:lining-nums tabular-nums;color:#8C651F}
-.clock .lab{font-size:8.5px;letter-spacing:.16em;font-weight:600;color:#5C5246;margin-top:6px}
-.clock .sep{font-family:var(--serif);font-weight:600;font-size:30px;line-height:1;padding-bottom:14px;color:#C39A3B;
+.clock .u::after{display:none}
+.clock .u.tick{animation:none}
+.clock .num{font-family:var(--serif);font-weight:600;font-size:clamp(40px,11.6vw,48px);
+  line-height:1.05;height:1.05em;font-variant-numeric:lining-nums tabular-nums;color:var(--gold-large)}
+.clock .lab{font-size:9.5px;letter-spacing:.18em;font-weight:500;color:#4B4237;margin-top:6px}
+.clock .sep{font-family:var(--serif);font-weight:600;font-size:clamp(30px,8.5vw,36px);line-height:1.05;padding-top:2px;padding-bottom:0;color:var(--gold-large);
   animation:cdColon 1s ease-in-out infinite}
 @keyframes cdColon{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.32;transform:scale(.9)}}
 .cd-div{margin:0 auto 28px;max-width:210px;animation:cdDivPulse 4.5s ease-in-out infinite alternate}
@@ -95,10 +79,10 @@
   background:linear-gradient(100deg,#7F5A1A 0%,#A47624 30%,#C9A24A 50%,#A47624 70%,#7F5A1A 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 @media (max-width:360px){
-  .clock{gap:3px}
-  .clock .u{min-width:52px;padding:10px 4px 8px}
-  .clock .num{font-size:30px}
-  .clock .sep{font-size:22px}
+  .clock{gap:4px}
+  .clock .u{min-width:50px;padding:2px 1px}
+  .clock .num{font-size:36px}
+  .clock .sep{font-size:26px}
 }
 @media (prefers-reduced-motion:reduce){
   .count-title,.clock .u::after,.clock .u.tick,.clock .sep,.cd-div{animation:none}
