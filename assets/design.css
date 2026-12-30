@@ -7,7 +7,7 @@
   --brown-ink:#5E3A0E;   /* RSVP key line, 7.7:1 on the RSVP panel */
 }
 /* ---- Opening page (fitted strictly inside the golden arch sky, above the palace dome) ---- */
-.hero-text{padding:11svh 12% 0;display:flex;flex-direction:column;align-items:center}
+.hero-text{padding:8.5svh 12% 0;display:flex;flex-direction:column;align-items:center}
 .hero-text .frame-wrap{margin:0 auto 4px}
 .hero-text .frame{height:min(11.5svh,102px);width:auto;margin:0 auto}
 .hero-text>p.caps:first-of-type{font-size:clamp(9.5px,2.7vw,11.5px);letter-spacing:.14em;line-height:1.3;white-space:nowrap;
@@ -321,8 +321,9 @@
 .rs-sum b.yes{color:#2E6B3A} .rs-sum b.no{color:#8A3A2E}
 
 /* logo glow: a pre-blurred light behind the frame that only fades, instead of re-drawing shadows every frame */
-.hero-text .frame-wrap{position:relative;width:min(21%,9.5svh,84px);margin:0 auto 4px}
-.hero-text .frame-wrap .frame{width:100%;height:auto;margin:0;position:relative}
+.hero-text .frame-wrap{position:relative;width:min(39%,15.5svh,138px);margin:0 auto 2px}
+.hero-text .frame-wrap .frame{width:100%;height:auto;max-height:none;margin:0;position:relative;
+  filter:drop-shadow(0 0 1.2px rgba(64,30,6,.85)) drop-shadow(0 2px 6px rgba(64,30,6,.6)) drop-shadow(0 0 18px rgba(255,244,210,.78))}
 .frame-glow{position:absolute;inset:-14%;border-radius:50%;pointer-events:none;opacity:.45;will-change:opacity;
   background:radial-gradient(closest-side,rgba(255,230,170,.7),rgba(255,226,160,.25) 60%,rgba(255,226,160,0))}
 .hero.ready .frame-glow{animation:frameGlowFade 5s ease-in-out 1.2s infinite}
@@ -737,6 +738,20 @@ dialog.map-dlg::backdrop{background:rgba(40,25,10,.52);-webkit-backdrop-filter:b
 .ev-pic-head .t-label i{width:clamp(14px,4.5vw,22px)}
 .ev-pic-head .title{font-size:clamp(28px,8.2vw,34px)!important;line-height:1.12!important;margin:0 auto!important;padding:0 6px}
 .ev-pic-slide:has(.ev-pic-head) .pic{max-height:calc(100vh - 220px);max-height:calc(100svh - 220px)}
+/* Nikah Slide 1 (artwork page): full-screen lush presentation filling the vertical height cleanly */
+#nikah .ev-pic-slide{
+  background:transparent;box-shadow:none;border-radius:0;
+  margin:0;padding:8px 8px 8px;min-height:100vh;min-height:100svh;gap:6px;
+}
+#nikah .ev-pic-slide .ev-pic-wrap{
+  flex:1 1 auto;min-height:0;width:100%;height:calc(100vh - 68px);height:calc(100svh - 68px);
+  border-radius:16px;overflow:hidden;
+  box-shadow:0 6px 22px rgba(92,62,20,.14);
+}
+#nikah .ev-pic-slide .pic{
+  width:100%;height:100%!important;aspect-ratio:auto!important;max-height:none;
+  object-fit:cover;object-position:center center;border-radius:16px;
+}
 .ev-details-slide{justify-content:space-between;padding:18px 16px 12px}
 .ev-details-body{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
 .ev-details-slide .t-label{margin:4px 0 4px}
@@ -791,6 +806,9 @@ dialog.map-dlg::backdrop{background:rgba(40,25,10,.52);-webkit-backdrop-filter:b
   .ev-details-slide .ev-card{padding:14px 12px 16px;margin:4px 0 6px}
   .ev-details-slide .row{padding:9px 4px}
   .ev-details-slide .ev-attire-sep{margin:12px auto 8px}
+  #nikah .ev-pic-slide{margin:0;padding:6px 8px 6px;min-height:100svh}
+  #nikah .ev-pic-slide .ev-pic-wrap{height:calc(100svh - 62px)}
+  #nikah .ev-pic-slide .pic{max-height:none}
   .ev-nikah-slide{margin:0;padding:6px 8px 10px;min-height:100svh;gap:4px}
   .ev-nikah-slide .ev-cue{margin:0 auto;padding:2px 10px 0}
   .ev-nikah-slide .ev-cue svg{width:18px;height:18px}

@@ -26,7 +26,7 @@ function sizeSky(){
 }
 function newPetal(init){
   const [a, b] = PETAL_COLOURS[(Math.random() * PETAL_COLOURS.length) | 0];
-  return {x:rnd(0, W), y:init ? rnd(-H * .2, H) : rnd(-28, -12), s:rnd(8.5, 15.5), vy:rnd(30, 58), sway:rnd(14, 34), ph:rnd(0, 6.3),
+  return {x:rnd(0, W), y:init ? rnd(-H * .2, H) : rnd(-28, -12), s:rnd(6, 10.8), vy:rnd(30, 58), sway:rnd(14, 34), ph:rnd(0, 6.3),
           sp:rnd(.65, 1.35), rot:rnd(0, 6.3), vr:rnd(-.95, .95), flip:rnd(0, 6.3), vf:rnd(1.2, 2.6), a, b, o:rnd(.68, .95)};
 }
 function drawPetal(p){
@@ -57,7 +57,7 @@ function skyFrame(t){
 function startSky(){
   if (skyOn) return; skyOn = true;
   sizeSky();
-  if (!petals.length) petals = Array.from({length: W < 400 ? 28 : 38}, () => newPetal(true));
+  if (!petals.length) petals = Array.from({length: W < 400 ? 20 : 27}, () => newPetal(true));
   sky.classList.add('on'); last = 0;
   skyRaf = requestAnimationFrame(skyFrame);
 }
