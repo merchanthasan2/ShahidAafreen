@@ -107,6 +107,12 @@ function countdownCaption(functions){
   if (fns.length === 1 && fns[0] === 'reception') return 'Until Shahid & Aafreen’s Royal Reception';
   return 'Until Shahid & Aafreen’s Celebrations Begin';
 }
+function countdownEndLine(functions){
+  const fns = normFns(functions);
+  if (fns.includes('nikah')) return {small:'Say', q:'Q', rest:'ubool Hai'};
+  if (fns.length === 1 && fns[0] === 'reception') return {small:'Celebrate Their', q:'', rest:'Royal Reception'};
+  return {small:'Begin', q:'', rest:'The Celebrations'};
+}
 function revealButtonLabel(count){
   if (count === 1) return 'Reveal';
   if (count === 2) return 'Reveal both';
@@ -127,6 +133,7 @@ window.SA_CONFIG = {
   comboSummary,
   inviteUrl,
   countdownCaption,
+  countdownEndLine,
   revealButtonLabel
 };
 })();

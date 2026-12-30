@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#E9DAC1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Amiri:wght@400;700&family=Arimo:wght@400;700&family=Ballet&family=Cinzel+Decorative:wght@400;700&family=Cardo:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,500&family=Bodoni+Moda:wght@500&family=Great+Vibes&family=Imperial+Script&family=Luxurious+Script&family=Montserrat:wght@400;500;600;700&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Amiri:wght@400;700&family=Arimo:wght@400;700&family=Ballet&family=Cinzel+Decorative:wght@400;700&family=Cardo:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,500;1,700&family=Bodoni+Moda:wght@500;600&family=Great+Vibes&family=Imperial+Script&family=Luxurious+Script&family=Montserrat:wght@400;500;600;700&family=Pinyon+Script&family=Playball&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:'Now';src:url(assets/fonts/now-regular.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Now';src:url(assets/fonts/now-medium.woff2) format('woff2');font-weight:500;font-display:swap}
@@ -287,8 +287,8 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
 }
 </style>
 <link rel="stylesheet" href="assets/motion.css?v=20261230h">
-<link rel="stylesheet" href="assets/design.css?v=20261230h">
-<script src="assets/invites-config.js?v=20261230h"></script>
+<link rel="stylesheet" href="assets/design.css?v=20261230r">
+<script src="assets/invites-config.js?v=20261230l"></script>
 <script src="assets/firebase-config.js?v=20261230h"></script>
 </head>
 <body class="">
@@ -350,15 +350,17 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
 
   <div class="fade-in" id="countdown" role="group" aria-label="Countdown">
     <h2 class="script count-title"><span class="cap">C</span>ounting Down</h2>
-    <p class="count-sub">To Our Forever</p>
     <div class="clock" role="timer" aria-label="Time until the wedding">
       <div class="u"><div class="num" id="cdD">00</div><div class="lab">DAYS</div></div><div class="sep">:</div>
       <div class="u"><div class="num" id="cdH">00</div><div class="lab">HOURS</div></div><div class="sep">:</div>
       <div class="u"><div class="num" id="cdM">00</div><div class="lab">MINS</div></div><div class="sep">:</div>
       <div class="u"><div class="num" id="cdS">00</div><div class="lab">SECS</div></div>
     </div>
-    <div class="divider"><i></i></div>
-    <p class="deco gold">Until Shahid &amp; Aafreen Say Qubool Hai</p>
+    <div class="divider cd-div"><i></i></div>
+    <p class="cd-until">Until</p>
+    <p class="cd-couple" id="cdCouple"><span class="cap">S</span>hahid<span class="amp">&amp;</span><span class="cap">A</span>afreen</p>
+    <p class="cd-say" id="cdSay">Say</p>
+    <p class="deco gold cd-end" id="cdEnd"><span class="q">Q</span>ubool Hai</p>
   </div>
   </section>
 
@@ -384,6 +386,52 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
   </button>
 </main>
 </div>
+
+<dialog id="calDlg" class="map-dlg" aria-labelledby="calDlgTitle">
+  <div class="map-sheet">
+    <p class="map-k">Add to Calendar</p>
+    <h3 class="map-v" id="calDlgTitle"></h3>
+    <p class="map-addr" id="calDlgWhen"></p>
+    <div class="map-acts">
+      <a class="map-btn gmap" id="calGoogle" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+        <span>Google Calendar <small>Web or app</small></span>
+      </a>
+      <button type="button" class="map-btn" id="calApple">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4M10 15h4"/></svg>
+        <span>Apple Calendar / Outlook <small>Saves .ics with 2-hr reminder</small></span>
+      </button>
+    </div>
+    <button type="button" class="map-close" id="calClose">Cancel</button>
+  </div>
+</dialog>
+
+<dialog id="mapDlg" class="map-dlg" aria-labelledby="mapDlgTitle">
+  <div class="map-sheet">
+    <p class="map-k" id="mapDlgEv">Directions</p>
+    <h3 class="map-v" id="mapDlgTitle"></h3>
+    <p class="map-addr" id="mapDlgAddr"></p>
+    <div class="map-acts">
+      <a class="map-btn gmap" id="mapGoogle" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+        <span>Google Maps <small>Recommended</small></span>
+      </a>
+      <a class="map-btn amap" id="mapApple" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21 3 6"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+        <span>Apple Maps <small>Pinned coordinates</small></span>
+      </a>
+      <a class="map-btn waze" id="mapWaze" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8 8 0 0 1 8 7.5c0 4.5-3.4 8-8 8H7.2c-1.8 0-3.2-1.1-3.2-2.6 0-.7.3-1.4.8-1.9A7.8 7.8 0 0 1 12 3z"/><circle cx="9.5" cy="10" r="1"/><circle cx="14.5" cy="10" r="1"/><circle cx="8" cy="19.5" r="1.5"/><circle cx="16" cy="19.5" r="1.5"/></svg>
+        <span>Waze <small>Pinned coordinates</small></span>
+      </a>
+      <button type="button" class="map-btn copy" id="mapCopy">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span id="mapCopyLbl">Copy address <small>For Uber / Ola</small></span>
+      </button>
+    </div>
+    <button type="button" class="map-close" id="mapClose">Cancel</button>
+  </div>
+</dialog>
 
 <script>
 (function(){
@@ -426,26 +474,34 @@ const EVENTS = [
   {id:'haldi', tag:'#AAFlatoonSHAadi', name:'Haldi', day:'23', cardTime:'10:30 AM', at:'2027-01-23T10:30:00+05:30', alt:'Watercolour of the Haldi: two couples in pink, orange and yellow outfits under a canopy of pink and orange drapes, marigold garlands and lanterns',
    intro:'Please join us for a morning of blessings, turmeric & joy', title:'Pyaar ka Pind', t1:'Pyaar ka Pind', t2:'',
    date:'23RD JANUARY 2027', time:'10:30AM ONWARDS', venue:'THE POONA CLUB AMPHITHEATER',
+   durH:4,
    dots:['#F66C0F','#F9B861','#F58A56','#FB5C3F','#FE95AB','#F55A78','#CF1561','#E61F68'], attire:'A splash of Sunshine',
    vName:'THE POONA CLUB, AMPHITHEATER', addr:'Colonel Tarapore Rd, Camp, Pune, Maharashtra 411001',
+   lat:18.5214276, lng:73.8784304,
    map:'https://maps.app.goo.gl/PhAjUUrtWfjujdD97'},
   {id:'sangeet', tag:'#AAFlatoonSHAadi', name:'Sangeet', day:'23', cardTime:'7:30 PM', at:'2027-01-23T19:30:00+05:30', alt:'Illustration of the Sangeet night: two couples in black and bronze outfits on a lantern-lit lawn under string lights',
    intro:'Please join us for a night of music, dance & memories', title:'Bling Soirée', t1:'Bling Soirée', t2:'',
    date:'23RD JANUARY 2027', time:'7:30PM ONWARDS', venue:'ISHTA HYATT',
+   durH:4,
    dots:['#111111','#B9B9B9','#7A1113','#1F2A5C','#1E3B2B','#3B2352'], attire:'Glamour & Glitz',
    vName:'ISHTA HYATT PUNE', addr:'88, pune - nagar rd, adjacent to Agra khan palace, kalyani Nagar, Pune, Maharashtra 411006',
+   lat:18.55302, lng:73.90402,
    map:'https://www.google.com/maps/search/?api=1&query=Hyatt+Pune+Kalyani+Nagar'},
   {id:'nikah', tag:'#AAFIciallySHAHID’s', name:'Nikah', day:'24', cardTime:'11:00 AM', at:'2027-01-24T11:00:00+05:30', nikah:true, alt:'Watercolour of the Nikah: two couples in soft pastel outfits in front of a white floral stage and a fountain',
    intro:'', title:'Qubool hai… the sacred Yes', t1:'Qubool hai…', t2:'the sacred Yes',
    date:'24TH JANUARY 2027', time:'11:00AM ONWARDS', venue:'THE RESIDENCY CLUB',
+   durH:3.5,
    dots:['#E9D3F0','#F7CFE0','#FBE6B5','#DDE8C4','#BFE3D6','#BFD9EE','#F6C9C9'], attire:'Timeless Elegance',
    vName:'THE RESIDENCY CLUB', addr:'No 3, Gen AK Vaidya Marg, Camp, Pune, Maharashtra 411001',
+   lat:18.5285, lng:73.8765,
    map:'https://share.google/rfTICyWQJwk0nxNEG'},
   {id:'reception', tag:'#AAFIciallySHAHID’s', name:'Reception', day:'24', cardTime:'8:00 PM', at:'2027-01-24T20:00:00+05:30', alt:'Illustration of the Reception: a grand white estate at night, with a glowing flower-lined walkway leading to a floral arch',
    intro:'Please join us for a night of forever', title:'Royal Reception', t1:'Royal Reception', t2:'',
    date:'24TH JANUARY 2027', time:'8:00PM ONWARDS', venue:'MAYFIELD ESTATE',
+   durH:4,
    dots:[], attire:'Dress to celebrate in an outfit that makes you feel your best. No set colour palette – let your personal style shine!',
    vName:'MAYFIELD ESTATE', addr:'Dholepatil Farms Rd, opp MIO Palazzo, Tulaja Bhawani Nagar, Kharadi, Pune, Maharashtra 411014',
+   lat:18.5520, lng:73.9505,
    map:'https://share.google/zMewQGfAlBKROQ9al'}
 ];
 
@@ -478,16 +534,145 @@ function preload(){
 /* ---------- Render events, venues ---------- */
 const ICONS = {
   cal:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  calPlus:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4M10 15h4"/></svg>',
   clock:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/></svg>',
   pin:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>'
 };
-/* Directions in the phone's own maps app: Apple Maps on iPhone, iPad and Mac; Google Maps elsewhere
-   (on Android this opens the Google Maps app). The destination is the venue name with its full address. */
-function mapLink(e){
-  const dest = encodeURIComponent(e.vName + ', ' + e.addr);
-  const apple = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
-  return apple ? 'https://maps.apple.com/?daddr=' + dest + '&dirflg=d'
-               : 'https://www.google.com/maps/dir/?api=1&destination=' + dest;
+
+/* ---------- Add to Calendar (Google Calendar + Apple/Outlook .ics with 2-hr reminder) ---------- */
+function calTitle(e){
+  const couple = (e.nikah && SIDE && SIDE.id === 'bride') ? 'Aafreen & Shahid’s ' : 'Shahid & Aafreen’s ';
+  return couple + e.name + ' — ' + e.title;
+}
+function icsUtc(ms){
+  return new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+}
+function icsEsc(s){
+  return String(s || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+}
+function calDetails(e){
+  return [
+    e.intro || 'Join us to celebrate.',
+    'Attire: ' + e.attire,
+    'Google Maps: ' + googleMapUrl(e),
+    'Apple Maps: ' + appleMapUrl(e)
+  ].join('\n');
+}
+function googleCalUrl(e){
+  const start = Date.parse(e.at);
+  const end = start + (e.durH || 3.5) * 3600000;
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+    + '&text=' + encodeURIComponent(calTitle(e))
+    + '&dates=' + icsUtc(start) + '/' + icsUtc(end)
+    + '&location=' + encodeURIComponent(e.vName + ', ' + e.addr)
+    + '&details=' + encodeURIComponent(calDetails(e))
+    + '&ctz=Asia/Kolkata';
+}
+function buildIcs(list){
+  const stamp = icsUtc(Date.now());
+  const vevents = list.map(e => {
+    const start = Date.parse(e.at);
+    const end = start + (e.durH || 3.5) * 3600000;
+    const loc = e.vName + ', ' + e.addr;
+    return [
+      'BEGIN:VEVENT',
+      'UID:sa2027-' + e.id + '@aaflatoonshahdi.com',
+      'DTSTAMP:' + stamp,
+      'DTSTART:' + icsUtc(start),
+      'DTEND:' + icsUtc(end),
+      'SUMMARY:' + icsEsc(calTitle(e)),
+      'LOCATION:' + icsEsc(loc),
+      'DESCRIPTION:' + icsEsc(calDetails(e)),
+      'GEO:' + e.lat + ';' + e.lng,
+      'X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-APPLE-RADIUS=100;X-TITLE=' + icsEsc(e.vName) + ':geo:' + e.lat + ',' + e.lng,
+      'BEGIN:VALARM',
+      'TRIGGER:-PT2H',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:' + icsEsc(calTitle(e) + ' starts in 2 hours'),
+      'END:VALARM',
+      'END:VEVENT'
+    ].join('\r\n');
+  }).join('\r\n');
+  return [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Shahid & Aafreen//Wedding Invitation//EN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'X-WR-CALNAME:Shahid & Aafreen Wedding',
+    vevents,
+    'END:VCALENDAR'
+  ].join('\r\n') + '\r\n';
+}
+function downloadIcs(list, filename){
+  const blob = new Blob([buildIcs(list)], {type:'text/calendar;charset=utf-8'});
+  const u = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = u; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 4000);
+}
+const calDlg = $('#calDlg');
+let calCurrent = null;
+function openCalPicker(e){
+  if (!calDlg || !e) return;
+  calCurrent = e;
+  $('#calDlgTitle').textContent = e.name + ' · ' + e.title;
+  $('#calDlgWhen').textContent = e.date + ' · ' + e.time + ' · ' + e.vName;
+  $('#calGoogle').href = googleCalUrl(e);
+  if (calDlg.showModal) calDlg.showModal();
+  else calDlg.setAttribute('open', '');
+}
+if (calDlg){
+  const closeCal = () => calDlg.close ? calDlg.close() : calDlg.removeAttribute('open');
+  $('#calClose').addEventListener('click', closeCal);
+  calDlg.addEventListener('click', ev => { if (ev.target === calDlg) closeCal(); });
+  $('#calGoogle').addEventListener('click', () => setTimeout(closeCal, 180));
+  $('#calApple').addEventListener('click', () => {
+    if (calCurrent) downloadIcs([calCurrent], 'shahid-aafreen-' + calCurrent.id + '.ics');
+    setTimeout(closeCal, 180);
+  });
+}
+/* Build accurate map URLs using exact GPS coordinates (fixes Apple Maps mangling Indian addresses) */
+function googleMapUrl(e){
+  if (e.map && /maps\.app\.goo\.gl|google\.com\/maps/.test(e.map)) return e.map;
+  return 'https://www.google.com/maps/dir/?api=1&destination=' + e.lat + ',' + e.lng;
+}
+function appleMapUrl(e){
+  return 'https://maps.apple.com/?ll=' + e.lat + ',' + e.lng + '&daddr=' + e.lat + ',' + e.lng + '&q=' + encodeURIComponent(e.vName) + '&dirflg=d';
+}
+function wazeMapUrl(e){
+  return 'https://waze.com/ul?ll=' + e.lat + ',' + e.lng + '&navigate=yes';
+}
+function mapLink(e){ return googleMapUrl(e); }
+
+const mapDlg = $('#mapDlg');
+let mapCopyText = '';
+function openMapPicker(e){
+  if (!mapDlg || !e) return;
+  $('#mapDlgEv').textContent = e.name + ' · Choose your map app';
+  $('#mapDlgTitle').textContent = e.vName;
+  $('#mapDlgAddr').textContent = e.addr;
+  $('#mapGoogle').href = googleMapUrl(e);
+  $('#mapApple').href = appleMapUrl(e);
+  $('#mapWaze').href = wazeMapUrl(e);
+  mapCopyText = e.vName + ', ' + e.addr;
+  $('#mapCopyLbl').innerHTML = 'Copy address <small>For Uber / Ola</small>';
+  if (mapDlg.showModal) mapDlg.showModal();
+  else mapDlg.setAttribute('open', '');
+}
+if (mapDlg){
+  $('#mapClose').addEventListener('click', () => mapDlg.close ? mapDlg.close() : mapDlg.removeAttribute('open'));
+  mapDlg.addEventListener('click', ev => { if (ev.target === mapDlg) (mapDlg.close ? mapDlg.close() : mapDlg.removeAttribute('open')); });
+  mapDlg.querySelectorAll('a.map-btn').forEach(a => a.addEventListener('click', () => { setTimeout(() => { if (mapDlg.open && mapDlg.close) mapDlg.close(); }, 180); }));
+  $('#mapCopy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(mapCopyText);
+      $('#mapCopyLbl').innerHTML = 'Address copied! <small>Paste into Uber / Ola</small>';
+    } catch(_){
+      prompt('Copy venue address:', mapCopyText);
+    }
+  });
 }
 function capName(name){
   const s = String(name || '');
@@ -515,16 +700,23 @@ function eventHTML(e){
     ${extra}
     <p class="t-label" aria-hidden="true"><i></i>${esc(e.name.toUpperCase())}<i></i></p>
     <h3 class="title">${e.nikah ? `<span class="q">${esc(e.t1[0])}</span>${esc(e.t1.slice(1))}` : esc(e.t1)}${e.t2 ? `<small>${esc(e.t2)}</small>` : ''}</h3>
-    <p class="caps sub">${e.nikah && nk.subLabel ? esc(nk.subLabel) : `Shahid &amp; Aafreen's ${esc(e.name)}`}</p>
+    ${e.id === 'haldi' ? '' : `<p class="caps sub">${e.nikah && nk.subLabel ? esc(nk.subLabel) : `Shahid &amp; Aafreen's ${esc(e.name)}`}</p>`}
     <div class="divider"><i></i></div>
-    <div class="rows">
-      <div class="row">${ICONS.cal}<span>${esc(e.date)}</span></div>
-      <div class="row">${ICONS.clock}<span>${esc(e.time)}</span></div>
-      <a class="row loc" href="${esc(mapLink(e))}" target="_blank" rel="noopener" aria-label="Directions to ${esc(e.vName)}">${ICONS.pin}<span class="where"><span>${esc(e.venue)}</span><small>${esc(e.addr)}</small><span class="go">${ICONS.pin}Get directions</span></span></a>
+    <div class="ev-card fade-in">
+      <div class="rows">
+        <div class="row">${ICONS.cal}<span>${esc(e.date)}</span></div>
+        <div class="row">${ICONS.clock}<span>${esc(e.time)}</span></div>
+        <a class="row loc" data-ev="${e.id}" href="${esc(mapLink(e))}" target="_blank" rel="noopener" aria-label="Directions to ${esc(e.vName)}">${ICONS.pin}<span class="where"><span>${esc(e.venue)}</span><small>${esc(e.addr)}</small></span></a>
+      </div>
+      <div class="ev-acts">
+        <button type="button" class="ev-act dir" data-ev="${e.id}">${ICONS.pin}Directions</button>
+        <button type="button" class="ev-act cal" data-cal="${e.id}">${ICONS.calPlus}Add to Calendar</button>
+      </div>
+      <div class="ev-attire-sep" aria-hidden="true"><i></i></div>
+      <p class="caps attire-h">Attire</p>
+      ${dots}
+      <p class="attire">${esc(e.attire)}</p>
     </div>
-    <p class="caps attire-h">Attire</p>
-    ${dots}
-    <p class="attire">${esc(e.attire)}</p>
     ${e.tag ? `<p class="hashtag">${esc(e.tag)}</p>` : ''}
   </article>`;
 }
@@ -532,8 +724,28 @@ function renderEvents(){
   $('#events').innerHTML = EVENTS.map(eventHTML).join('');
   $('#rsvpLine').innerHTML = 'Please RSVP on <a class="tel" href="tel:' + esc(RSVP_PHONE.replace(/[^+\d]/g, '')) + '">' + esc(RSVP_PHONE) + '</a> by 1st January 2027';
   const love = $('#rsvp .love'); if (love) love.textContent = SIDE.loveLine;
-  const deco = $('#countdown .deco');
-  if (deco && window.SA_CONFIG) deco.textContent = window.SA_CONFIG.countdownCaption(EVENTS.map(e => e.id));
+  const cdSay = $('#cdSay'), cdEnd = $('#cdEnd');
+  if (cdEnd && window.SA_CONFIG && window.SA_CONFIG.countdownEndLine){
+    const ln = window.SA_CONFIG.countdownEndLine(EVENTS.map(e => e.id));
+    if (cdSay) cdSay.textContent = ln.small;
+    cdEnd.innerHTML = ln.q ? `<span class="q">${esc(ln.q)}</span>${esc(ln.rest)}` : esc(ln.rest);
+  }
+  const cdCouple = $('#cdCouple');
+  if (cdCouple && SIDE && SIDE.id === 'bride'){
+    cdCouple.innerHTML = '<span class="cap">A</span>afreen<span class="amp">&amp;</span><span class="cap">S</span>hahid';
+  }
+  $('#events').querySelectorAll('[data-ev]').forEach(el => {
+    el.addEventListener('click', ev => {
+      const found = EVENTS.find(x => x.id === el.dataset.ev);
+      if (found){ ev.preventDefault(); openMapPicker(found); }
+    });
+  });
+  $('#events').querySelectorAll('[data-cal]').forEach(b => {
+    b.addEventListener('click', () => {
+      const found = EVENTS.find(x => x.id === b.dataset.cal);
+      if (found) openCalPicker(found);
+    });
+  });
 }
 
 /* ---------- Scroll reveal ---------- */
@@ -556,8 +768,10 @@ function initCountdown(){
   function set(el, str){
     const kids = el.children;
     if (kids.length !== str.length){ el.innerHTML = [...str].map(c => '<span class="dg">' + c + '</span>').join(''); return; }
+    let changed = false;
     [...str].forEach((c, i) => {
       const sp = kids[i]; if (sp.textContent === c) return;
+      changed = true;
       if (reduced || !sp.animate){ sp.textContent = c; return; }
       // the new digit slides down into place while the old one slides out below it
       const old = sp.cloneNode(true); old.style.cssText = 'position:absolute;left:0;top:0;transform:translateY(100%)';
@@ -565,6 +779,10 @@ function initCountdown(){
       sp.animate([{transform:'translateY(-100%)'}, {transform:'none'}], {duration:380, easing:'cubic-bezier(.22,.61,.36,1)'});
       setTimeout(() => old.remove(), 400);
     });
+    if (changed && !reduced){
+      const tile = el.closest('.u');
+      if (tile){ tile.classList.remove('tick'); void tile.offsetWidth; tile.classList.add('tick'); }
+    }
   }
   function tick(){
     let t = Math.max(0, Math.floor((TARGET - Date.now()) / 1000));
@@ -605,11 +823,10 @@ function paintFoil(canvas, ctx, w, h, name){
 function makeCard(e){
   const box = document.createElement('div'); box.className = 'cardbox';
   const el = document.createElement('div');
-  el.className = 'card'; el.tabIndex = 0; el.setAttribute('role','button');
+  el.className = 'card'; el.setAttribute('aria-label', e.name + ' - scratch to reveal');
   box.appendChild(el);
   box.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="' + PLAQUE + '"/></svg>');
-  el.setAttribute('aria-label', e.name + ' - scratch to reveal');
-  el.innerHTML = `<div class="under"><span class="d">${esc(e.day)}</span><span class="m">January 2027</span><span class="n">${esc(e.name)}</span><span class="t">${esc(e.cardTime)}</span><span class="v" aria-hidden="true">View ›</span></div><canvas aria-hidden="true"></canvas>`;
+  el.innerHTML = `<div class="under"><span class="d">${esc(e.day)}</span><span class="m">January 2027</span><span class="n">${esc(e.name)}</span><span class="t">${esc(e.cardTime)}</span></div><canvas aria-hidden="true"></canvas>`;
   const canvas = $('canvas', el), ctx = canvas.getContext('2d', {willReadFrequently:true});
   const st = {box, el, e, canvas, ctx, revealed:false, scratched:false, w:0, h:0, dpr:1, last:null, checkT:0, busy:false};
 
@@ -661,18 +878,11 @@ function makeCard(e){
     if (st.revealed) return;
     const cleared = share();
     const d = st.down, tap = d && Math.hypot(last.x - d.x, last.y - d.y) < 8 && performance.now() - d.t < 300;
-    if (tap && cleared >= .05){ st.goAfter = true; reveal(st); }   // a tap on a started card opens it and goes there
+    if (tap && cleared >= .05) reveal(st);                                           // a tap on a started card finishes opening it (no navigation)
     else if (cleared >= .12) reveal(st);                                           // a decent swipe is enough to open it
   };
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);
-
-  el.addEventListener('keydown', ev => {
-    if (ev.key !== 'Enter' && ev.key !== ' ') return;
-    ev.preventDefault();
-    if (st.revealed) goTo(e.id); else reveal(st);
-  });
-  el.addEventListener('click', () => { if (st.revealed) goTo(e.id); else if (st.busy) st.goAfter = true; });   // tapped while it is still opening: go once it has
   return st;
 }
 
@@ -683,10 +893,9 @@ function reveal(st){
   setTimeout(() => {
     st.canvas.remove(); st.revealed = true; st.busy = false;
     st.el.classList.add('revealed');
-    st.el.setAttribute('aria-label', st.e.name + ' revealed - view details');
+    st.el.setAttribute('aria-label', st.e.name + ' revealed');
     live.textContent = st.e.name + ' revealed';
     updateAllBtn();
-    if (st.goAfter){ st.goAfter = false; goTo(st.e.id); }
   }, reduced ? 20 : 520);
 }
 function goTo(id){
@@ -700,7 +909,10 @@ function goTo(id){
 
 function updateAllBtn(){
   const btn = $('#revealAll');
-  if (cards.every(c => c.revealed)) btn.textContent = 'See the celebrations';
+  if (cards.every(c => c.revealed)){
+    btn.textContent = 'See the celebrations';
+    btn.classList.add('done');
+  }
 }
 function initCards(){
   const grid = $('#cardGrid');
