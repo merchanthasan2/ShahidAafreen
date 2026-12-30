@@ -398,6 +398,50 @@ function nikahSequence(){
   }, {threshold: 0.25}).observe(card);
 }
 
+/* ---------- Gentle page bounce on Intro & every event slide (same spring peek as Hero!) ---------- */
+function slideNudge(){
+  const app = document.getElementById('app');
+  if (!app || !app.animate || !('IntersectionObserver' in window)) return;
+  const slides = [...document.querySelectorAll('#intro, .ev-slide')];
+  if (!slides.length) return;
+  let active = null, timer = 0, anim = null;
+  const cancel = () => {
+    clearTimeout(timer); timer = 0;
+    if (anim){ try { anim.cancel(); } catch(_){} anim = null; }
+  };
+  ['touchstart','wheel','pointerdown','keydown'].forEach(ev =>
+    window.addEventListener(ev, cancel, {passive:true})
+  );
+  const done = new Set();
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => {
+      const el = e.target;
+      if (e.isIntersecting && e.intersectionRatio >= 0.72){
+        if (done.has(el)) return;
+        cancel();
+        active = el;
+        // Give guests longer on the royal Nikah scroll so the text finishes revealing before the gentle page bounce
+        const waitMs = el.classList.contains('ev-nikah-slide') ? 4400 : 1800;
+        timer = setTimeout(() => {
+          if (active !== el || done.has(el)) return;
+          done.add(el);
+          const px = 56;
+          anim = app.animate([
+            {transform:'translateY(0)'},
+            {transform:'translateY(-' + px + 'px)', offset:.45, easing:'cubic-bezier(.22,.61,.36,1)'},
+            {transform:'translateY(-' + px + 'px)', offset:.6, easing:'cubic-bezier(.34,1.56,.64,1)'},
+            {transform:'translateY(0)'}
+          ], {duration:1450});
+        }, waitMs);
+      } else if (e.intersectionRatio < 0.15){
+        done.delete(el);
+        if (active === el){ cancel(); active = null; }
+      }
+    });
+  }, {threshold:[0, 0.15, 0.72]});
+  slides.forEach(s => io.observe(s));
+}
+
 function start(){
   document.documentElement.classList.add('motion');
   once('haldi', splash, .8, '.pic');   // only once the Haldi picture is nearly all on screen
@@ -407,6 +451,7 @@ function start(){
   whileVisible('nikah', nikahPetals);
   whileVisible('reception', lanterns);
   scrollNudge();
+  slideNudge();
 }
 // the function cards are drawn once the guest's invitation has loaded, so wait for them
 function begin(){ if (document.querySelector('.event')) start(); else document.addEventListener('sa:rendered', start, {once:true}); }
