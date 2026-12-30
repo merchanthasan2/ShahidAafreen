@@ -292,12 +292,18 @@
 .hero h1{font-size:clamp(36px,10.4vw,42px);color:#4A2612;-webkit-text-stroke:1px #4A2612;line-height:1.08}
 .hero h1 .cap,.name-s .cap{font-family:'Great Vibes',cursive;font-size:1.08em;line-height:1;-webkit-text-stroke:inherit}
 .hero h1 .amp{filter:brightness(.6) saturate(1.1)}
-/* Envelope Bismillah, option A (owner's choice, 25 Dec): no box — gold foil printed straight onto the paper,
-   the leaves behind it fading away softly so the words read clearly. Writing-in and glow unchanged. */
-.env-bism{background:none;border:0;box-shadow:none;animation:none}
-.env-bism{top:5.5%;padding:.85em 1.5em .75em;
+/* Envelope Bismillah, option A (owner's choice, 25 Dec; updated 30 Dec: Arabic, 25% smaller):
+   gold foil printed straight onto the paper, right-to-left writing-in and warm glow. */
+.env-bism{background:none;border:0;box-shadow:none;animation:none;
+  top:7.5%;padding:.85em 1.4em .75em;
+  font-family:var(--arabic,'Amiri',serif);font-size:max(16.5px,4.8cqw);line-height:1.55;
   background:radial-gradient(closest-side,rgba(243,235,217,.95) 50%,rgba(243,235,217,.75) 72%,rgba(243,235,217,0) 100%)}
-.env-bism .eb-orn{position:static;transform:none;background:none;padding:0;margin:0 0 .12em}
+.env-bism .eb-orn{position:static;transform:none;background:none;padding:0;margin:0 0 .25em}
+.env-bism .eb-l{padding:.12em .18em;clip-path:inset(-16px -14px -16px -14px)}
+.env-bism .w1 .eb-l{animation:ebWriteRtl 2.1s cubic-bezier(.45,.05,.55,.95) .4s backwards,ebBloom 1.6s ease-out 2.55s both,ebBreathe 3.6s ease-in-out 4.15s infinite alternate,ebGleam 1.3s ease-in-out 2.75s 1 both}
+.env-bism .w1 .eb-pen{animation:ebPenRtl 2.1s cubic-bezier(.45,.05,.55,.95) .4s both}
+@keyframes ebWriteRtl{from{clip-path:inset(-16px 0 -16px 100%)}to{clip-path:inset(-16px -14px -16px -14px)}}
+@keyframes ebPenRtl{0%{left:100%;opacity:0}8%{opacity:1}92%{opacity:1}100%{left:0;opacity:0}}
 
 /* ---- Dynamic scratch-card grid (1, 2, 3, or 4 cards per combo) ---- */
 .cards[data-count="1"]{grid-template-columns:minmax(150px,196px);justify-content:center}

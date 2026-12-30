@@ -296,7 +296,7 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
       <div class="env-flap l"><i data-bg="envelope"></i></div>
       <div class="env-flap r"><i data-bg="envelope"></i></div>
       <div class="env-flap t"><i data-bg="envelope"></i></div>
-      <p class="env-bism" lang="en"><span class="eb-orn" aria-hidden="true"><i></i><b></b><i></i></span><span class="eb-w w1"><span class="eb-l">Bismillahir</span><i class="eb-pen" aria-hidden="true"></i></span><span class="eb-w w2"><span class="eb-l">Rahmanir Raheem</span><i class="eb-pen" aria-hidden="true"></i></span></p>
+      <p class="env-bism" dir="rtl" lang="ar"><span class="eb-orn" aria-hidden="true"><i></i><b></b><i></i></span><span class="eb-w w1"><span class="eb-l">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span><i class="eb-pen" aria-hidden="true"></i></span></p>
       <img class="env-mono" data-asset="monogram" width="96" height="96" alt="" decoding="async">
       <div class="env-seal" aria-hidden="true">
         <svg class="seal-ring" viewBox="0 0 236 236"><defs><path id="arcTop" d="M24,118 A94,94 0 0 1 212,118"/><path id="arcBot" d="M13.5,118 A104.5,104.5 0 0 0 222.5,118"/></defs>
@@ -780,7 +780,7 @@ async function finishOpen(fromVideo){
 
 /* The envelope Bismillah writes itself in (about 3 s). While it writes, the envelope carries data-writing,
    and the "Tap to open" wand (assets/wand.js) waits until it is gone. Going back to the envelope writes it again. */
-const BISM_MS = 3100;
+const BISM_MS = 2700;
 function writeBism(){
   const eb = document.querySelector('.env-bism'); if (!eb) return;
   if (reduced){ delete env.dataset.writing; return; }
