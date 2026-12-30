@@ -253,8 +253,11 @@ table.prev .bad{color:#7A1F17}
     <form id="fGuest" novalidate>
       <label class="lbl" for="gName">Name on the invitation</label>
       <input class="in" id="gName" required placeholder="e.g. Rahul Shah">
-      <label class="lbl" for="gPhone">Mobile number (+91)</label>
-      <input class="in" id="gPhone" type="tel" inputmode="numeric" required placeholder="10-digit number">
+      <label class="lbl" for="gPhone">Mobile number</label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <select class="in in-select" id="gCC" aria-label="Country code" style="flex:none;width:118px;padding:0 28px 0 10px;font-size:15px"></select>
+        <input class="in" id="gPhone" type="tel" inputmode="numeric" required placeholder="10-digit number" style="flex:1;min-width:0">
+      </div>
       <label class="lbl" for="gNote">Note <span style="text-transform:none;letter-spacing:0;font-weight:500">(only the family sees this)</span></label>
       <input class="in" id="gNote" placeholder="e.g. Office friend">
       <div id="gWarn"></div>
@@ -302,7 +305,48 @@ const app = initializeApp(window.SA_FB), auth = getAuth(app), db = getFirestore(
 const adderAuth = initializeAuth(initializeApp(window.SA_FB, 'adder'), {persistence: inMemoryPersistence});
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CC_LIST = [
+  ['+91','India'],['+971','UAE'],['+44','UK'],['+1','USA / Canada'],['+61','Australia'],['+65','Singapore'],
+  ['+966','Saudi Arabia'],['+974','Qatar'],['+965','Kuwait'],['+968','Oman'],['+973','Bahrain'],
+  ['+49','Germany'],['+33','France'],['+31','Netherlands'],['+353','Ireland'],['+41','Switzerland'],
+  ['+39','Italy'],['+34','Spain'],['+46','Sweden'],['+47','Norway'],['+45','Denmark'],['+32','Belgium'],
+  ['+43','Austria'],['+351','Portugal'],['+48','Poland'],['+64','New Zealand'],['+60','Malaysia'],
+  ['+62','Indonesia'],['+63','Philippines'],['+66','Thailand'],['+852','Hong Kong'],['+81','Japan'],
+  ['+82','South Korea'],['+86','China'],['+27','South Africa'],['+254','Kenya'],['+234','Nigeria'],
+  ['+20','Egypt'],['+90','Turkey'],['+92','Pakistan'],['+880','Bangladesh'],['+94','Sri Lanka'],
+  ['+977','Nepal'],['+960','Maldives'],['+55','Brazil'],['+52','Mexico'],['+54','Argentina'],['+7','Russia']
+];
+$('#gCC').innerHTML = CC_LIST.map(([c, n]) => `<option value="${c}">${c} ${esc(n)}</option>`).join('');
+$('#gCC').addEventListener('change', () => { $('#gPhone').placeholder = $('#gCC').value === '+91' ? '10-digit number' : 'Mobile number'; });
 const digits = v => { let d = String(v).replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); if (d.length === 11 && d.startsWith('0')) d = d.slice(1); return d; };
+const fmtPhone = p => { const s = String(p || ''); return s.startsWith('+') ? s : '+91 ' + s; };
+const waDigits = p => { const s = String(p || ''); return s.startsWith('+') ? s.slice(1).replace(/\D/g, '') : '91' + digits(s); };
+function normPhone(cc, raw){
+  const r = String(raw || '').trim();
+  const useCC = (r.startsWith('+') ? null : (cc || '+91'));
+  if (!useCC){
+    const d = r.replace(/\D/g, '');
+    if (d.length === 12 && d.startsWith('91')) return d.slice(2);
+    return '+' + d;
+  }
+  let d = r.replace(/\D/g, '');
+  const cn = useCC.replace(/\D/g, '');
+  if (useCC === '+91'){
+    if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
+    if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
+    return d;
+  }
+  if (d.length > 10 && d.startsWith(cn)) d = d.slice(cn.length);
+  d = d.replace(/^0+/, '');
+  return '+' + cn + d;
+}
+function splitPhone(p){
+  const s = String(p || '');
+  if (!s.startsWith('+')) return {cc: '+91', local: s};
+  const match = [...CC_LIST].sort((a, b) => b[0].length - a[0].length).find(([c]) => s.startsWith(c));
+  return match ? {cc: match[0], local: s.slice(match[0].length)} : {cc: '+91', local: s};
+}
+const phoneValid = p => /^([0-9]{10}|\+[1-9][0-9]{6,14})$/.test(String(p || ''));
 async function sha256(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 function newCode(){ const a = 'abcdefghjkmnpqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint8Array(8)); return [...r].map(x => a[x % a.length]).join(''); }
 const say = (el, cls, html) => { el.innerHTML = html ? '<div class="' + cls + '">' + html + '</div>' : ''; };
@@ -649,7 +693,7 @@ function draw(){
       <div class="top">
         <div>
           <div class="nm">${esc(g.name)}</div>
-          <div class="ph">+91 ${esc(g.phone)}</div>
+          <div class="ph">${esc(fmtPhone(g.phone))}</div>
           <div class="meta">
             <span class="badge ${g.side}">${esc(sInfo.shortLabel)}</span>
             ${g.isWalkin ? '<span class="badge walkin">Walk-in</span>' : ''}
@@ -691,7 +735,7 @@ $('#q').addEventListener('input', draw);
 function waLink(g){
   const sInfo = CFG.sideInfo(g.side);
   const text = `Dear ${g.name},\n\nWith great joy, our families invite you to celebrate the wedding of Shahid & Aafreen.\n\nYour personal invitation:\n${guestLink(g)}\n\nKindly RSVP by 1st January 2027.\n${sInfo.loveLine}`;
-  return 'https://wa.me/91' + g.phone + '?text=' + encodeURIComponent(text);
+  return 'https://wa.me/' + waDigits(g.phone) + '?text=' + encodeURIComponent(text);
 }
 
 /* ---------- Dashboard ---------- */
@@ -780,7 +824,7 @@ $('#bXls').addEventListener('click', async () => {
   const XLSX = await import('https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs');
   const all = guests(), wb = XLSX.utils.book_new();
   const rows = all.map(g => {
-    const o = {Name: g.name, Mobile: '+91 ' + g.phone, Side: CFG.sideInfo(g.side).shortLabel, Combo: g.comboLabel, Slug: g.slug ? '/' + g.slug : '', Note: g.note, Status: stName[g.status]};
+    const o = {Name: g.name, Mobile: fmtPhone(g.phone), Side: CFG.sideInfo(g.side).shortLabel, Combo: g.comboLabel, Slug: g.slug ? '/' + g.slug : '', Note: g.note, Status: stName[g.status]};
     FNS.forEach(f => { const a = g.answers[f.id]; o[f.name] = !g.functions.includes(f.id) ? '' : !a ? 'Waiting' : a.coming ? a.count : 'No'; });
     o.Message = (g.r && g.r.message) || '';
     o.Link = guestLink(g);
@@ -792,7 +836,7 @@ $('#bXls').addEventListener('click', async () => {
   FNS.forEach(f => {
     const fr = all.filter(g => g.functions.includes(f.id)).map(g => {
       const a = g.answers[f.id];
-      return {Name: g.name, Mobile: '+91 ' + g.phone, Side: CFG.sideInfo(g.side).shortLabel, Combo: g.comboLabel, Answer: !a ? 'Waiting' : a.coming ? 'Coming' : 'Not coming', Guests: a && a.coming ? a.count : 0, Note: g.note};
+      return {Name: g.name, Mobile: fmtPhone(g.phone), Side: CFG.sideInfo(g.side).shortLabel, Combo: g.comboLabel, Answer: !a ? 'Waiting' : a.coming ? 'Coming' : 'Not coming', Guests: a && a.coming ? a.count : 0, Note: g.note};
     });
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fr.length ? fr : [{Name: 'No guests'}]), f.name);
   });
@@ -882,7 +926,10 @@ function openGuest(g, mode){
   $('#bText').value = ''; $('#bSave').disabled = true; $('#bViewBatch').classList.add('hide');
   $('#gTitle').textContent = g ? 'Edit guest' : 'Add invitees';
   $('#gName').value = g ? g.name : '';
-  $('#gPhone').value = g ? g.phone : '';
+  const sp = g ? splitPhone(g.phone) : {cc: '+91', local: ''};
+  $('#gCC').value = sp.cc;
+  $('#gPhone').value = sp.local;
+  $('#gPhone').placeholder = sp.cc === '+91' ? '10-digit number' : 'Mobile number';
   $('#gNote').value = g ? g.note : '';
   if (g){
     selSide = g.side || 'groom';
@@ -931,7 +978,7 @@ function validate(g, skipCode){
   if (!g.side) return 'Select Groom or Bride first.';
   if (!g.combo || !g.functions.length) return 'Select a function combo first.';
   if (!g.name) return 'Please type the guest\'s name.';
-  if (g.phone.length !== 10) return 'The mobile number needs 10 digits.';
+  if (!phoneValid(g.phone)) return 'Enter a valid 10-digit Indian number or international number with country code.';
   const dup = guests().find(x => x.phone === g.phone && x.code !== skipCode);
   if (dup) return 'This number is already on the list (' + esc(dup.name) + ').';
   return '';
@@ -942,7 +989,7 @@ $('#fGuest').addEventListener('submit', async e => {
   const cObj = selSide && selCombo ? CFG.findCombo(selSide, selCombo) : null;
   const g = {
     name: $('#gName').value.trim(),
-    phone: digits($('#gPhone').value),
+    phone: normPhone($('#gCC').value, $('#gPhone').value),
     note: $('#gNote').value.trim(),
     side: selSide,
     combo: cObj ? cObj.key : '',
@@ -972,7 +1019,7 @@ $('#bCheck').onclick = () => {
   bulkRows = lines.map(l => {
     const c = l.includes('\t') ? l.split('\t') : l.split(/\s*,\s*/);
     const name = (c[0] || '').trim();
-    const phone = digits(c[1] || '');
+    const phone = normPhone('+91', c[1] || '');
     const note = c.slice(2).join(' ').trim();
     const g = {name, phone, note, side: selSide, combo: cObj.key, functions: cObj.functions.slice()};
     let bad = validate(g);

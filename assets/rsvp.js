@@ -21,7 +21,38 @@ async function sha256(text){
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
-const digits = v => { let d = String(v).replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); if (d.length === 11 && d.startsWith('0')) d = d.slice(1); return d; };
+const CC_LIST = [
+  ['+91','India'],['+971','UAE'],['+44','UK'],['+1','USA / Canada'],['+61','Australia'],['+65','Singapore'],
+  ['+966','Saudi Arabia'],['+974','Qatar'],['+965','Kuwait'],['+968','Oman'],['+973','Bahrain'],
+  ['+49','Germany'],['+33','France'],['+31','Netherlands'],['+353','Ireland'],['+41','Switzerland'],
+  ['+39','Italy'],['+34','Spain'],['+46','Sweden'],['+47','Norway'],['+45','Denmark'],['+32','Belgium'],
+  ['+43','Austria'],['+351','Portugal'],['+48','Poland'],['+64','New Zealand'],['+60','Malaysia'],
+  ['+62','Indonesia'],['+63','Philippines'],['+66','Thailand'],['+852','Hong Kong'],['+81','Japan'],
+  ['+82','South Korea'],['+86','China'],['+27','South Africa'],['+254','Kenya'],['+234','Nigeria'],
+  ['+20','Egypt'],['+90','Turkey'],['+92','Pakistan'],['+880','Bangladesh'],['+94','Sri Lanka'],
+  ['+977','Nepal'],['+960','Maldives'],['+55','Brazil'],['+52','Mexico'],['+54','Argentina'],['+7','Russia']
+];
+const ccOpts = sel => CC_LIST.map(([code, name]) => `<option value="${code}"${code === sel ? ' selected' : ''}>${code} ${esc(name)}</option>`).join('');
+const digitsOnly = v => String(v || '').replace(/\D/g, '');
+// Backward-compatible normalization:
+// - Indian (+91): exact 10 digits ("9876543210") so existing guest hashes stay untouched
+// - International (non-+91): E.164 with leading "+" ("+447700900123")
+function normalizePhone(cc, raw){
+  let d = digitsOnly(raw);
+  const c = cc || '+91';
+  const ccNum = digitsOnly(c);
+  if (c === '+91'){
+    if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
+    if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
+    return {key: d, display: '+91 ' + d, valid: d.length === 10, cc: '+91'};
+  }
+  if (d.length > 10 && d.startsWith(ccNum)) d = d.slice(ccNum.length);
+  if (d.startsWith('0')) d = d.replace(/^0+/, '');
+  const full = '+' + ccNum + d;
+  const totalLen = ccNum.length + d.length;
+  return {key: full, display: c + ' ' + d, valid: d.length >= 6 && totalLen >= 7 && totalLen <= 15, cc: c};
+}
+const fmtPhone = p => { const s = String(p || ''); return s.startsWith('+') ? s : '+91 ' + s; };
 
 /* Firestore REST helpers */
 async function getDoc(path){
@@ -64,7 +95,7 @@ function setTries(o){ try { localStorage.setItem(LOCK, JSON.stringify(o)); } cat
 const MAX_GUESTS = 50;   // guests choose their own number; 50 only stops a mistaken tap-storm
 function lockedFor(){ const o = tries(); return o.n >= 5 ? Math.max(0, o.t + 600000 - Date.now()) : 0; }
 
-let guest = null, events = [], state = {step: 1, id: '', answers: {}, message: '', saved: null, walkin: null, walkinName: ''};
+let guest = null, events = [], state = {step: 1, id: '', cc: '+91', answers: {}, message: '', saved: null, walkin: null, walkinName: ''};
 let box = null;
 
 function shortWhen(e){
@@ -85,22 +116,35 @@ function render(){
   }
   if (state.step === 1){
     const wait = lockedFor();
+    const isIN = (state.cc || '+91') === '+91';
     box.innerHTML = greet + progress(1) + `
       <form class="rs-form" novalidate>
         <label class="rs-label" for="rsPhone">Your mobile number</label>
-        <div class="rs-phone ${state.err ? 'err' : ''}"><span>+91</span><input id="rsPhone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="18" placeholder="10-digit number" value="${esc(state.typed || '')}" ${wait ? 'disabled' : ''}></div>
+        <div class="rs-phone ${state.err ? 'err' : ''}">
+          <div class="rs-cc">
+            <span class="rs-cc-lbl" id="rsCCLbl">${esc(state.cc || '+91')}</span>
+            <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg>
+            <select id="rsCC" aria-label="Country code" ${wait ? 'disabled' : ''}>${ccOpts(state.cc || '+91')}</select>
+          </div>
+          <input id="rsPhone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="18" placeholder="${isIN ? '10-digit number' : 'Mobile number'}" value="${esc(state.typed || '')}" ${wait ? 'disabled' : ''}>
+        </div>
         <p class="rs-help">${guest ? 'Use the number this invitation was sent to.' : 'Type the mobile number your invitation was sent to.'}</p>
         ${state.err ? '<p class="rs-err" role="alert">' + state.err + '</p>' : ''}
         <button class="rs-btn" type="submit" ${wait ? 'disabled' : ''}>${state.busy ? 'Checking…' : 'Continue'}</button>
       </form>`;
-    const f = box.querySelector('form'), inp = box.querySelector('#rsPhone');
+    const f = box.querySelector('form'), inp = box.querySelector('#rsPhone'), sel = box.querySelector('#rsCC'), lbl = box.querySelector('#rsCCLbl');
+    if (sel) sel.addEventListener('change', () => {
+      state.cc = sel.value || '+91';
+      if (lbl) lbl.textContent = state.cc;
+      if (inp) inp.placeholder = state.cc === '+91' ? '10-digit number' : 'Mobile number';
+    });
     f.addEventListener('submit', ev => { ev.preventDefault(); checkNumber(inp.value); });
     return;
   }
   if (state.step === 'name'){
     box.innerHTML = progress(1) + `
       <form class="rs-form" novalidate>
-        <p class="rs-help" style="margin-top:0;margin-bottom:10px">We don't have +91 ${esc(state.walkin.phone)} on our list yet — please share your name so we can record your RSVP.</p>
+        <p class="rs-help" style="margin-top:0;margin-bottom:10px">We don't have ${esc(state.walkin.display || fmtPhone(state.walkin.phone))} on our list yet — please share your name so we can record your RSVP.</p>
         <label class="rs-label" for="rsName">Your full name</label>
         <div class="rs-name ${state.err ? 'err' : ''}"><input id="rsName" type="text" maxlength="100" autocomplete="name" placeholder="Enter your full name" value="${esc(state.walkinName || '')}"></div>
         ${state.err ? '<p class="rs-err" role="alert">' + state.err + '</p>' : ''}
@@ -181,8 +225,13 @@ function keepMsg(){ const t = box.querySelector('#rsMsg'); if (t) state.message 
 
 async function checkNumber(raw){
   if (lockedFor()){ state.err = 'Please wait 10 minutes and try again.'; render(); return; }
-  const d = digits(raw); state.typed = raw;
-  if (d.length !== 10){ state.err = 'Please enter your 10-digit mobile number.'; render(); return; }
+  const np = normalizePhone(state.cc || '+91', raw);
+  state.typed = raw;
+  if (!np.valid){
+    state.err = np.cc === '+91' ? 'Please enter your 10-digit mobile number.' : 'Please enter a valid mobile number for ' + esc(np.cc) + '.';
+    render(); return;
+  }
+  const d = np.key;
   state.busy = true; state.err = ''; render();
   try {
     const hash = await sha256((window.SA_SALT || 'SA27:') + d);
@@ -206,7 +255,7 @@ async function checkNumber(raw){
       setTries({n: 0, t: 0});
       const wid = 'WALKIN_' + hash;
       const prevW = await getDoc('rsvps/' + wid).catch(() => null);
-      state.walkin = {hash, phone: d};
+      state.walkin = {hash, phone: d, display: np.display};
       if (prevW && prevW.fields){
         const p = fromFields(prevW.fields);
         const side = p.side || (window.SA_SIDE && window.SA_SIDE.id) || 'groom';

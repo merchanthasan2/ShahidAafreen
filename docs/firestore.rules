@@ -101,7 +101,7 @@ service cloud.firestore {
         && d.code == 'WALKIN'
         && d.walkin == true
         && d.name is string && d.name.size() >= 2 && d.name.size() <= 100
-        && d.phone is string && d.phone.matches('^[0-9]{10}$')
+        && d.phone is string && d.phone.matches('^([0-9]{10}|\\+[1-9][0-9]{6,14})$')
         && (d.side == 'groom' || d.side == 'bride')
         && d.combo is string && d.combo.size() <= 30
         && d.updatedAt is timestamp
