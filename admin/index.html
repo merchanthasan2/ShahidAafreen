@@ -189,6 +189,15 @@ table.prev td,table.prev th{border-bottom:1px solid var(--line);padding:6px 4px;
 table.prev .bad{color:#7A1F17}
 .hide{display:none!important}
 .out{float:right;background:none;border:0;color:var(--ink);font-weight:600;font-size:12px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;min-height:40px}
+dialog#dConfirm{width:min(460px,94vw)}
+dialog#dConfirm h2{color:#7A1F17;margin-bottom:4px}
+.del-warn{margin:10px 0 12px;padding:11px 13px;border-radius:10px;background:#FBE9E7;border:1.5px solid #E2A39A;color:#7A1F17;font-size:13px;line-height:1.45}
+.del-meta{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#FBF7EE;border:1px solid var(--line);font-size:13px;line-height:1.5;color:var(--deep)}
+.del-meta b{color:#5E3A0E}
+.del-ack{display:flex;align-items:flex-start;gap:9px;margin:10px 0 14px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:13px;line-height:1.35;color:var(--deep)}
+.del-ack input{margin-top:2px;width:17px;height:17px;accent-color:#9C2B23;flex:none;cursor:pointer}
+.btn.red-solid{background:#9C2B23;border-color:#9C2B23;color:#fff}
+.btn.red-solid:disabled{opacity:.42;cursor:not-allowed}
 .step-box{transition:opacity .15s}
 .step-box.locked{opacity:.55;pointer-events:none}
 @media (max-width:420px){
@@ -357,6 +366,22 @@ table.prev .bad{color:#7A1F17}
   </div>
 </div></dialog>
 
+<!-- Irreversible delete confirmation dialog (same rule for all RSVP entries) -->
+<dialog id="dConfirm"><div class="card">
+  <h2>Delete permanently?</h2>
+  <div class="del-meta" id="cMeta"></div>
+  <div class="del-warn" id="cWarn"></div>
+  <label class="del-ack">
+    <input type="checkbox" id="cAck">
+    <span>I understand this deletion is <b>permanent and irreversible</b> (cannot be undone).</span>
+  </label>
+  <div id="cMsg"></div>
+  <div class="row" style="margin-top:10px">
+    <button class="btn ghost" type="button" id="cCancel">Cancel</button>
+    <button class="btn red-solid" type="button" id="cConfirm" disabled>Delete permanently</button>
+  </div>
+</div></dialog>
+
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
 import { getAuth, initializeAuth, inMemoryPersistence, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, signOut, sendPasswordResetEmail, updatePassword } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
@@ -494,7 +519,7 @@ $('#fChgPass').addEventListener('submit', async e => {
 });
 
 /* ---------- Live data ---------- */
-let invites = {}, priv = {}, rsvps = {}, walkins = {}, unsub = [];
+let invites = {}, priv = {}, rsvps = {}, rsvpDocsByCode = {}, walkins = {}, unsub = [];
 let sideFilter = 'all', comboFilter = 'all', stFilter = 'all', dashSide = 'all';
 function view(v){ ['vSign', 'vWait', 'vChgPass', 'vApp'].forEach(id => $('#' + id).classList.toggle('hide', id !== v)); }
 onAuthStateChanged(auth, user => start(user));
@@ -541,13 +566,16 @@ async function start(user){
   unsub.push(onSnapshot(collection(db, 'invites'), s => { invites = {}; s.forEach(d => invites[d.id] = d.data()); draw(); }, fail));
   unsub.push(onSnapshot(collection(db, 'invitePrivate'), s => { priv = {}; s.forEach(d => priv[d.id] = d.data()); draw(); indexOld(); }, fail));
   unsub.push(onSnapshot(collection(db, 'rsvps'), s => {
-    rsvps = {}; walkins = {};
+    rsvps = {}; rsvpDocsByCode = {}; walkins = {};
     s.forEach(d => {
       const r = d.data();
       if (r.walkin === true || r.code === 'WALKIN' || d.id.startsWith('WALKIN_')){
         walkins[d.id] = Object.assign({docId: d.id}, r);
       } else {
-        rsvps[r.code || d.id.split('_')[0]] = r;
+        const code = r.code || d.id.split('_')[0];
+        rsvps[code] = r;
+        if (!rsvpDocsByCode[code]) rsvpDocsByCode[code] = [];
+        rsvpDocsByCode[code].push(d.id);
       }
     });
     draw();
@@ -813,7 +841,8 @@ function draw(){
               <td class="gmsg" title="${esc((g.r && g.r.message) || '')}">${g.r && g.r.message ? '“' + esc(g.r.message) + '”' : '<span class="fn-na">—</span>'}</td>
               <td><div class="gacts">
                 ${g.isWalkin
-                  ? `<button class="btn red xs" type="button" data-del-walkin="${g.docId}">Remove</button>`
+                  ? `${g.phone ? `<a class="btn wa xs" target="_blank" rel="noopener" href="${waLink(g)}" title="Message on WhatsApp">WA</a>` : ''}
+                     <button class="btn red xs" type="button" data-del-walkin="${esc(g.docId)}">Delete</button>`
                   : `<a class="btn wa xs" target="_blank" rel="noopener" href="${waLink(g)}" title="Send on WhatsApp">WA</a>
                      <button class="btn ghost xs" type="button" data-copy="${g.code}" title="Copy invite link">Copy</button>
                      <button class="btn ghost xs" type="button" data-edit="${g.code}">Edit</button>`}
@@ -848,11 +877,9 @@ function draw(){
     catch(e){ prompt('Copy this link', url); }
   });
   $('#list').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openGuest(all.find(x => x.code === b.dataset.edit), 'single'));
-  $('#list').querySelectorAll('[data-del-walkin]').forEach(b => b.onclick = async () => {
-    const g = all.find(x => x.docId === b.dataset.delWalkin);
-    if (!g || !confirm('Remove walk-in RSVP from ' + g.name + '?')) return;
-    try { await deleteDoc(doc(db, 'rsvps', g.docId)); }
-    catch(e){ say($('#appMsg'), 'err', 'Could not remove RSVP. Please try again.'); }
+  $('#list').querySelectorAll('[data-del-walkin]').forEach(b => b.onclick = () => {
+    const g = guests().find(x => x.docId === b.dataset.delWalkin);
+    if (g) openDeleteConfirm(g);
   });
   drawDash(all);
 }
@@ -869,7 +896,19 @@ $('#bClearF').addEventListener('click', () => { sideFilter = 'all'; comboFilter 
 function waLink(g){
   const sInfo = CFG.sideInfo(g.side);
   const couple = g.side === 'bride' ? 'Aafreen & Shahid' : 'Shahid & Aafreen';
-  const text = `Dear ${g.name},\n\nWith great joy, our families invite you to celebrate the wedding of ${couple}.\n\nYour personal invitation:\n${guestLink(g)}\n\nKindly RSVP by 1st January 2027.\n${sInfo.loveLine}`;
+  let text;
+  if (g.isWalkin){
+    const yesLines = FNS.filter(f => g.answers[f.id] && g.answers[f.id].coming)
+      .map(f => `• ${f.name}: ${g.answers[f.id].count}`);
+    const pubLink = g.slug ? SITE.replace(/\/+$/, '') + '/' + g.slug : SITE.replace(/\/+$/, '');
+    if (yesLines.length){
+      text = `Dear ${g.name},\n\nThank you for your RSVP to celebrate the wedding of ${couple}! We look forward to welcoming you for:\n${yesLines.join('\n')}\n\nInvitation details:\n${pubLink}\n\n${sInfo.loveLine}`;
+    } else {
+      text = `Dear ${g.name},\n\nThank you for letting us know! We will miss having you at the wedding celebrations of ${couple}, and we truly appreciate your wishes.\n\n${sInfo.loveLine}`;
+    }
+  } else {
+    text = `Dear ${g.name},\n\nWith great joy, our families invite you to celebrate the wedding of ${couple}.\n\nYour personal invitation:\n${guestLink(g)}\n\nKindly RSVP by 1st January 2027.\n${sInfo.loveLine}`;
+  }
   return 'https://wa.me/' + waDigits(g.phone) + '?text=' + encodeURIComponent(text);
 }
 
@@ -1230,12 +1269,71 @@ $('#fGuest').addEventListener('submit', async e => {
   $('#gSave').disabled = false;
 });
 
-$('#gDel').onclick = async () => {
-  if (!editing || !confirm('Delete ' + editing.name + '? Their link will stop working and any RSVP is removed.')) return;
-  const h = await sha256(SALT + editing.phone), b = writeBatch(db), id = editing.code + '_' + h;
-  b.delete(doc(db, 'invites', editing.code)); b.delete(doc(db, 'invitePrivate', editing.code));
-  b.delete(doc(db, 'keys', id)); b.delete(doc(db, 'rsvps', id)); b.delete(doc(db, 'phones', h));
-  try { await b.commit(); $('#dGuest').close(); } catch(err){ say($('#gMsg'), 'err', 'Could not delete. Please try again.'); }
+/* ---------- Irreversible delete confirmation (all RSVP entries) ---------- */
+let pendingDel = null;
+function openDeleteConfirm(g){
+  pendingDel = g;
+  const sInfo = CFG.sideInfo(g.side);
+  const kind = g.isWalkin ? 'Walk-in RSVP' : 'Invited guest';
+  $('#cMeta').innerHTML = `<b>${esc(g.name)}</b> · ${kind}<br>`
+    + `${g.phone ? esc(fmtPhone(g.phone)) + ' · ' : ''}${esc(sInfo.shortLabel)} · ${esc(g.comboLabel || '—')}`;
+  $('#cWarn').innerHTML = g.isWalkin
+    ? '<b>This cannot be reversed.</b> This walk-in RSVP response will be permanently deleted from the guest list and dashboard totals.'
+    : '<b>This cannot be reversed.</b> This guest record, their personal invite link, and any RSVP response they submitted will all be permanently deleted.';
+  $('#cAck').checked = false;
+  $('#cConfirm').disabled = true;
+  $('#cConfirm').textContent = 'Delete permanently';
+  say($('#cMsg'), '', '');
+  $('#dConfirm').showModal();
+  $('#cCancel').focus();
+}
+$('#cAck').addEventListener('change', () => {
+  $('#cConfirm').disabled = !$('#cAck').checked;
+});
+$('#cCancel').addEventListener('click', () => { pendingDel = null; $('#dConfirm').close(); });
+$('#dConfirm').addEventListener('close', () => { pendingDel = null; });
+$('#cConfirm').addEventListener('click', async () => {
+  const g = pendingDel;
+  if (!g || !$('#cAck').checked) return;
+  $('#cConfirm').disabled = true;
+  $('#cConfirm').textContent = 'Deleting…';
+  say($('#cMsg'), '', '');
+  try {
+    if (g.isWalkin){
+      await deleteDoc(doc(db, 'rsvps', g.docId));
+    } else {
+      const b = writeBatch(db);
+      b.delete(doc(db, 'invites', g.code));
+      b.delete(doc(db, 'invitePrivate', g.code));
+      const rsvpIds = new Set(rsvpDocsByCode[g.code] || []);
+      if (g.phone){
+        const h = await sha256(SALT + g.phone);
+        const id = g.code + '_' + h;
+        b.delete(doc(db, 'keys', id));
+        b.delete(doc(db, 'phones', h));
+        rsvpIds.add(id);
+      }
+      rsvpIds.forEach(rid => b.delete(doc(db, 'rsvps', rid)));
+      await b.commit();
+      if ($('#dGuest').open) $('#dGuest').close();
+    }
+    const delName = g.name;
+    pendingDel = null;
+    $('#dConfirm').close();
+    say($('#appMsg'), 'ok', 'Permanently deleted <b>' + esc(delName) + '</b>.');
+  } catch(err){
+    const code = (err && err.code) ? err.code : 'unknown';
+    const hint = code === 'permission-denied'
+      ? 'Permission denied by Firestore rules. Make sure you are signed in as an admin and that the latest rules are published.'
+      : 'Please check your connection and try again.';
+    say($('#cMsg'), 'err', 'Could not delete (' + esc(code) + '). ' + hint);
+    $('#cConfirm').textContent = 'Delete permanently';
+    $('#cConfirm').disabled = !$('#cAck').checked;
+  }
+});
+
+$('#gDel').onclick = () => {
+  if (editing) openDeleteConfirm(editing);
 };
 
 /* ---------- Bulk upload: Excel template download, file upload (.xlsx/.xls/.csv), and paste ---------- */
