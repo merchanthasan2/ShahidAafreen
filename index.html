@@ -1121,6 +1121,14 @@ function burstPetals(){
 async function openEnvelope(){
   if (state !== 'closed') return;
   state = 'opening';
+  // Enter fullscreen by default on tap (Android/desktop browsers allow this inside a user gesture; #fsBtn lets guests exit anytime)
+  try {
+    const de = document.documentElement;
+    if (!document.fullscreenElement && !document.webkitFullscreenElement && de.requestFullscreen){
+      const fp = de.requestFullscreen({navigationUI:'hide'});
+      if (fp && fp.catch) fp.catch(() => {});
+    }
+  } catch(_){}
   env.classList.add('opening');
   // iOS Safari: unlock heroVid synchronously inside the user tap gesture before any await
   if (heroVid && !reduced && heroVid.getAttribute('src')){
