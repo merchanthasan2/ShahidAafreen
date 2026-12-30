@@ -11,8 +11,8 @@ const DPR = Math.min(window.devicePixelRatio || 1, 2);
 const SKY_DPR = Math.min(window.devicePixelRatio || 1, 1.5);
 const rnd = (a, b) => a + Math.random() * (b - a);
 
-/* ---------- Petals over every section ---------- */
-const PETAL_COLOURS = [['#fbd3dc','#ef8fab'],['#f9c4d0','#e66f93'],['#fde6ea','#f2a7bb'],['#f7e3c4','#e0b56a']];
+/* ---------- Pink flower petals overlaid ABOVE every single page ---------- */
+const PETAL_COLOURS = [['#fbd0da','#eb7f9f'],['#f9b8c8','#e05f87'],['#fde2e9','#f096b2'],['#f7c5d3','#d86489']];
 const sky = document.createElement('canvas');
 sky.id = 'petalSky'; sky.setAttribute('aria-hidden','true');
 document.body.appendChild(sky);
@@ -24,10 +24,10 @@ function sizeSky(){
   sky.width = Math.round(W * SKY_DPR); sky.height = Math.round(H * SKY_DPR);
   sctx.setTransform(SKY_DPR,0,0,SKY_DPR,0,0);
 }
-function newPetal(top){
+function newPetal(init){
   const [a, b] = PETAL_COLOURS[(Math.random() * PETAL_COLOURS.length) | 0];
-  return {x:rnd(0, W), y:top ? rnd(-H, 0) : -20, s:rnd(7, 13), vy:rnd(28, 52), sway:rnd(14, 34), ph:rnd(0, 6.3),
-          sp:rnd(.6, 1.3), rot:rnd(0, 6.3), vr:rnd(-.9, .9), flip:rnd(0, 6.3), vf:rnd(1.2, 2.6), a, b, o:rnd(.55, .9)};
+  return {x:rnd(0, W), y:init ? rnd(-H * .2, H) : rnd(-28, -12), s:rnd(8.5, 15.5), vy:rnd(30, 58), sway:rnd(14, 34), ph:rnd(0, 6.3),
+          sp:rnd(.65, 1.35), rot:rnd(0, 6.3), vr:rnd(-.95, .95), flip:rnd(0, 6.3), vf:rnd(1.2, 2.6), a, b, o:rnd(.68, .95)};
 }
 function drawPetal(p){
   sctx.save();
@@ -57,7 +57,7 @@ function skyFrame(t){
 function startSky(){
   if (skyOn) return; skyOn = true;
   sizeSky();
-  if (!petals.length) petals = Array.from({length: W < 400 ? 10 : 16}, () => newPetal(true));
+  if (!petals.length) petals = Array.from({length: W < 400 ? 28 : 38}, () => newPetal(true));
   sky.classList.add('on'); last = 0;
   skyRaf = requestAnimationFrame(skyFrame);
 }
@@ -67,22 +67,15 @@ function stopSky(){
   cancelAnimationFrame(skyRaf);
 }
 
-/* The opening picture already has its own petals, so the sky starts once the guest scrolls past it,
-   and stops while the envelope is showing or the page is in the background. */
+/* Keep pink flower petals gently falling OVER every single page (envelope, hero, intro, all events, Nikah, RSVP).
+   Pause only when the browser tab is hidden to save battery. */
 const hero = document.getElementById('hero');
-let heroOut = false, nikahIn = false;
 function updateSky(){
-  const open = hero && hero.classList.contains('ready');
-  if (open && heroOut && !nikahIn && !document.hidden) startSky(); else stopSky();   // Nikah has its own petals
-}
-if (hero && 'IntersectionObserver' in window){
-  new IntersectionObserver(es => { heroOut = es[0].intersectionRatio < .35; updateSky(); }, {threshold:[0,.35,1]}).observe(hero);
-  new MutationObserver(updateSky).observe(hero, {attributes:true, attributeFilter:['class']});
-  const nk = document.getElementById('nikah');
-  if (nk) new IntersectionObserver(es => { nikahIn = es[0].intersectionRatio > .4; updateSky(); }, {threshold:[0,.4,1]}).observe(nk);
+  if (!document.hidden) startSky(); else stopSky();
 }
 document.addEventListener('visibilitychange', updateSky);
 window.addEventListener('resize', () => { if (skyOn) sizeSky(); });
+updateSky();
 
 /* ---------- Haldi: a full handful of turmeric thrown at the viewer ---------- */
 /* When the Haldi card comes into view, a burst of powder flies out of the centre of the screen
@@ -365,8 +358,14 @@ function scrollNudge(){
    in from opposite sides, & blooming in center, parents & request fading softly upward). ---------- */
 function nikahSequence(){
   const card = document.querySelector('#nikah .nikah-card'); if (!card || !('IntersectionObserver' in window)) return;
+  const scroll = card.closest('.nk-scroll') || card;
   const bism = card.querySelector('.arabic'); if (!bism) return;
-  let pen = null;
+  let pen = null, openT = 0, playT = 0;
+  function measureDist(){
+    scroll.style.setProperty('--scroll-dist', Math.max(0, Math.round(card.offsetHeight / 2 - 4)) + 'px');
+  }
+  measureDist();
+  window.addEventListener('resize', measureDist);
   function penWrite(){
     if (!bism.animate) return;
     if (!pen){ pen = document.createElement('span'); pen.className = 'bism-pen'; pen.setAttribute('aria-hidden', 'true'); bism.parentElement.appendChild(pen); }
@@ -381,13 +380,23 @@ function nikahSequence(){
   function play(){
     if (!armed) return;
     armed = false;
-    bism.classList.add('on');
-    penWrite();
-    card.classList.add('nk-play');
+    measureDist();
+    // Step 1: physically unroll the scroll outward (top & bottom rollers separate)
+    scroll.classList.add('nk-open');
+    // Step 2: once the scroll has opened (~1.05s), Arabic Bismillah writes in right-to-left (2.4s)
+    clearTimeout(openT); clearTimeout(playT);
+    openT = setTimeout(() => {
+      bism.classList.add('on');
+      penWrite();
+      // Step 3: wait until Bismillah finishes (2.4s), THEN reveal all remaining lines left-to-right
+      playT = setTimeout(() => { card.classList.add('nk-play'); }, 2420);
+    }, 1050);
   }
   function reset(){
     armed = true;
+    clearTimeout(openT); clearTimeout(playT);
     if (pen) pen.getAnimations().forEach(a => a.cancel());
+    scroll.classList.remove('nk-open');
     bism.classList.remove('on');
     card.classList.remove('nk-play');
   }
@@ -395,7 +404,7 @@ function nikahSequence(){
     const e = es[0];
     if (e.isIntersecting) play();
     else reset();
-  }, {threshold: 0.25}).observe(card);
+  }, {threshold: 0.25}).observe(scroll);
 }
 
 /* ---------- Gentle page bounce on Intro & every event slide (same spring peek as Hero!) ---------- */
@@ -421,7 +430,7 @@ function slideNudge(){
         cancel();
         active = el;
         // Give guests longer on the royal Nikah scroll so the text finishes revealing before the gentle page bounce
-        const waitMs = el.classList.contains('ev-nikah-slide') ? 4400 : 1800;
+        const waitMs = el.classList.contains('ev-nikah-slide') ? 6600 : 1800;
         timer = setTimeout(() => {
           if (active !== el || done.has(el)) return;
           done.add(el);
@@ -448,7 +457,6 @@ function start(){
   whileVisible('sangeet', sangeetMusic);
   once('sangeet', titleShine, .5, '.title');
   nikahSequence();
-  whileVisible('nikah', nikahPetals);
   whileVisible('reception', lanterns);
   scrollNudge();
   slideNudge();

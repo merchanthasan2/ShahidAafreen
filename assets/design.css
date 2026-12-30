@@ -144,7 +144,7 @@
 /* ---- Footer ---- */
 .back .caps{color:var(--gold-ink);font-size:12px;letter-spacing:.2em}
 /* ---- Motion: petals pass behind the cards, not over the words ---- */
-#petalSky{z-index:1}
+#petalSky{z-index:150}
 #app main>*{position:relative;z-index:2}
 
 /* ---- Added with the review fixes ---- */
@@ -349,10 +349,16 @@
 .rsvp .caps + .caps{margin-top:8px}
 .rsvp .inner > p.caps:not(.w){font-weight:600;letter-spacing:.12em}
 #nikah .caps.grey.thin{font-size:12px;letter-spacing:.1em;line-height:1.7;color:#6B6458;text-wrap:balance}
-/* Nikah "Qubool hai..." matches Countdown's "Qubool Hai" (Alex Brush) across the whole site */
-#nikah .title{font-family:'Alex Brush',cursive;font-size:clamp(40px,12vw,48px);line-height:1.15;letter-spacing:0;padding:2px 10px}
-#nikah .title small{font-family:'Alex Brush',cursive;font-size:1.15em;line-height:1.1;margin-top:2px;display:block}
-#nikah .title .q{font-family:'Alex Brush',cursive;font-style:normal;font-weight:400;font-size:1.08em;margin-right:-.02em}
+/* Nikah "Qubool hai..." + "Yes": same size, Alex Brush, bolder rich antique gold; "the sacred" in Now/Montserrat (same as QUR'AN 30:21) at 40% */
+#nikah .title{font-family:'Alex Brush',cursive;font-size:clamp(40px,12vw,48px);line-height:1.15;letter-spacing:0;padding:2px 10px;
+  background:none;color:#825713;-webkit-text-fill-color:#825713;-webkit-text-stroke:.8px #825713;paint-order:stroke fill}
+#nikah .title small{font-size:1em;line-height:1.08;margin-top:2px;display:flex;align-items:baseline;justify-content:center;gap:8px;white-space:nowrap}
+#nikah .title .q{font-family:'Alex Brush',cursive;font-style:normal;font-weight:400;font-size:1.06em;margin-right:-.02em;
+  color:#825713;-webkit-text-fill-color:#825713;-webkit-text-stroke:.8px #825713}
+#nikah .title .nk-sacred{font-family:var(--round);font-weight:500;font-size:.34em;letter-spacing:.18em;text-transform:uppercase;
+  color:#6A4B1C;-webkit-text-fill-color:#6A4B1C;-webkit-text-stroke:0;vertical-align:middle}
+#nikah .title .nk-yes{font-family:'Alex Brush',cursive;font-weight:400;font-size:1em;line-height:1;
+  color:#825713;-webkit-text-fill-color:#825713;-webkit-text-stroke:.9px #825713;paint-order:stroke fill}
 /* "QUBOOL" in the countdown: switch off the decorative OO joined letter so it reads plainly */
 #countdown .deco{font-kerning:none;font-variant-ligatures:none;font-feature-settings:"kern" 0,"liga" 0,"dlig" 0,"clig" 0,"calt" 0}
 
@@ -593,10 +599,10 @@ dialog.map-dlg::backdrop{background:rgba(40,25,10,.52);-webkit-backdrop-filter:b
 /* ---- Royal Nikah Scroll (King's Letter / Farmaan): antique-gold cylindrical rollers, finials, hanging golden tassels & large clear typography ---- */
 .nk-scroll{
   position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
-  margin:4px 0 2px;padding:0 10px;box-sizing:border-box;
+  margin:2px 0 4px;padding:0 6px;box-sizing:border-box;
 }
 .nk-roller{
-  position:relative;z-index:4;flex:none;display:flex;align-items:center;height:18px;margin:0 -10px;
+  position:relative;z-index:4;flex:none;display:flex;align-items:center;height:20px;margin:0 -8px;
   pointer-events:none;
 }
 .nk-rod{
@@ -645,7 +651,7 @@ dialog.map-dlg::backdrop{background:rgba(40,25,10,.52);-webkit-backdrop-filter:b
 .ev-card.nikah-card{
   flex:1 1 auto;min-height:0;
   display:flex;flex-direction:column;justify-content:space-evenly;box-sizing:border-box;
-  margin:-3px 0;padding:18px 18px 18px;border-radius:0;
+  margin:-3px 0;padding:16px 12px 16px;border-radius:0;
   border:0;
   border-top:0;border-bottom:0;
   background:linear-gradient(180deg,#E8D2A4 0%,#FCF4E2 4%,#FFFBF0 50%,#FCF3DF 96%,#E7CFA0 100%);
@@ -654,49 +660,59 @@ dialog.map-dlg::backdrop{background:rgba(40,25,10,.52);-webkit-backdrop-filter:b
              0 6px 20px rgba(92,62,20,.16);
 }
 .ev-card.nikah-card::before{display:none}
-/* Clear, generous, highly readable typography filling the parchment scroll */
-.ev-card.nikah-card .arabic{margin:0 auto 10px;font-size:clamp(24px,6.8vw,30px)!important;line-height:1.48;color:#7A4E0D}
+/* Full-page Royal Scroll: bold, regal, effortlessly readable typography filling the whole parchment cleanly */
+.ev-card.nikah-card .arabic{margin:0 auto 10px;font-size:clamp(28px,8vw,36px)!important;line-height:1.48;color:#7A4E0D}
 .ev-card.nikah-card>p.caps:not(.ref):not(.grey):not(.parents):not(.sub){
-  font-size:clamp(10px,2.85vw,12px)!important;font-weight:600!important;line-height:1.42!important;letter-spacing:.11em!important;color:#3A2C1E;margin:0}
-.ev-card.nikah-card .quote{font-size:clamp(14.8px,4.15vw,18px);line-height:1.34;color:#473A2C;margin:6px 2px 3px}
-.ev-card.nikah-card .ref{margin:0;font-size:clamp(10.5px,2.9vw,12.5px);font-weight:700;letter-spacing:.18em;color:#8A5E14}
-.ev-card.nikah-card .nk-flourish{margin:4px auto;width:155px}
-.ev-card.nikah-card .nk-flourish-2{margin:4px auto 2px;width:135px}
-.ev-card.nikah-card .caps.grey{font-size:clamp(10px,2.85vw,12px)!important;font-weight:600!important;line-height:1.38!important;letter-spacing:.15em!important;color:#4A3D2E;margin:0}
-.ev-card.nikah-card .name-s{font-family:var(--names);font-size:clamp(42px,11.8vw,54px);margin:0;line-height:1.12;color:#8A5A12}
+  font-size:clamp(11.2px,3.2vw,13.5px)!important;font-weight:600!important;line-height:1.44!important;letter-spacing:.1em!important;color:#3A2C1E;margin:0}
+.ev-card.nikah-card .quote{font-size:clamp(16.8px,4.7vw,21px);line-height:1.38;color:#473A2C;margin:6px 4px 4px}
+.ev-card.nikah-card .ref{margin:0;font-size:clamp(11.6px,3.25vw,13.8px);font-weight:700;letter-spacing:.18em;color:#8A5E14}
+.ev-card.nikah-card .nk-flourish{margin:6px auto;width:180px}
+.ev-card.nikah-card .caps.grey{font-size:clamp(11.2px,3.2vw,13.4px)!important;font-weight:600!important;line-height:1.4!important;letter-spacing:.14em!important;color:#4A3D2E;margin:0}
+.ev-card.nikah-card .name-s{font-family:var(--names);font-size:clamp(52px,14.5vw,66px);margin:0;line-height:1.1;color:#8A5A12}
 .ev-card.nikah-card .name-s .cap{font-family:'Alex Brush',cursive;font-size:1.05em;line-height:1}
 .ev-card.nikah-card .name-s.amp{margin:0 auto;line-height:1}
-.ev-card.nikah-card .name-s.amp img{width:clamp(22px,6vw,28px)!important;margin:0 auto}
-.ev-card.nikah-card .parents{font-size:clamp(9.8px,2.75vw,11.5px);font-weight:600;line-height:1.35;margin:0;letter-spacing:.09em;color:#483B2C}
-.ev-card.nikah-card .caps.grey.thin{margin:2px auto 0!important;max-width:320px;font-size:clamp(9.8px,2.75vw,11.4px)!important;font-weight:500!important;line-height:1.38!important;letter-spacing:.08em!important;color:#45382B}
-.ev-card.nikah-card .t-label{font-size:clamp(13.5px,3.9vw,17px)!important;letter-spacing:clamp(.16em,1.8vw,.28em)!important;padding-left:clamp(.16em,1.8vw,.28em)!important;margin:0!important}
-.ev-card.nikah-card .t-label i{width:clamp(16px,5vw,24px)}
-.ev-card.nikah-card .title{font-size:clamp(30px,8.6vw,38px)!important;line-height:1.08!important;margin:0 auto!important;padding:0 6px}
-.ev-card.nikah-card .title small{font-size:1.28em!important;line-height:1.06!important;margin-top:1px}
-.ev-card.nikah-card .sub{font-size:clamp(10px,2.9vw,12px)!important;font-weight:600!important;letter-spacing:.17em!important;line-height:1.35!important;margin:2px 0 0!important;color:#2E2216}
-/* Gentle unroll reveal as the royal scroll enters view */
-.motion .nk-scroll .nikah-card{clip-path:inset(4% 0 4% 0);-webkit-clip-path:inset(4% 0 4% 0);transition:clip-path .95s cubic-bezier(.22,.61,.36,1),-webkit-clip-path .95s cubic-bezier(.22,.61,.36,1),opacity .6s ease}
-.motion .nk-scroll .nikah-card.nk-play{clip-path:inset(0 0 0 0);-webkit-clip-path:inset(0 0 0 0)}
+.ev-card.nikah-card .name-s.amp img{width:clamp(26px,7vw,34px)!important;margin:0 auto}
+.ev-card.nikah-card .parents{font-size:clamp(10.8px,3.05vw,12.8px);font-weight:600;line-height:1.36;margin:0;letter-spacing:.08em;color:#483B2C}
+.ev-card.nikah-card .caps.grey.thin{margin:4px auto 0!important;max-width:380px;font-size:clamp(10.8px,3.05vw,12.6px)!important;font-weight:500!important;line-height:1.4!important;letter-spacing:.07em!important;color:#45382B}
+.ev-card.nikah-card .t-label{font-size:clamp(14.5px,4.2vw,18px)!important;letter-spacing:clamp(.16em,1.8vw,.28em)!important;padding-left:clamp(.16em,1.8vw,.28em)!important;margin:0!important}
+.ev-card.nikah-card .t-label i{width:clamp(18px,5.2vw,26px)}
+.ev-card.nikah-card .title{font-size:clamp(35px,10vw,44px)!important;line-height:1.08!important;margin:0 auto!important;padding:0 6px}
+.ev-card.nikah-card .title small{font-size:1em!important;line-height:1.06!important;margin-top:1px;gap:6px}
+.ev-card.nikah-card .sub{font-size:clamp(10.6px,3.1vw,12.6px)!important;font-weight:600!important;letter-spacing:.16em!important;line-height:1.34!important;margin:2px 0 0!important;color:#2E2216}
+/* Dramatic Royal Scroll unroll: top & bottom rollers kiss in the center, unroll outward smoothly, THEN Bismillah writes in */
+.motion .nk-scroll .nk-roller-top{transform:translateY(var(--scroll-dist,260px));transition:transform 1.05s cubic-bezier(.22,.61,.36,1)}
+.motion .nk-scroll .nk-roller-bot{transform:translateY(calc(var(--scroll-dist,260px) * -1));transition:transform 1.05s cubic-bezier(.22,.61,.36,1)}
+.motion .nk-scroll .nk-tassel{opacity:0;transition:opacity .55s ease .45s}
+.motion .nk-scroll .nikah-card{
+  clip-path:inset(49% 0 49% 0);-webkit-clip-path:inset(49% 0 49% 0);
+  opacity:.92;
+  transition:clip-path 1.05s cubic-bezier(.22,.61,.36,1),-webkit-clip-path 1.05s cubic-bezier(.22,.61,.36,1),opacity .4s ease;
+}
+.motion .nk-scroll.nk-open .nk-roller-top,
+.motion .nk-scroll.nk-open .nk-roller-bot{transform:translateY(0)}
+.motion .nk-scroll.nk-open .nk-tassel{opacity:1}
+.motion .nk-scroll.nk-open .nikah-card{clip-path:inset(0 0 0 0);-webkit-clip-path:inset(0 0 0 0);opacity:1}
 @media (max-height:760px){
-  .nk-scroll{padding:0 8px}
+  .nk-scroll{padding:0 2px}
   .nk-cord{height:28px}
   .nk-fringe{height:22px}
-  .ev-card.nikah-card{padding:12px 15px 12px}
-  .ev-card.nikah-card .arabic{font-size:clamp(22px,6.2vw,26px)!important;margin:0 auto 7px}
-  .ev-card.nikah-card>p.caps:not(.ref):not(.grey):not(.parents):not(.sub){font-size:clamp(9.4px,2.6vw,10.8px)!important}
-  .ev-card.nikah-card .quote{font-size:clamp(13.6px,3.75vw,15.8px);line-height:1.28;margin:4px 0 2px}
-  .ev-card.nikah-card .ref{font-size:clamp(9.6px,2.65vw,11px)}
-  .ev-card.nikah-card .name-s{font-size:clamp(36px,10.4vw,44px);line-height:1.08}
-  .ev-card.nikah-card .name-s.amp img{width:clamp(18px,5vw,23px)!important}
-  .ev-card.nikah-card .parents{font-size:clamp(9px,2.5vw,10.4px);line-height:1.28}
-  .ev-card.nikah-card .caps.grey.thin{font-size:clamp(9px,2.5vw,10.4px)!important;line-height:1.3!important}
-  .ev-card.nikah-card .title{font-size:clamp(27px,7.8vw,32px)!important}
-  .ev-card.nikah-card .title small{font-size:1.26em!important}
-  .ev-card.nikah-card .sub{font-size:clamp(9.4px,2.6vw,10.8px)!important}
+  .ev-card.nikah-card{padding:10px 12px 10px}
+  .ev-card.nikah-card .arabic{font-size:clamp(25px,7.2vw,30px)!important;margin:0 auto 6px}
+  .ev-card.nikah-card>p.caps:not(.ref):not(.grey):not(.parents):not(.sub){font-size:clamp(10.6px,3vw,12.2px)!important}
+  .ev-card.nikah-card .quote{font-size:clamp(15.6px,4.4vw,18.5px);line-height:1.32;margin:5px 2px 3px}
+  .ev-card.nikah-card .ref{font-size:clamp(10.8px,3.05vw,12.4px)}
+  .ev-card.nikah-card .name-s{font-size:clamp(46px,13vw,56px);line-height:1.08}
+  .ev-card.nikah-card .name-s.amp img{width:clamp(23px,6.2vw,29px)!important}
+  .ev-card.nikah-card .parents{font-size:clamp(10.2px,2.9vw,11.8px);line-height:1.32}
+  .ev-card.nikah-card .caps.grey.thin{font-size:clamp(10.2px,2.9vw,11.8px)!important;line-height:1.34!important}
+  .ev-card.nikah-card .title{font-size:clamp(30px,8.8vw,38px)!important}
+  .ev-card.nikah-card .title small{font-size:1em!important}
+  .ev-card.nikah-card .sub{font-size:clamp(10px,2.8vw,11.6px)!important}
 }
 @media (prefers-reduced-motion:reduce){
-  .nk-tassel{animation:none}
-  .motion .nk-scroll .nikah-card{clip-path:none;-webkit-clip-path:none}
+  .nk-tassel{animation:none;opacity:1!important}
+  .motion .nk-scroll .nk-roller-top,.motion .nk-scroll .nk-roller-bot{transform:none!important}
+  .motion .nk-scroll .nikah-card{clip-path:none;-webkit-clip-path:none;opacity:1!important}
 }
 /* ---- Event slides: each screen (artwork / Nikah text / event details) fills one full viewport with zero next-image peeking ---- */
 #events .event{background:transparent!important;box-shadow:none!important;padding:0!important;margin:0!important;border-radius:0!important}
@@ -728,7 +744,11 @@ dialog.map-dlg::backdrop{background:rgba(40,25,10,.52);-webkit-backdrop-filter:b
 .ev-details-slide .divider{width:100%;max-width:200px;margin:14px auto}
 .ev-details-slide .ev-card{margin:6px 0 10px}
 .ev-details-slide .hashtag{margin:8px 0 4px}
-.ev-nikah-slide{justify-content:space-between;padding:12px 14px 8px}
+.ev-nikah-slide{
+  background:transparent;box-shadow:none;border-radius:0;
+  justify-content:space-between;margin:0;padding:8px 8px 8px;
+  min-height:100vh;min-height:100svh;
+}
 /* Plain, clean text + chevron scroll cue matching the Hero (no pill/bullet, calm static text; the PAGE itself bounces gently) */
 .ev-cue{
   flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
@@ -740,31 +760,29 @@ dialog.map-dlg::backdrop{background:rgba(40,25,10,.52);-webkit-backdrop-filter:b
 .ev-cue svg{width:24px;height:24px;stroke:var(--gold-ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
   -webkit-animation:bounce 1.6s ease-in-out infinite;animation:bounce 1.6s ease-in-out infinite}
 .ev-cue:active{opacity:.6}
-/* ---- Special Nikah "who marries whom" reveal choreography ---- */
+/* Match Arabic Bismillah write-in duration (2.4s) to the golden pen tip inside the Royal Scroll */
+.motion #nikah .nk-scroll .arabic.on{transition:clip-path 2.4s cubic-bezier(.25,.1,.3,1),-webkit-clip-path 2.4s cubic-bezier(.25,.1,.3,1);animation:bismGlow 2.8s ease-out both}
+/* ---- Special Nikah reveal: ONLY after Bismillah finishes, every remaining line glides in LEFT → RIGHT ---- */
 .nk-flourish{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px auto 12px;width:150px}
-.nk-flourish i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(195,154,59,.85),transparent);transform:scaleX(0);transform-origin:center}
+.nk-flourish i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(195,154,59,.85),transparent);transform:scaleX(0);transform-origin:left center}
 .nk-flourish b{width:7px;height:7px;transform:rotate(45deg) scale(0);background:#C39A3B;box-shadow:0 0 0 3px #FFFDF8}
-.motion .nikah-card .nk-step{opacity:0;transform:translateY(14px)}
-.motion .nikah-card .nk-n1{opacity:0;transform:translateX(-30px) scale(.96)}
-.motion .nikah-card .nk-n2{opacity:0;transform:translateX(30px) scale(.96)}
-.motion .nikah-card .nk-amp{opacity:0;transform:scale(.4) rotate(-8deg)}
-.motion .nikah-card.nk-play .nk-bism-en{opacity:1;transform:none;transition:opacity .7s ease .55s,transform .7s cubic-bezier(.22,.61,.36,1) .55s}
-.motion .nikah-card.nk-play .nk-quote{opacity:1;transform:none;transition:opacity .85s ease .85s,transform .85s cubic-bezier(.22,.61,.36,1) .85s}
-.motion .nikah-card.nk-play .nk-ref{opacity:1;transform:none;transition:opacity .7s ease 1.15s,transform .7s cubic-bezier(.22,.61,.36,1) 1.15s}
-.motion .nikah-card.nk-play .nk-flourish i{transform:scaleX(1);transition:transform .9s cubic-bezier(.22,.61,.36,1) 1.3s}
-.motion .nikah-card.nk-play .nk-flourish b{transform:rotate(45deg) scale(1);transition:transform .6s cubic-bezier(.34,1.56,.64,1) 1.4s}
-.motion .nikah-card.nk-play .nk-tog{opacity:1;transform:none;transition:opacity .65s ease 1.55s,transform .65s cubic-bezier(.22,.61,.36,1) 1.55s}
-.motion .nikah-card.nk-play .nk-n1{opacity:1;transform:none;transition:opacity .85s ease 1.75s,transform .85s cubic-bezier(.22,.61,.36,1) 1.75s}
-.motion .nikah-card.nk-play .nk-p1{opacity:1;transform:none;transition:opacity .65s ease 1.98s,transform .65s cubic-bezier(.22,.61,.36,1) 1.98s}
-.motion .nikah-card.nk-play .nk-amp{opacity:1;transform:scale(1) rotate(0deg);transition:opacity .7s ease 2.15s,transform .75s cubic-bezier(.34,1.56,.64,1) 2.15s}
-.motion .nikah-card.nk-play .nk-n2{opacity:1;transform:none;transition:opacity .85s ease 2.3s,transform .85s cubic-bezier(.22,.61,.36,1) 2.3s}
-.motion .nikah-card.nk-play .nk-p2{opacity:1;transform:none;transition:opacity .65s ease 2.52s,transform .65s cubic-bezier(.22,.61,.36,1) 2.52s}
-.motion .nikah-card.nk-play .nk-req{opacity:1;transform:none;transition:opacity .7s ease 2.45s,transform .7s cubic-bezier(.22,.61,.36,1) 2.45s}
-.motion .nikah-card.nk-play .nk-flourish-2 i{transform:scaleX(1);transition:transform .8s cubic-bezier(.22,.61,.36,1) 2.6s}
-.motion .nikah-card.nk-play .nk-flourish-2 b{transform:rotate(45deg) scale(1);transition:transform .55s cubic-bezier(.34,1.56,.64,1) 2.7s}
-.motion .nikah-card.nk-play .nk-label{opacity:1;transform:none;transition:opacity .65s ease 2.8s,transform .65s cubic-bezier(.22,.61,.36,1) 2.8s}
-.motion .nikah-card.nk-play .nk-title{opacity:1;transform:none;transition:opacity .75s ease 2.95s,transform .75s cubic-bezier(.22,.61,.36,1) 2.95s}
-.motion .nikah-card.nk-play .nk-sub{opacity:1;transform:none;transition:opacity .65s ease 3.12s,transform .65s cubic-bezier(.22,.61,.36,1) 3.12s}
+.motion .nikah-card .nk-step{opacity:0;transform:translateX(-34px)}
+.motion .nikah-card.nk-play .nk-bism-en{opacity:1;transform:none;transition:opacity .55s ease .05s,transform .65s cubic-bezier(.22,.61,.36,1) .05s}
+.motion .nikah-card.nk-play .nk-quote{opacity:1;transform:none;transition:opacity .65s ease .32s,transform .72s cubic-bezier(.22,.61,.36,1) .32s}
+.motion .nikah-card.nk-play .nk-ref{opacity:1;transform:none;transition:opacity .55s ease .65s,transform .62s cubic-bezier(.22,.61,.36,1) .65s}
+.motion .nikah-card.nk-play .nk-flourish i{transform:scaleX(1);transition:transform .65s cubic-bezier(.22,.61,.36,1) .85s}
+.motion .nikah-card.nk-play .nk-flourish b{transform:rotate(45deg) scale(1);transition:transform .5s cubic-bezier(.34,1.56,.64,1) .95s}
+.motion .nikah-card.nk-play .nk-tog{opacity:1;transform:none;transition:opacity .55s ease 1.05s,transform .62s cubic-bezier(.22,.61,.36,1) 1.05s}
+.motion .nikah-card.nk-play .nk-n1{opacity:1;transform:none;transition:opacity .65s ease 1.28s,transform .72s cubic-bezier(.22,.61,.36,1) 1.28s}
+.motion .nikah-card.nk-play .nk-p1{opacity:1;transform:none;transition:opacity .55s ease 1.54s,transform .62s cubic-bezier(.22,.61,.36,1) 1.54s}
+.motion .nikah-card.nk-play .nk-amp{opacity:1;transform:none;transition:opacity .55s ease 1.72s,transform .62s cubic-bezier(.22,.61,.36,1) 1.72s}
+.motion .nikah-card.nk-play .nk-n2{opacity:1;transform:none;transition:opacity .65s ease 1.92s,transform .72s cubic-bezier(.22,.61,.36,1) 1.92s}
+.motion .nikah-card.nk-play .nk-p2{opacity:1;transform:none;transition:opacity .55s ease 2.18s,transform .62s cubic-bezier(.22,.61,.36,1) 2.18s}
+.motion .nikah-card.nk-play .nk-req{opacity:1;transform:none;transition:opacity .6s ease 2.4s,transform .68s cubic-bezier(.22,.61,.36,1) 2.4s}
+.motion .nikah-card.nk-play .nk-flourish-2 i{transform:scaleX(1);transition:transform .6s cubic-bezier(.22,.61,.36,1) 2.65s}
+.motion .nikah-card.nk-play .nk-flourish-2 b{transform:rotate(45deg) scale(1);transition:transform .48s cubic-bezier(.34,1.56,.64,1) 2.75s}
+.motion .nikah-card.nk-play .nk-label{opacity:1;transform:none;transition:opacity .55s ease 2.88s,transform .62s cubic-bezier(.22,.61,.36,1) 2.88s}
+.motion .nikah-card.nk-play .nk-title{opacity:1;transform:none;transition:opacity .65s ease 3.1s,transform .72s cubic-bezier(.22,.61,.36,1) 3.1s}
 @media (max-height:760px){
   .ev-slide{min-height:calc(100svh - 20px);margin:12px 14px 20px;padding:12px 14px 10px}
   .ev-pic-slide .pic{max-height:calc(100svh - 134px)}
@@ -773,6 +791,9 @@ dialog.map-dlg::backdrop{background:rgba(40,25,10,.52);-webkit-backdrop-filter:b
   .ev-details-slide .ev-card{padding:14px 12px 16px;margin:4px 0 6px}
   .ev-details-slide .row{padding:9px 4px}
   .ev-details-slide .ev-attire-sep{margin:12px auto 8px}
+  .ev-nikah-slide{margin:0;padding:6px 8px 10px;min-height:100svh;gap:4px}
+  .ev-nikah-slide .ev-cue{margin:0 auto;padding:2px 10px 0}
+  .ev-nikah-slide .ev-cue svg{width:18px;height:18px}
   .ev-cue{font-size:9.2px;letter-spacing:.17em;padding:3px 10px 2px}
   .ev-cue svg{width:21px;height:21px}
 }

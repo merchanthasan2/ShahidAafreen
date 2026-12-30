@@ -290,8 +290,8 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
   .card .under .d{font-size:13px}.clock .num{font-size:36px}.clock .u{min-width:48px}
 }
 </style>
-<link rel="stylesheet" href="assets/motion.css?v=20261230h">
-<link rel="stylesheet" href="assets/design.css?v=20261230al">
+<link rel="stylesheet" href="assets/motion.css?v=20261230an">
+<link rel="stylesheet" href="assets/design.css?v=20261230as">
 <script src="assets/invites-config.js?v=20261230l"></script>
 <script src="assets/firebase-config.js?v=20261230h"></script>
 </head>
@@ -707,11 +707,20 @@ function eventHTML(e, idx, arr){
     ${scrollCueHTML(picCueLabel, picNextSel)}
   </div>`;
 
+  const formatT2 = (e) => {
+    if (!e.t2) return '';
+    if (e.nikah){
+      const m = String(e.t2).match(/^(.*?)(\bYes\b)(.*)$/i);
+      if (m) return `<small><span class="nk-sacred">${esc(m[1].trim())}</span> <span class="nk-yes">${esc(m[2])}</span>${esc(m[3])}</small>`;
+    }
+    return `<small>${esc(e.t2)}</small>`;
+  };
   const makeHead = (animated) => {
     const cls = animated ? ' nk-step' : '';
+    const hideSub = e.id === 'haldi' || (e.nikah && animated);
     return `<p class="t-label${cls}${animated ? ' nk-label' : ''}" aria-hidden="true"><i></i>${esc(e.name.toUpperCase())}<i></i></p>
-      <h3 class="title${cls}${animated ? ' nk-title' : ''}">${e.nikah ? `<span class="q">${esc(e.t1[0])}</span>${esc(e.t1.slice(1))}` : esc(e.t1)}${e.t2 ? `<small>${esc(e.t2)}</small>` : ''}</h3>
-      ${e.id === 'haldi' ? '' : `<p class="caps sub${cls}${animated ? ' nk-sub' : ''}">${e.nikah && nk.subLabel ? esc(nk.subLabel) : `Shahid &amp; Aafreen's ${esc(e.name)}`}</p>`}`;
+      <h3 class="title${cls}${animated ? ' nk-title' : ''}">${e.nikah ? `<span class="q">${esc(e.t1[0])}</span>${esc(e.t1.slice(1))}` : esc(e.t1)}${formatT2(e)}</h3>
+      ${hideSub ? '' : `<p class="caps sub${cls}${animated ? ' nk-sub' : ''}">${e.nikah && nk.subLabel ? esc(nk.subLabel) : `Shahid &amp; Aafreen's ${esc(e.name)}`}</p>`}`;
   };
 
   const nikahSlide = e.nikah ? `<div class="ev-slide ev-nikah-slide">
@@ -734,8 +743,6 @@ function eventHTML(e, idx, arr){
         <p class="script name-s nk-step nk-n2">${capName(nk.secondName)}</p>
         <p class="caps parents nk-step nk-p2">${esc(nk.secondParents)}</p>
         <p class="caps grey thin nk-step nk-req">${esc(nk.request)}</p>
-        <div class="nk-flourish nk-flourish-2" aria-hidden="true"><i></i><b></b><i></i></div>
-        ${makeHead(true)}
       </div>
       <div class="nk-roller nk-roller-bot" aria-hidden="true">
         <span class="nk-finial l"></span><span class="nk-rod"></span><span class="nk-finial r"></span>
@@ -1357,7 +1364,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 })();
 </script>
 <script src="assets/wand.js?v=20261230h"></script>
-<script src="assets/motion.js?v=20261230ak"></script>
+<script src="assets/motion.js?v=20261230ar"></script>
 <script src="assets/music.js?v=20261230i"></script>
 <script src="assets/snap.js?v=20261230aa"></script>
 <script src="assets/rsvp.js?v=20261230x"></script>
