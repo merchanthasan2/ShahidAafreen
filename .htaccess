@@ -12,6 +12,14 @@ RewriteRule ^(GoldenLantern|StarlitArch|WarmSaffron|MidnightVelvet|RedMango|Wint
 # Route all 8 case-insensitive invite combo slugs to /index.html (preserving ?i=CODE)
 RewriteRule ^(GoldenLantern|StarlitArch|WarmSaffron|MidnightVelvet|RedMango|WinterWedding|SilverJasmine|AmberCourtyard)$ /index.html [L,NC,QSA]
 
+# Explicit MIME types so iOS/macOS Safari always plays media and loads fonts cleanly
+<IfModule mod_mime.c>
+  AddType video/mp4 .mp4
+  AddType audio/mpeg .mp3
+  AddType font/woff2 .woff2
+  AddType application/manifest+json .webmanifest
+</IfModule>
+
 # Ensure mobile browsers always revalidate HTML, CSS, and JS after updates
 <IfModule mod_headers.c>
   <FilesMatch "\.(html|css|js)$">

@@ -53,7 +53,7 @@
     if (html !== rail.innerHTML) rail.innerHTML = html;
   }
   let t = 0; const soon = () => { clearTimeout(t); t = setTimeout(build, 120); };
-  build(); addEventListener('load', soon); addEventListener('resize', soon); document.addEventListener('sa:rendered', soon);
+  build(); addEventListener('load', soon); addEventListener('pageshow', soon); addEventListener('resize', soon); document.addEventListener('sa:rendered', soon);
   if (window.ResizeObserver){ const ro = new ResizeObserver(soon); const app = document.getElementById('app'); ro.observe(app || document.body); }
 
   // snapping waits until the envelope has opened, and pauses while the guest is typing (the keyboard
@@ -170,23 +170,24 @@
   function cancelEase(){ if (easeRaf){ cancelAnimationFrame(easeRaf); easeRaf = 0; auto = false; } }
   function stopAt(p){
     catchAt = null;
-    const root = document.documentElement, prev = root.style.overflow, from = window.scrollY;
+    const root = document.documentElement, prev = root.style.overflow, prevBeh = root.style.scrollBehavior, from = window.scrollY;
+    root.style.scrollBehavior = 'auto';             // prevents CSS smooth scrolling fighting frame-by-frame ease on Safari
     if (byWheel){ wheelLock = true; unlockLater(); }  // computer: hold back the rest of this swipe
     else root.style.overflow = 'hidden';            // phone: ends the phone's own glide (needed on iPhone)
-    window.scrollTo({top: from, behavior: 'instant'});
+    try { window.scrollTo({top: from, behavior: 'instant'}); } catch(_){ window.scrollTo(0, from); }
     auto = true; clearTimeout(autoT);
     if (reduced){                                   // less motion: just stop at the section
-      window.scrollTo({top: p, behavior: 'instant'});
-      requestAnimationFrame(() => { root.style.overflow = prev; window.scrollTo({top: p, behavior: 'instant'}); });
+      try { window.scrollTo({top: p, behavior: 'instant'}); } catch(_){ window.scrollTo(0, p); }
+      requestAnimationFrame(() => { root.style.overflow = prev; try { window.scrollTo({top: p, behavior: 'instant'}); } catch(_){ window.scrollTo(0, p); } root.style.scrollBehavior = prevBeh; });
       autoT = setTimeout(() => { auto = false; }, 300); return;
     }
     const t0 = performance.now(), D = 320;
     easeRaf = requestAnimationFrame(function step(now){
       root.style.overflow = prev;
       const k = Math.min(1, (now - t0) / D);
-      window.scrollTo({top: from + (p - from) * bez(k), behavior: 'instant'});
+      try { window.scrollTo({top: from + (p - from) * bez(k), behavior: 'instant'}); } catch(_){ window.scrollTo(0, from + (p - from) * bez(k)); }
       if (k < 1) easeRaf = requestAnimationFrame(step);
-      else { easeRaf = 0; autoT = setTimeout(() => { auto = false; }, 120); }
+      else { easeRaf = 0; root.style.scrollBehavior = prevBeh; autoT = setTimeout(() => { auto = false; }, 120); }
     });
   }
   function schedule(){ clearTimeout(idleT); idleT = setTimeout(settle, 160); }

@@ -74,6 +74,7 @@ function updateSky(){
   if (!document.hidden) startSky(); else stopSky();
 }
 document.addEventListener('visibilitychange', updateSky);
+window.addEventListener('pageshow', updateSky);
 window.addEventListener('resize', () => { if (skyOn) sizeSky(); });
 updateSky();
 
@@ -366,6 +367,8 @@ function nikahSequence(){
   }
   measureDist();
   window.addEventListener('resize', measureDist);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureDist);
+  if (window.ResizeObserver) new ResizeObserver(measureDist).observe(card);
   function penWrite(){
     if (!bism.animate) return;
     if (!pen){ pen = document.createElement('span'); pen.className = 'bism-pen'; pen.setAttribute('aria-hidden', 'true'); bism.parentElement.appendChild(pen); }
@@ -404,7 +407,7 @@ function nikahSequence(){
     const e = es[0];
     if (e.isIntersecting) play();
     else reset();
-  }, {threshold: 0.25}).observe(scroll);
+  }, {threshold: 0.18}).observe(scroll);
 }
 
 /* ---------- Gentle page bounce on Intro & every event slide (same spring peek as Hero!) ---------- */

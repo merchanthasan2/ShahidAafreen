@@ -23,6 +23,7 @@ function initAudio(){
   audio.src = SRC;
   audio.loop = true;
   audio.preload = 'auto';
+  audio.playsInline = true;
   audio.setAttribute('playsinline', '');
   audio.setAttribute('webkit-playsinline', '');
   audio.volume = VOL;
@@ -101,5 +102,7 @@ btn.addEventListener('click', () => {
   if (audio && !audio.paused) pause(); else play();
 });
 
+document.addEventListener('visibilitychange', paint);
+window.addEventListener('pageshow', paint);
 paint();
 })();

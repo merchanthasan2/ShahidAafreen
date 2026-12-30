@@ -6,8 +6,8 @@
 .fade-in.in{transform:none}
 
 /* Falling pink flower petals overlaid ABOVE every single page (envelope, hero, intro, all events, RSVP) */
-#petalSky{position:fixed;top:0;left:50%;width:min(100vw,480px);height:100vh;height:100lvh;transform:translateX(-50%);
-  z-index:150;pointer-events:none;opacity:0;transition:opacity 1.1s ease}
+#petalSky{position:fixed;top:0;left:50%;width:min(100vw,480px);height:100vh;height:100lvh;-webkit-transform:translateX(-50%) translateZ(0);transform:translateX(-50%) translateZ(0);
+  z-index:150;pointer-events:none;opacity:0;transition:opacity 1.1s ease;will-change:opacity}
 #petalSky.on{opacity:1}
 
 /* Haldi: full-screen turmeric throw (A-04) */
