@@ -203,20 +203,20 @@ table.prev .bad{color:#7A1F17}
     <div id="tTeam" class="hide">
       <div class="card">
         <h2>Family accounts</h2>
-        <p class="help">Up to 4 people can manage the guest list: the owner and 3 family members. Add someone's email here and they'll get an email with a link to choose their password. Nobody can make an account any other way.</p>
+        <p class="help">Up to 20 family members (plus the owner) can manage the guest list. A temporary password is generated automatically — share it directly (WhatsApp or Copy), and they will be forced to set their own password on first login. No email link needed.</p>
         <div id="teamList"></div>
         <form id="fTeam" style="margin-top:12px">
           <label class="lbl" for="tEmail">Family member email</label>
           <input class="in" id="tEmail" type="email" placeholder="family.member@email.com" required>
-          <label class="lbl" for="tTempPass">Temporary password <span style="text-transform:none;letter-spacing:0;font-weight:500">(optional — lets them log in without waiting for email)</span></label>
+          <label class="lbl" for="tTempPass">Temporary password <span style="text-transform:none;letter-spacing:0;font-weight:500">(auto-generated — change on first login)</span></label>
           <div class="row" style="flex-wrap:nowrap">
-            <input class="in" id="tTempPass" type="text" autocomplete="off" placeholder="Min 6 characters (or tap Generate)" style="flex:1;min-width:0">
-            <button class="btn ghost sm" type="button" id="tGenPass" style="flex:none;min-height:48px">Generate</button>
+            <input class="in" id="tTempPass" type="text" autocomplete="off" placeholder="e.g. Aaflatoonshahdi@4829" style="flex:1;min-width:0">
+            <button class="btn ghost sm" type="button" id="tGenPass" style="flex:none;min-height:48px">New</button>
           </div>
           <label class="lbl" id="tCanWrap" style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-weight:500;margin-top:10px"><input type="checkbox" id="tCan" style="width:18px;height:18px;accent-color:#8C651F"> They can also add family members</label>
           <button class="btn full" type="submit" id="tAdd" style="margin-top:12px">Add family member</button>
         </form>
-        <p class="help">If you set a temporary password, share it with them directly (e.g. WhatsApp) — they will be asked to choose their own password on first login.</p>
+        <p class="help">Share the email + temporary password directly via WhatsApp. They will be forced to choose their own password as soon as they sign in.</p>
         <div id="tCreds"></div>
         <div id="tMsg"></div>
       </div>
@@ -299,7 +299,7 @@ const FNS = [
 ];
 const SALT = window.SA_SALT || 'SA27:';
 const OWNER = (window.SA_OWNER || '').toLowerCase();
-const MAX_ACCOUNTS = 4;
+const MAX_ACCOUNTS = 21; // owner + up to 20 family members
 const SITE = location.origin + location.pathname.replace(/admin\/?(index\.html)?$/, '');
 const app = initializeApp(window.SA_FB), auth = getAuth(app), db = getFirestore(app);
 const adderAuth = initializeAuth(initializeApp(window.SA_FB, 'adder'), {persistence: inMemoryPersistence});
@@ -447,12 +447,6 @@ async function start(user){
       }
     } catch(e){ ok = false; }
     if (!ok){
-      if (!user.emailVerified){
-        view('vWait'); $('#wTitle').textContent = 'Confirm your email';
-        $('#wDone').textContent = 'I\'ve confirmed — continue'; $('#wResend').classList.remove('hide');
-        $('#wText').textContent = 'We sent a confirmation link to ' + em + '. Open it, then come back here and tap “I\'ve confirmed — continue”.';
-        return;
-      }
       view('vWait'); $('#wTitle').textContent = 'Almost there';
       $('#wDone').textContent = 'Check again'; $('#wResend').classList.add('hide');
       $('#wText').textContent = em + ' isn\'t on the family list yet. Ask the owner to add it under “Family”, then tap “Check again”.';
@@ -462,8 +456,7 @@ async function start(user){
       view('vChgPass');
       return;
     }
-  }
-  if (!user.emailVerified){
+  } else if (!user.emailVerified){
     view('vWait'); $('#wTitle').textContent = 'Confirm your email';
     $('#wDone').textContent = 'I\'ve confirmed — continue'; $('#wResend').classList.remove('hide');
     $('#wText').textContent = 'We sent a confirmation link to ' + em + '. Open it, then come back here and tap “I\'ve confirmed — continue”.';
@@ -520,8 +513,10 @@ function drawTeam(){
       return `<div class="g"><div class="top"><div><div class="nm">${esc(t.em)}</div><div class="ph">${role}</div></div>${mine ? '<span class="st rep">You</span>' : ''}</div>`
         + `<div class="row" style="margin-top:8px">${resend}${tog}${canRm ? `<button class="btn red sm" type="button" data-rm="${esc(t.em)}">Remove</button>` : ''}</div>` + `</div>`;
     }));
-  $('#teamList').innerHTML = rows.join('');
-  $('#tAdd').disabled = team.length >= MAX_ACCOUNTS - 1;
+  const full = team.length >= MAX_ACCOUNTS - 1;
+  const fullNote = full ? `<div class="warn" style="margin-top:8px">All ${MAX_ACCOUNTS - 1} family member slots are full. Remove someone above to add a new member.</div>` : '';
+  $('#teamList').innerHTML = rows.join('') + fullNote;
+  $('#tAdd').disabled = full;
   $('#teamList').querySelectorAll('[data-reset]').forEach(b => b.onclick = async () => {
     const em = b.dataset.reset;
     b.disabled = true; b.textContent = 'Sending…'; say($('#tMsg'));
@@ -544,51 +539,44 @@ function drawTeam(){
 }
 function randomPassword(){ const a = new Uint8Array(24); crypto.getRandomValues(a); return Array.from(a, x => x.toString(36)).join('') + 'Aa1!'; }
 function genTempPassword(){
-  const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const r = crypto.getRandomValues(new Uint8Array(10));
-  return [...r].map(x => chars[x % chars.length]).join('');
+  const r = crypto.getRandomValues(new Uint32Array(1));
+  const pin = String(1000 + (r[0] % 9000));
+  return 'Aaflatoonshahdi@' + pin;
 }
+if ($('#tTempPass') && !$('#tTempPass').value) $('#tTempPass').value = genTempPassword();
 $('#tGenPass').addEventListener('click', () => { $('#tTempPass').value = genTempPassword(); });
 $('#fTeam').addEventListener('submit', async e => {
   e.preventDefault(); say($('#tMsg')); $('#tCreds').innerHTML = '';
   const em = $('#tEmail').value.trim().toLowerCase(), can = ME.isOwner && $('#tCan').checked;
-  const tempPass = $('#tTempPass').value.trim();
+  const tempPass = $('#tTempPass').value.trim() || genTempPassword();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ say($('#tMsg'), 'err', 'Please type a full email address.'); return; }
-  if (tempPass && tempPass.length < 6){ say($('#tMsg'), 'err', 'Temporary password must be at least 6 characters.'); return; }
+  if (tempPass.length < 6){ say($('#tMsg'), 'err', 'Temporary password must be at least 6 characters.'); return; }
   if (em === OWNER || team.some(t => t.em === em)){ say($('#tMsg'), 'err', 'This email already has access.'); return; }
-  if (team.length >= MAX_ACCOUNTS - 1){ say($('#tMsg'), 'err', 'You already have 4 accounts. Remove one first.'); return; }
+  if (team.length >= MAX_ACCOUNTS - 1){ say($('#tMsg'), 'err', 'You already have 20 family members added. Remove one first.'); return; }
   $('#tAdd').disabled = true;
   try {
-    await setDoc(doc(db, 'admins', em), {addedAt: serverTimestamp(), addedBy: ME.em, canAdd: can, mustChangePass: !!tempPass});
+    await setDoc(doc(db, 'admins', em), {addedAt: serverTimestamp(), addedBy: ME.em, canAdd: can, mustChangePass: true});
     let existed = false;
-    try { await createUserWithEmailAndPassword(adderAuth, em, tempPass || randomPassword()); }
+    try { await createUserWithEmailAndPassword(adderAuth, em, tempPass); }
     catch(err){ if (err.code === 'auth/email-already-in-use') existed = true; else throw err; }
     finally { try { await signOut(adderAuth); } catch(_){} }
-    $('#tEmail').value = ''; $('#tTempPass').value = ''; $('#tCan').checked = false;
-    if (tempPass && !existed){
+    $('#tEmail').value = ''; $('#tTempPass').value = genTempPassword(); $('#tCan').checked = false;
+    if (!existed){
       const loginUrl = location.origin + location.pathname;
-      const msgText = `Admin login for Shahid & Aafreen wedding:\nLink: ${loginUrl}\nEmail: ${em}\nTemporary password: ${tempPass}\n(You will be asked to choose your own password on first login.)`;
-      $('#tCreds').innerHTML = `<div class="ok"><b>Account created!</b> Share these details directly:<div class="slug-prev" style="margin-top:8px">Email: <b>${esc(em)}</b><br>Temp password: <b>${esc(tempPass)}</b></div><button class="btn ghost sm" type="button" id="tCopyCreds" style="margin-top:8px">Copy login details</button></div>`;
+      const msgText = `Admin login for Shahid & Aafreen wedding:\nLink: ${loginUrl}\nEmail: ${em}\nTemporary password: ${tempPass}\n\n(You will be asked to choose your own password on first login.)`;
+      const waUrl = 'https://wa.me/?text=' + encodeURIComponent(msgText);
+      $('#tCreds').innerHTML = `<div class="ok"><b>Account created!</b> Share these details directly:<div class="slug-prev" style="margin-top:8px">Link: <b>${esc(loginUrl)}</b><br>Email: <b>${esc(em)}</b><br>Temp password: <b>${esc(tempPass)}</b></div><div class="row" style="margin-top:8px"><button class="btn ghost sm" type="button" id="tCopyCreds">Copy login details</button><a class="btn wa sm" href="${esc(waUrl)}" target="_blank" rel="noopener">Share on WhatsApp</a></div></div>`;
       $('#tCopyCreds').onclick = async () => {
         try { await navigator.clipboard.writeText(msgText); $('#tCopyCreds').textContent = 'Copied'; setTimeout(() => { $('#tCopyCreds').textContent = 'Copy login details'; }, 1500); }
         catch(_){ prompt('Copy login details', msgText); }
       };
-      say($('#tMsg'), 'ok', 'They can sign in right away using the temporary password — no reset email needed.');
+      say($('#tMsg'), 'ok', 'No email needed — share the login details above. They will be forced to set a new password on first login.');
     } else {
-      let mailErr = null;
-      try { await sendPasswordResetEmail(auth, em); }
-      catch(err){ console.error('Initial reset email error:', err); mailErr = err; }
-      if (mailErr){
-        say($('#tMsg'), 'warn', '<b>' + esc(em) + '</b> was added, but the password email failed: ' + resetErrText(mailErr) + ' Use <b>Resend password email</b> below or reset from Firebase Console.');
-      } else {
-        say($('#tMsg'), 'ok', existed
-          ? 'Added. They already had an account, so they can sign in with their existing password (or use the reset link we sent).'
-          : 'Added. We\'ve emailed <b>' + esc(em) + '</b> a link to choose their password (check Spam / Junk for <i>noreply@shahidaafreen-a1cc4.firebaseapp.com</i>). Then they sign in here.');
-      }
+      say($('#tMsg'), 'warn', '<b>' + esc(em) + '</b> already existed in Firebase Auth, so its existing password was kept. To assign a fresh temporary password, delete that email in <b>Firebase Console → Authentication → Users</b>, remove it from the list above, and add it again here.');
     }
   } catch(err){
     try { await deleteDoc(doc(db, 'admins', em)); } catch(_){}
-    say($('#tMsg'), 'err', err.code === 'auth/invalid-email' ? 'That email address doesn\'t look right. Please check it.' : 'Could not add. Please try again.');
+    say($('#tMsg'), 'err', err.code === 'auth/invalid-email' ? 'That email address doesn\'t look right. Please check it.' : 'Could not add (' + esc((err && err.code) || 'error') + '). Please try again.');
   } finally { $('#tAdd').disabled = team.length >= MAX_ACCOUNTS - 1; }
 });
 
