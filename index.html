@@ -87,8 +87,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @keyframes envBloom{0%{opacity:0;transform:scale(.32)}38%{opacity:.95;transform:scale(1.18)}100%{opacity:0;transform:scale(2.25)}}
 #envelope.bloom .env-bloom{animation:envBloom 1.15s cubic-bezier(.22,.61,.36,1) both}
 /* Soft camera glide into the hero arch on reveal */
-.hero img.comp{transition:transform 1.25s cubic-bezier(.22,.61,.36,1)}
-.hero.pre img.comp{transform:scale(1.07)}
+.hero img.comp,.hero video.comp{transition:transform 1.25s cubic-bezier(.22,.61,.36,1),opacity .75s ease}
+.hero video.comp{width:100%;height:100%;max-width:none;object-fit:cover;object-position:center bottom;opacity:0;pointer-events:none;z-index:1}
+.hero.vid-on video.comp{opacity:1}
+.hero.pre img.comp,.hero.pre video.comp{transform:scale(1.07)}
+@media (min-aspect-ratio:9/16){.hero video.comp{object-position:center top}}
 .env-mono{position:absolute;left:50%;top:27%;width:96px;height:96px;margin:-48px 0 0 -48px;z-index:4;transition:opacity .4s ease}
 .env-seal{position:absolute;left:50%;top:51%;width:136px;height:136px;margin:-68px 0 0 -68px;z-index:4;
   transition:transform .45s ease,opacity .45s ease;animation:pulse 2.4s ease-in-out infinite}
@@ -127,7 +130,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hero .layer{position:absolute;inset:0;background-size:cover;background-repeat:no-repeat}
 .hero .sky{background-position:center}
 .hero img.comp{width:100%;height:100%;max-width:none;object-fit:cover;object-position:center bottom}
-.hero .scrim{position:absolute;inset:0;background:radial-gradient(ellipse 60% 26% at 50% 27%,rgba(70,35,10,.14),rgba(70,35,10,0) 75%)}
+.hero .scrim{position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse 60% 26% at 50% 27%,rgba(70,35,10,.14),rgba(70,35,10,0) 75%)}
+.hero .petals{z-index:2}
 .petals{position:absolute;inset:0;background-repeat:repeat-y;background-size:100% auto;pointer-events:none}
 .hero-text{position:relative;z-index:3;padding:5vh 16px 0;padding:5svh 16px 0;text-shadow:0 1px 2px rgba(90,50,20,.3)}
 .hero-text .frame{width:min(38%,20svh,175px);height:auto;margin:0 auto 6px;
@@ -276,8 +280,8 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
 }
 </style>
 <link rel="stylesheet" href="assets/motion.css?v=20261230">
-<link rel="stylesheet" href="assets/design.css?v=20261230">
-<script src="assets/invites-config.js?v=20261230"></script>
+<link rel="stylesheet" href="assets/design.css?v=20261230c">
+<script src="assets/invites-config.js?v=20261230b"></script>
 <script src="assets/firebase-config.js?v=20261230"></script>
 </head>
 <body class="">
@@ -312,6 +316,7 @@ html.scrolled .scroll-hint,html.scrolled .hero.ready .chev{opacity:0;transition:
 <main>
   <header class="hero pre" id="hero">
     <img class="layer comp" id="heroImg" data-asset="heroComposite" width="900" height="1600" alt="Shahid and Aafreen walk hand in hand towards a palace, seen through a golden arch" decoding="sync">
+    <video class="layer comp" id="heroVid" data-asset="heroVideo" muted loop playsinline webkit-playsinline preload="auto" poster="assets/hero.jpg" aria-hidden="true"></video>
     <div class="scrim"></div>
     <div class="petals" data-bg="petals"></div>
     <div class="hero-text">
@@ -385,6 +390,7 @@ const ASSETS = {
   monogram:'monogram.png',
   petals:'petals.gif',
   heroComposite:'hero.jpg',
+  heroVideo:'hero-video.mp4',
   monogramFrame:'monogram-frame-hd.png',
   haldi:'haldi.jpg',
   sangeet:'sangeet.jpg',
@@ -444,7 +450,9 @@ const live = $('#live');
 /* ---------- Apply assets ---------- */
 function applyAssets(root){
   (root || document).querySelectorAll('[data-asset]').forEach(el => {
-    el.src = url(el.dataset.asset);
+    const u = url(el.dataset.asset);
+    if (el.tagName === 'VIDEO'){ if (reduced) return; if (el.getAttribute('src') !== u){ el.src = u; try { el.load(); } catch(_){} } return; }
+    el.src = u;
     if (!el.hasAttribute('loading') && !el.closest('#envelope') && !el.closest('.hero')) el.loading = 'lazy';
   });
   (root || document).querySelectorAll('[data-bg]').forEach(el => {
@@ -499,7 +507,7 @@ function eventHTML(e){
     ${extra}
     <p class="t-label" aria-hidden="true"><i></i>${esc(e.name.toUpperCase())}<i></i></p>
     <h3 class="title">${e.nikah ? `<span class="q">${esc(e.t1[0])}</span>${esc(e.t1.slice(1))}` : esc(e.t1)}${e.t2 ? `<small>${esc(e.t2)}</small>` : ''}</h3>
-    <p class="caps sub">Shahid &amp; Aafreen's ${esc(e.name)}</p>
+    <p class="caps sub">${e.nikah && nk.subLabel ? esc(nk.subLabel) : `Shahid &amp; Aafreen's ${esc(e.name)}`}</p>
     <div class="divider"><i></i></div>
     <div class="rows">
       <div class="row">${ICONS.cal}<span>${esc(e.date)}</span></div>
@@ -761,10 +769,36 @@ function playVideo(){
   });
 }
 
+/* ---------- Hero looping video ---------- */
+const heroVid = $('#heroVid');
+let heroVidAllowed = false, heroVidInView = true;
+function syncHeroVid(){
+  if (!heroVid || reduced || !heroVid.getAttribute('src')) return;
+  if (heroVidAllowed && heroVidInView && !document.hidden){
+    const p = heroVid.play(); if (p && p.catch) p.catch(() => {});
+  } else {
+    try { heroVid.pause(); } catch(_){}
+  }
+}
+if (heroVid && !reduced){
+  heroVid.muted = true; heroVid.defaultMuted = true;
+  heroVid.addEventListener('playing', () => hero.classList.add('vid-on'));
+  heroVid.addEventListener('error', () => hero.classList.remove('vid-on'));
+  document.addEventListener('visibilitychange', syncHeroVid);
+  if ('IntersectionObserver' in window){
+    new IntersectionObserver(es => { heroVidInView = es[0].isIntersecting; syncHeroVid(); }, {threshold: 0.05}).observe(hero);
+  }
+}
+
 async function finishOpen(fromVideo){
   if (fromVideo){ hero.classList.remove('pre'); burstPetals(); }
   env.classList.add('fade');                  // cross-fade overlay out
   hero.classList.remove('stag');
+  if (heroVid && !reduced){
+    try { heroVid.currentTime = 0; } catch(_){}
+    heroVidAllowed = true;
+    syncHeroVid();
+  }
   await wait(fromVideo ? 900 : 350);
   env.hidden = true; env.inert = true;
   env.classList.remove('opening','pressed','seal-gone','open','lit','bloom','fade','video-on');
@@ -789,6 +823,7 @@ writeBism();
 async function closeEnvelope(){
   if (state !== 'open') return;
   state = 'closing';
+  heroVidAllowed = false; syncHeroVid();
   window.scrollTo(0, 0);
   lock(true);
   hero.classList.remove('ready','stag'); hero.classList.add('pre');

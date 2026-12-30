@@ -295,15 +295,15 @@
 /* Envelope Bismillah, option A (updated 30 Dec: Arabic, 25% smaller, transparent bg, crisp contrast, LTR write-in):
    dark-gold foil printed directly onto the envelope paper with no backing box or tinted patch. */
 .env-bism{background:none;border:0;box-shadow:none;animation:none;
-  top:32%;transform:translate(-50%,-50%);padding:.4em .6em;
-  font-family:var(--arabic,'Amiri',serif);font-size:max(16.5px,4.8cqw);line-height:1.55;font-weight:700}
+  top:18%;transform:translate(-50%,-50%);padding:.4em .6em;
+  font-family:var(--arabic,'Amiri',serif);font-size:max(18px,4.8cqw);line-height:1.6;font-weight:700}
 .env-bism .eb-orn{position:static;transform:none;background:none;padding:0;margin:0 0 .25em;
   filter:drop-shadow(0 0 2px rgba(255,250,235,.9)) drop-shadow(0 1px 1px rgba(255,250,235,.8))}
-.env-bism .eb-l{padding:.12em .18em;clip-path:inset(-16px -14px -16px -14px);
+.env-bism .eb-l{padding:.14em .2em;clip-path:inset(-18px -14px -18px -14px);
   background:linear-gradient(100deg,rgba(255,244,210,0) 40%,rgba(255,244,210,.65) 50%,rgba(255,244,210,0) 60%) 160% 0/300% 100% no-repeat,
-             linear-gradient(100deg,#3E2206 0%,#5E3A0E 28%,#7A4D12 50%,#5E3A0E 72%,#3E2206 100%);
+             linear-gradient(100deg,#2F1804 0%,#4F2E0A 28%,#6E430E 50%,#4F2E0A 72%,#2F1804 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 1px 0 rgba(255,250,235,.9)) drop-shadow(0 0 5px rgba(255,248,228,.75))}
+  filter:drop-shadow(0 1px 0 rgba(255,252,240,.98)) drop-shadow(0 0 3px rgba(255,250,235,.95)) drop-shadow(0 0 7px rgba(255,248,228,.8))}
 .env-bism .w1 .eb-l{animation:ebWriteLtr 2.1s cubic-bezier(.45,.05,.55,.95) .4s backwards,ebBloomCrisp 1.6s ease-out 2.55s both,ebBreatheCrisp 3.6s ease-in-out 4.15s infinite alternate,ebGleam 1.3s ease-in-out 2.75s 1 both}
 .env-bism .w1 .eb-pen{animation:ebPenLtr 2.1s cubic-bezier(.45,.05,.55,.95) .4s both}
 @keyframes ebWriteLtr{from{clip-path:inset(-16px 100% -16px 0)}to{clip-path:inset(-16px -14px -16px -14px)}}

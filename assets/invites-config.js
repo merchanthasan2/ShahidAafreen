@@ -15,10 +15,10 @@ const GROOM_NIKAH = {
   firstParents: 'Son of Shamsha & Mehboob Jeena',
   secondName: 'Aafreen',
   secondParents: 'Daughter of Salima & Amin Merchant',
-  request: 'Request the honour of your presence as they embark on their sacred journey of marriage.'
+  request: 'Request the honour of your presence as they embark on their sacred journey of marriage.',
+  subLabel: 'Shahid & Aafreen’s Nikah'
 };
 
-// TODO: Replace with exact Bride (Dulhan) Nikah card text once received from the client.
 const BRIDE_NIKAH = {
   bismillahEn: 'In the name of Allah, the most Beneficent, the most Merciful.',
   quote: '“And among His signs is that He created for you spouses from among yourselves that you may find tranquility in them; and He placed between you affection and mercy.”',
@@ -28,7 +28,8 @@ const BRIDE_NIKAH = {
   firstParents: 'Daughter of Salima & Amin Merchant',
   secondName: 'Shahid',
   secondParents: 'Son of Shamsha & Mehboob Jeena',
-  request: 'Request the honour of your presence as they embark on their sacred journey of marriage.'
+  request: 'Request the honour of your presence as they embark on their sacred journey of marriage.',
+  subLabel: 'Aafreen & Shahid’s Nikah'
 };
 
 const SIDES = {
