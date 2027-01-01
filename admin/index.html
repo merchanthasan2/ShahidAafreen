@@ -351,7 +351,7 @@ dialog#dConfirm h2{color:#7A1F17;margin-bottom:4px}
       </div>
       <div id="bFileMsg" class="help" style="margin-top:6px"></div>
       <label class="lbl" for="bText" style="margin-top:10px">Or paste rows directly <span style="text-transform:none;letter-spacing:0;font-weight:500">(Name, Mobile, optional Note)</span></label>
-      <textarea class="in" id="bText" style="min-height:110px" placeholder="Rahul Shah&#9;9876543210&#9;VIP table&#10;Imran Khan&#9;+971501234567&#9;Dubai cousin"></textarea>
+      <textarea class="in" id="bText" style="min-height:110px" placeholder="Rahul Shah 9876543210&#10;Amina Khan +91 9876543211&#10;Imran Khan, +971501234567, Dubai cousin"></textarea>
       <div class="row" style="margin-top:12px">
         <button class="btn ghost" type="button" id="bCheck">Check rows</button>
         <button class="btn ghost" type="button" id="bCancel">Cancel</button>
@@ -1455,7 +1455,7 @@ function renderBulkPreview(rawRows, mode){
   const showSC = mode === 'template' || rawRows.some(r => r.sideRaw || r.comboRaw);
   $('#bPrev').innerHTML = bulkRows.length
     ? `<p class="help">${good} of ${bulkRows.length} rows are ready${good < bulkRows.length ? '; rows with a problem will be skipped' : ''}.</p>
-       <table class="prev"><tr><th>Name</th><th>Mobile</th>${showSC ? '<th>Side / Combo</th>' : ''}<th>Note</th></tr>${bulkRows.map(g => `<tr class="${g.bad ? 'bad' : ''}"><td>${esc(g.name)}${g.bad ? '<br><small>' + g.bad + '</small>' : ''}</td><td>${esc(fmtPhone(g.phone))}</td>${showSC ? `<td>${g.side ? esc(CFG.sideInfo(g.side).shortLabel) : '—'}${g.comboLabel ? ' · ' + esc(g.comboLabel) : ''}</td>` : ''}<td>${esc(g.note)}</td></tr>`).join('')}</table>`
+       <table class="prev"><tr><th>Name</th><th>Mobile</th>${showSC ? '<th>Side / Combo</th>' : ''}<th>Note</th></tr>${bulkRows.map(g => `<tr class="${g.bad ? 'bad' : ''}"><td>${esc(g.name)}${g.bad ? '<br><small>' + g.bad + '</small>' : ''}</td><td>${g.phone ? esc(fmtPhone(g.phone)) : '—'}</td>${showSC ? `<td>${g.side ? esc(CFG.sideInfo(g.side).shortLabel) : '—'}${g.comboLabel ? ' · ' + esc(g.comboLabel) : ''}</td>` : ''}<td>${esc(g.note)}</td></tr>`).join('')}</table>`
     : '<p class="help">Add at least one row with Name and Mobile number (10-digit Indian or +countrycode international).</p>';
   refreshBulkBanner();
   $('#bSave').disabled = !good;
@@ -1533,6 +1533,13 @@ $('#bCheck').onclick = () => {
   const lines = $('#bText').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   const mapped = lines.map(l => {
     const c = l.includes('\t') ? l.split('\t') : l.split(/\s*,\s*/);
+    if (c.length === 1){
+      // Plain-text lists can separate the name and phone with spaces.
+      const match = /^(.+?)\s+((?:\+?91\s*|0)?\d{10}|\+(?!91)(?:[1-9]\d{0,2}\s+\d{6,14}|[1-9]\d{6,14}))(?:\s+(.*))?$/.exec(l);
+      if (match && /\p{L}/u.test(match[1])){
+        return {name: match[1], phone: match[2], note: match[3] || ''};
+      }
+    }
     if (c.length >= 4){
       return {name: c[0] || '', phone: c[1] || '', sideRaw: c[2] || '', comboRaw: c[3] || '', note: c.slice(4).join(' ')};
     }
