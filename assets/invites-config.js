@@ -6,6 +6,9 @@
 const FN_SHORT = {haldi:'H', sangeet:'S', nikah:'N', reception:'R'};
 const FN_NAME  = {haldi:'Haldi', sangeet:'Sangeet', nikah:'Nikah', reception:'Reception'};
 
+const GROOM_HOSTS = 'Shamsha & Mehboob Jeena';
+const BRIDE_HOSTS = 'Salima & Amin Merchant';
+
 const GROOM_NIKAH = {
   bismillahEn: 'In the name of Allah, the most Beneficent, the most Merciful.',
   quote: '“And among His signs is that He created for you spouses from among yourselves that you may find tranquility in them; and He placed between you affection and mercy.”',
@@ -38,7 +41,8 @@ const SIDES = {
     label: 'Groom (Dulha)',
     shortLabel: 'Groom',
     person: 'Shahid',
-    loveLine: 'With love, Shamsha & Mehboob Jeena',
+    hosts: GROOM_HOSTS,
+    loveLine: 'With love, ' + GROOM_HOSTS,
     rsvpPhone: '+91 77210 44555',
     nikah: GROOM_NIKAH,
     combos: [
@@ -54,7 +58,8 @@ const SIDES = {
     label: 'Bride (Dulhan)',
     shortLabel: 'Bride',
     person: 'Aafreen',
-    loveLine: 'With love, Salima & Amin Merchant',
+    hosts: BRIDE_HOSTS,
+    loveLine: 'With love, ' + BRIDE_HOSTS,
     rsvpPhone: '+91 77210 44555',
     nikah: BRIDE_NIKAH,
     combos: [

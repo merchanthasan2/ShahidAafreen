@@ -944,7 +944,8 @@ $('#bClearF').addEventListener('click', () => { sideFilter = 'all'; comboFilter 
 
 function waLink(g){
   const sInfo = CFG.sideInfo(g.side);
-  const couple = g.side === 'bride' ? 'Aafreen & Shahid' : 'Shahid & Aafreen';
+  const {firstName, secondName} = sInfo.nikah;
+  const couple = firstName + ' & ' + secondName;
   let text;
   if (g.isWalkin){
     const yesLines = FNS.filter(f => g.answers[f.id] && g.answers[f.id].coming)
@@ -956,7 +957,30 @@ function waLink(g){
       text = `Dear ${g.name},\n\nThank you for letting us know! We will miss having you at the wedding celebrations of ${couple}, and we truly appreciate your wishes.\n\n${sInfo.loveLine}`;
     }
   } else {
-    text = `Dear ${g.name},\n\nWith great joy, our families invite you to celebrate the wedding of ${couple}.\n\nYour personal invitation:\n${guestLink(g)}\n\nKindly RSVP by 1st January 2027.\n${sInfo.loveLine}`;
+    const isBride = sInfo.id === 'bride';
+    const relation = isBride ? 'daughter' : 'son';
+    const pronoun = isBride ? 'her' : 'his';
+    text = `🎉 *THE COUNTDOWN IS ON… LET THE WEDDING FESTIVITIES BEGIN!* 🎉
+
+*${couple} are tying the knot!* ❤️
+
+Dear Family & Friends,
+
+The countdown has begun, and the celebrations are just around the corner! 🥳
+
+With hearts full of love, joy and excitement, we warmly invite you to join us as our beloved ${relation} ${firstName} begins a beautiful new chapter of ${pronoun} life with ${secondName}.
+
+💌 *Wedding Invitation:*
+${guestLink(g)}
+
+Your presence, love and blessings will make this special occasion even more memorable as we come together to celebrate their union.
+
+📲 *RSVP:* Kindly confirm your attendance at ${sInfo.rsvpPhone}. Should you have any questions or require further details regarding the celebrations, please feel free to reach out to us.
+
+We look forward to celebrating, creating beautiful memories and sharing these joyous moments with you!
+
+With love and warm regards,
+*${sInfo.hosts}*`;
   }
   return 'https://wa.me/' + waDigits(g.phone) + '?text=' + encodeURIComponent(text);
 }
