@@ -1183,7 +1183,9 @@ $('#bXls').addEventListener('click', async () => {
 });
 
 /* ---------- Guided 3-step Add (Single / Bulk) & Edit ---------- */
-let editing = null, selSide = '', selCombo = '', addMode = 'single', bulkRows = [], lastSavedBatch = null;
+let editing = null, selSide = '', selCombo = '', addMode = 'single', bulkRows = [], bulkSource = null, lastSavedBatch = null;
+// Re-check the previewed rows whenever Side/Combo changes, so they are saved to the group shown on screen.
+const recheckBulk = () => { if (addMode === 'bulk' && !editing && bulkSource) renderBulkPreview(bulkSource.rows, bulkSource.mode); };
 
 function renderSideAndCombo(){
   const sideSel = $('#gSide'), comboSel = $('#gCombo');
@@ -1244,11 +1246,13 @@ $('#gSide').addEventListener('change', () => {
   const next = $('#gSide').value;
   if (selSide !== next){ selSide = next; selCombo = ''; }
   renderSideAndCombo();
+  recheckBulk();
   refreshEditWarn();
 });
 $('#gCombo').addEventListener('change', () => {
   selCombo = $('#gCombo').value;
   renderSideAndCombo();
+  recheckBulk();
   refreshBulkBanner();
   refreshEditWarn();
 });
@@ -1260,7 +1264,7 @@ $('#gModeTabs').querySelectorAll('button').forEach(b => b.onclick = () => {
 function openGuest(g, mode){
   editing = g || null;
   addMode = editing ? 'single' : (mode || 'single');
-  bulkRows = []; lastSavedBatch = null;
+  bulkRows = []; bulkSource = null; lastSavedBatch = null;
   say($('#gMsg')); say($('#gWarn')); $('#bPrev').innerHTML = ''; $('#bBanner').innerHTML = '';
   $('#bText').value = ''; $('#bSave').disabled = true; $('#bViewBatch').classList.add('hide');
   if ($('#bFile')) $('#bFile').value = '';
@@ -1430,6 +1434,7 @@ function resolveRowCombo(side, raw){
   ) || null;
 }
 function renderBulkPreview(rawRows, mode){
+  bulkSource = {rows: rawRows, mode};
   const defSide = selSide || '';
   const defCombo = defSide && selCombo ? CFG.findCombo(defSide, selCombo) : null;
   const seen = new Set();
@@ -1509,7 +1514,7 @@ $('#bFile').addEventListener('change', async ev => {
     const wb = XLSX.read(buf, {type: 'array', raw: false});
     const sheetName = wb.SheetNames.find(n => /^guests?$/i.test(n)) || wb.SheetNames[0];
     const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], {defval: '', raw: false});
-    const mapped = rows.map(r => {
+    let mapped = rows.map(r => {
       const get = re => { const k = Object.keys(r).find(x => re.test(x.trim())); return k ? String(r[k] ?? '').trim() : ''; };
       return {
         name: get(/^name|guest/i),
@@ -1519,6 +1524,13 @@ $('#bFile').addEventListener('change', async ev => {
         note: get(/^note|remark|comment/i)
       };
     }).filter(r => r.name || r.phone);
+    if (!mapped.some(r => r.name && r.phone)){
+      // No recognisable header row (e.g. a plain two-column list): read the cells by position instead.
+      const grid = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], {header: 1, defval: '', raw: false});
+      const alt = grid.map(row => parsePastedRow(row.map(x => String(x ?? '').trim()).join('\t')))
+        .filter(r => r.phone || (r.name && !/^(name|guest)\b/i.test(r.name)));
+      if (alt.some(r => r.name && r.phone)) mapped = alt;
+    }
     $('#bFileMsg').textContent = 'Loaded ' + mapped.length + ' rows from ' + file.name + '. Review below and click Save all.';
     renderBulkPreview(mapped, 'template');
   } catch(err){
@@ -1527,37 +1539,78 @@ $('#bFile').addEventListener('change', async ev => {
   }
 });
 
+/* Finds a mobile number inside free text, however it is spaced ("99304 43886", "+91-99304-43886", "+971 50 123 4567"). */
+function findPhone(text){
+  const okLen = (d, plus) => plus
+    ? (d.startsWith('91') ? d.length === 12 : d.length >= 7 && d.length <= 15)
+    : (d.length === 10 && d[0] !== '0') || (d.length === 11 && d[0] === '0') || (d.length === 12 && d.startsWith('91'));
+  const isDigit = ch => ch >= '0' && ch <= '9';
+  const re = /\+?\d/g;
+  let m;
+  while ((m = re.exec(text))){
+    const start = m.index, plus = text[start] === '+';
+    if (start > 0 && isDigit(text[start - 1])) continue;
+    let i = start + (plus ? 1 : 0), d = '', best = -1, firstEnd = -1, gap = 0;
+    while (i < text.length){
+      const ch = text[i];
+      if (isDigit(ch)){
+        d += ch; i++; gap = 0;
+        if (d.length > 15) break;
+        if (i === text.length || !isDigit(text[i])){
+          if (firstEnd < 0) firstEnd = i;
+          if (okLen(d, plus)) best = i;
+        }
+      } else if (' \u00A0-().'.includes(ch) && ++gap <= 3) i++;
+      else break;
+    }
+    if (best > 0) return {start, end: best};
+    re.lastIndex = firstEnd > start ? firstEnd : start + 1;
+  }
+  return null;
+}
+/* One pasted line → {name, phone, sideRaw, comboRaw, note}. Accepts tabs, commas, or plain spaces. */
+function parsePastedRow(line){
+  const tidy = s => String(s || '').replace(/\s+/g, ' ').replace(/^[\s,;:|\-–—]+|[\s,;:|\-–—]+$/g, '');
+  const l = String(line || '').replace(/^\s*\d{1,3}[.)]\s+/, ''); // drop "1." / "2)" list numbering
+  const c = (l.includes('\t') ? l.split('\t') : l.split(',')).map(x => x.trim());
+  if (c.length >= 2 && !/\p{L}/u.test(c[1]) && /\d/.test(c[1])){
+    // Columns 3 & 4 are Side / Combo only when column 3 really names a side; otherwise everything after the number is the note.
+    if (c.length >= 4 && resolveRowSide(c[2])) return {name: tidy(c[0]), phone: c[1], sideRaw: c[2], comboRaw: c[3] || '', note: c.slice(4).filter(Boolean).join(', ')};
+    return {name: tidy(c[0]), phone: c[1], sideRaw: '', comboRaw: '', note: c.slice(2).filter(Boolean).join(', ')};
+  }
+  // Plain text: pull the number out from wherever it sits in the line.
+  const flat = l.replace(/\t/g, ' ');
+  const hit = findPhone(flat);
+  if (!hit) return {name: tidy(flat), phone: '', sideRaw: '', comboRaw: '', note: ''};
+  const before = tidy(flat.slice(0, hit.start)), after = tidy(flat.slice(hit.end));
+  const phone = flat.slice(hit.start, hit.end);
+  return /\p{L}/u.test(before)
+    ? {name: before, phone, sideRaw: '', comboRaw: '', note: after}
+    : {name: after, phone, sideRaw: '', comboRaw: '', note: ''};
+}
+
 $('#bCheck').onclick = () => {
   const cObj = selSide && selCombo ? CFG.findCombo(selSide, selCombo) : null;
   if (!cObj){ $('#bPrev').innerHTML = '<div class="err">Select Groom or Bride and a function combo first (or upload a filled template file).</div>'; return; }
   const lines = $('#bText').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  const mapped = lines.map(l => {
-    const c = l.includes('\t') ? l.split('\t') : l.split(/\s*,\s*/);
-    if (c.length === 1){
-      // Plain-text lists can separate the name and phone with spaces.
-      const match = /^(.+?)\s+((?:\+?91\s*|0)?\d{10}|\+(?!91)(?:[1-9]\d{0,2}\s+\d{6,14}|[1-9]\d{6,14}))(?:\s+(.*))?$/.exec(l);
-      if (match && /\p{L}/u.test(match[1])){
-        return {name: match[1], phone: match[2], note: match[3] || ''};
-      }
-    }
-    if (c.length >= 4){
-      return {name: c[0] || '', phone: c[1] || '', sideRaw: c[2] || '', comboRaw: c[3] || '', note: c.slice(4).join(' ')};
-    }
-    return {name: c[0] || '', phone: c[1] || '', sideRaw: '', comboRaw: '', note: c.slice(2).join(' ')};
-  });
-  renderBulkPreview(mapped, 'paste');
+  renderBulkPreview(lines.map(parsePastedRow), 'paste');
 };
 
 $('#bSave').onclick = async () => {
-  const good = bulkRows.filter(g => !g.bad && g.side && g.combo && g.functions.length);
+  const good = bulkRows.filter(g => !g.bad && !g.saved && g.side && g.combo && g.functions.length);
   if (!good.length) return;
   $('#bSave').disabled = true;
+  let savedCount = 0;
   try {
     for (let i = 0; i < good.length; i += 100){
+      const chunk = good.slice(i, i + 100);
       const b = writeBatch(db);
-      for (const g of good.slice(i, i + 100)) await writeGuest(b, g, null);
+      for (const g of chunk) await writeGuest(b, g, null);
       await b.commit();
+      chunk.forEach(g => { g.saved = true; });
+      savedCount += chunk.length;
     }
+    bulkSource = null;
     const first = good[0];
     const sameCombo = good.every(g => g.side === first.side && g.combo === first.combo);
     lastSavedBatch = sameCombo ? {side: first.side, combo: first.combo} : {side: 'all', combo: 'all'};
@@ -1569,7 +1622,10 @@ $('#bSave').onclick = async () => {
     $('#bViewBatch').classList.remove('hide');
     bulkRows = [];
   } catch(err){
-    $('#bPrev').insertAdjacentHTML('beforeend', '<div class="err">Some guests could not be saved. Please try again.</div>');
+    console.error('Bulk save error:', err);
+    // Rows already committed are marked saved, so pressing Save all again only retries the rest.
+    const left = good.length - savedCount;
+    $('#bPrev').insertAdjacentHTML('beforeend', `<div class="err">${savedCount ? `<b>${savedCount}</b> saved, but ` : ''}<b>${left}</b> ${left === 1 ? 'guest' : 'guests'} could not be saved. Check your connection and press Save all to retry.</div>`);
     $('#bSave').disabled = false;
   }
 };
