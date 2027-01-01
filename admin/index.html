@@ -890,9 +890,9 @@ function draw(){
               <td class="gmsg" title="${esc((g.r && g.r.message) || '')}">${g.r && g.r.message ? '“' + esc(g.r.message) + '”' : '<span class="fn-na">—</span>'}</td>
               <td><div class="gacts">
                 ${g.isWalkin
-                  ? `${g.phone ? `<a class="btn wa xs" target="_blank" rel="noopener" href="${waLink(g)}" title="Message on WhatsApp">WA</a>` : ''}
+                  ? `${g.phone ? `<a class="btn wa xs" target="_blank" rel="noopener" href="${esc(waLink(g))}" title="Message on WhatsApp">WA</a>` : ''}
                      <button class="btn red xs" type="button" data-del-walkin="${esc(g.docId)}">Delete</button>`
-                  : `<a class="btn wa xs" target="_blank" rel="noopener" href="${waLink(g)}" title="Send on WhatsApp">WA</a>
+                  : `<a class="btn wa xs" target="_blank" rel="noopener" href="${esc(waLink(g))}" title="Send on WhatsApp">WA</a>
                      <button class="btn ghost xs" type="button" data-copy="${g.code}" title="Copy invite link">Copy</button>
                      <button class="btn ghost xs" type="button" data-edit="${g.code}">Edit</button>`}
               </div></td>
@@ -982,7 +982,8 @@ We look forward to celebrating, creating beautiful memories and sharing these jo
 With love and warm regards,
 *${sInfo.hosts}*`;
   }
-  return 'https://wa.me/' + waDigits(g.phone) + '?text=' + encodeURIComponent(text);
+  // The wa.me redirect can replace emoji in the prefilled message.
+  return 'https://api.whatsapp.com/send?phone=' + waDigits(g.phone) + '&text=' + encodeURIComponent(text);
 }
 
 /* ---------- Dashboard ---------- */
