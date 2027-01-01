@@ -7,6 +7,7 @@
      - the stops are laid on a separate invisible rail, so the pages' fade-in movement can't shift them.
    Computers, and older phones that can't do this, use the earlier hand-made settling below (unchanged). */
 (function(){
+function initNativeSnap(){
   const hero = document.querySelector('.hero');
   if (!hero || !window.CSS || !CSS.supports('overflow', 'clip') || !CSS.supports('scroll-snap-stop', 'always')) return;
   // phones and tablets (touch screens) only; computers keep the wheel/trackpad stops below, which handle slow trackpad scrolling better
@@ -116,10 +117,10 @@
     el.addEventListener('click', go);
     el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
   });
-})();
+}
 
 /* ---- Computers, and older phones (before iOS 16): hand-made settling ---- */
-(function(){
+function initFallbackSnap(){
   if (window.__nativeSnap) return;
   const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hero = document.querySelector('.hero');
@@ -242,4 +243,10 @@
     const p = dir >= 0 ? near.find(q => q >= y) : [...near].reverse().find(q => q <= y);
     if (p !== undefined) glide(p);
   }
+}
+
+document.addEventListener('sa:rendered', () => {
+  initNativeSnap();
+  initFallbackSnap();
+}, {once:true});
 })();

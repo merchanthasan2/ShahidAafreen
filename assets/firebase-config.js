@@ -16,7 +16,7 @@ window.SA_RSVP_CLOSES = Date.parse('2027-01-02T00:00:00+05:30');
    1. Personal link (?i=CODE, with or without a combo slug): fetch invites/{code} from Firestore.
       - Never fall back to all 4 events if a personal code is invalid or fails to load.
    2. Standalone combo slug (e.g. /RedMango, /WinterWedding): apply that slug's side + functions directly.
-   3. Plain root (/): resolve null (shows default Groom full 4-event view). */
+   3. Plain root (/): resolve null (shows only the envelope and wedding cover). */
 (function(){
   const cfg = window.SA_CONFIG;
   const slugPreset = cfg ? cfg.resolveSlug(location.pathname) : null;
